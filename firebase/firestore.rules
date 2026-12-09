@@ -28,5 +28,21 @@ service cloud.firestore {
         allow create: if request.auth != null && request.auth.uid == vid;
       }
     }
+
+    // Here, I am 송금 요청 링크: 링크(문서 ID)를 아는 사람만 읽을 수 있고 목록 조회는 막음
+    match /sends/{id} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.views == 0
+        && request.resource.data.acc is string && request.resource.data.acc.size() <= 30
+        && request.resource.data.msg is string && request.resource.data.msg.size() <= 200
+        && request.resource.data.thumb is string && request.resource.data.thumb.size() < 200000
+        && request.resource.data.url.matches('https://firebasestorage[.]googleapis[.]com/.*');
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
+        && request.resource.data.views == resource.data.views + 1;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
   }
 }
