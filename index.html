@@ -35,7 +35,8 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 .pinNick{position:absolute;top:57px;left:50%;transform:translateX(-50%);background:#fff;color:#13202b;font-size:11px;font-weight:700;padding:1px 6px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 4px #0006;max-width:110px;overflow:hidden;text-overflow:ellipsis}
 .field{display:grid;gap:4px;margin:8px 0;font-size:13px;color:#4a5a66}.field select,.field input,.field textarea{width:100%;font-size:16px;color:#13202b}
 .field textarea{font-family:inherit;font-size:16px;line-height:1.4;min-height:64px}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.seg button,.presets button{background:#eef2f5;color:#13202b;border:2px solid transparent;border-radius:12px;padding:10px;font-size:15px}.seg button.on,.presets button.on{border-color:#13202b;background:#fff;font-weight:700}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.seg button,.presets button{background:#eef2f5;color:#13202b;border:2px solid transparent;border-radius:12px;padding:10px;font-size:15px}.presets button.on{border-color:#13202b;background:#fff;font-weight:700}
+.seg button{background:#fde8d4;color:#7a3d0c;font-weight:600}.seg button.on{background:#e8590c;color:#fff;font-weight:700}
 .presets{display:grid;gap:6px}.presets button{text-align:left;font-size:14px;line-height:1.4;padding:8px 12px}
 #sAcct.off{display:none}
 .linkBox{font-size:14px;word-break:break-all;background:#f2f5f7;border-radius:12px;padding:10px 12px;margin:8px 0}
@@ -649,7 +650,7 @@ function sendForm(srv){
   const b=JSON.parse(LS.get('bankInfo')||'{}');
   let kind=LS.get('sendKind')==='hi'?'hi':'money';
   sheet(`<h2>Here, I am 보내기</h2><p class="meta">이 영상과 위치를 링크로 보내요.${srv.vis==='private'?' 지금 <b>나만 보기</b>인 영상이라, 보내면 <b>링크 받은 사람만</b>으로 바뀌어요.':''}</p>
-  <div class="field">무엇을 보낼까요?<div class="seg" id="sKind"><button type="button" data-k="hi">안부인사</button><button type="button" data-k="money">송금요청 (Send me)</button></div></div>
+  <div class="field">무엇을 보낼까요?<div class="seg" id="sKind"><button type="button" data-k="money">송금요청 (Send me)</button><button type="button" data-k="hi">안부인사</button></div></div>
   <div class="field">문구 고르기<div class="presets" id="sPre"></div></div>
   <label class="field">메시지 (고른 뒤 고쳐 쓸 수 있어요 · 카톡 카드에도 보여요)<textarea id="sMsg" maxlength="200" rows="2" style="min-height:0"></textarea></label>
   <div id="sAcct">
