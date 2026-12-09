@@ -34,7 +34,10 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 .pinWrap{position:relative;width:54px;height:54px}
 .pinNick{position:absolute;top:57px;left:50%;transform:translateX(-50%);background:#fff;color:#13202b;font-size:11px;font-weight:700;padding:1px 6px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 4px #0006;max-width:110px;overflow:hidden;text-overflow:ellipsis}
 .field{display:grid;gap:4px;margin:8px 0;font-size:13px;color:#4a5a66}.field select,.field input,.field textarea{width:100%;font-size:16px;color:#13202b}
-.field textarea{font:16px/1.4 inherit;min-height:64px}
+.field textarea{font-family:inherit;font-size:16px;line-height:1.4;min-height:64px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.seg button,.presets button{background:#eef2f5;color:#13202b;border:2px solid transparent;border-radius:12px;padding:10px;font-size:15px}.seg button.on,.presets button.on{border-color:#13202b;background:#fff;font-weight:700}
+.presets{display:grid;gap:6px}.presets button{text-align:left;font-size:14px;line-height:1.4;padding:8px 12px}
+#sAcct.off{display:none}
 .linkBox{font-size:14px;word-break:break-all;background:#f2f5f7;border-radius:12px;padding:10px 12px;margin:8px 0}
 #land{position:fixed;inset:0;z-index:2000;background:#f4f1ea;color:#13202b;overflow:auto;display:none}
 #land.on{display:block}
@@ -639,29 +642,50 @@ function mySends(){try{return JSON.parse(LS.get('sends')||'[]')}catch(e){return[
 const b64u={enc:a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec:s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),ch=>ch.charCodeAt(0))};
 async function encAcct(obj){const raw=crypto.getRandomValues(new Uint8Array(16));const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt']);const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));return{k:b64u.enc(raw),enc:b64u.enc(ct),iv:b64u.enc(iv)}}
 async function decAcct(d,k){const key=await crypto.subtle.importKey('raw',b64u.dec(k),'AES-GCM',false,['decrypt']);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64u.dec(d.iv)},key,b64u.dec(d.enc));return JSON.parse(new TextDecoder().decode(pt))}
+const MSGS={hi:['Here, I am! 지금 저는 여기 있어요.\n걱정하지 마세요 :)','Here, I am! 지금 나는 여기 있단다.\n걱정말고 잘 있거라 :)'],
+  money:['Here, I am! 지금 저는 여기 있어요.\n용돈 좀 보내주세요 :)','Here, I am! 지금 저는 여기 있어요.\n송금을 좀 부탁드려요 :)','Here, I am! 지금 나는 여기 있단다.\n송금을 좀 부탁하마 :)']};
 function sendForm(srv){
   if(!ready())return needLogin();
   const b=JSON.parse(LS.get('bankInfo')||'{}');
-  sheet(`<h2>Here, I am 보내기</h2><p class="meta">이 영상과 위치에 계좌번호를 붙여 링크로 보내요.${srv.vis==='private'?' 지금 <b>나만 보기</b>인 영상이라, 보내면 <b>링크 받은 사람만</b>으로 바뀌어요.':''}</p>
-  <label class="field">메시지 (카톡 카드에도 보여요)<textarea id="sMsg" maxlength="200">${esc(b.msg||'Here, I am! 지금 여기 있어요.\nSend me some money :)')}</textarea></label>
+  let kind=LS.get('sendKind')==='hi'?'hi':'money';
+  sheet(`<h2>Here, I am 보내기</h2><p class="meta">이 영상과 위치를 링크로 보내요.${srv.vis==='private'?' 지금 <b>나만 보기</b>인 영상이라, 보내면 <b>링크 받은 사람만</b>으로 바뀌어요.':''}</p>
+  <div class="field">무엇을 보낼까요?<div class="seg" id="sKind"><button type="button" data-k="hi">안부인사</button><button type="button" data-k="money">송금요청 (Send me)</button></div></div>
+  <div class="field">문구 고르기<div class="presets" id="sPre"></div></div>
+  <label class="field">메시지 (고른 뒤 고쳐 쓸 수 있어요 · 카톡 카드에도 보여요)<textarea id="sMsg" maxlength="200" rows="3"></textarea></label>
+  <div id="sAcct">
   <label class="field">은행<select id="sBank">${BANKS.map(x=>`<option ${x===b.bank?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
   <label class="field">계좌번호<input type="text" id="sAcc" inputmode="numeric" maxlength="30" placeholder="숫자와 - 만" value="${esc(b.acc||'')}"></label>
   <label class="field">예금주<input type="text" id="sHolder" maxlength="20" value="${esc(b.holder||'')}"></label>
-  <p class="meta">계좌 정보는 암호화돼서 서버에 저장되고, 푸는 열쇠는 링크 안에만 있어요. 운영자도 볼 수 없어요. 링크는 영상과 같은 날(${esc(new Date(srv.expireAt||expireFrom(Date.now())).toLocaleDateString('ko-KR'))}) 자동 삭제돼요.</p>
+  <p class="meta">계좌 정보는 암호화돼서 서버에 저장되고, 푸는 열쇠는 링크 안에만 있어요. 운영자도 볼 수 없어요.</p>
+  </div>
+  <p class="meta">링크는 영상과 같은 날(${esc(new Date(srv.expireAt||expireFrom(Date.now())).toLocaleDateString('ko-KR'))}) 자동 삭제돼요.</p>
   <div class="row"><button class="sec" id="sBack">취소</button><button class="pri" id="sGo">링크 만들기</button></div>`);
+  const all=q=>[...document.querySelectorAll(q)];
+  const pick=i=>{$('#sMsg').value=MSGS[kind][i];all('#sPre button').forEach((x,j)=>x.classList.toggle('on',j===i))};
+  const setKind=k=>{kind=k;all('#sKind button').forEach(x=>x.classList.toggle('on',x.dataset.k===k));
+    $('#sPre').innerHTML=MSGS[k].map((m,i)=>`<button type="button" data-i="${i}">${esc(m).replace('\n','<br>')}</button>`).join('');
+    all('#sPre button').forEach(x=>x.onclick=()=>pick(+x.dataset.i));
+    const saved=(b.msgs||{})[k];const idx=MSGS[k].indexOf(saved);
+    if(saved&&idx<0){$('#sMsg').value=saved}else pick(idx<0?0:idx);
+    const on=k==='money';$('#sAcct').classList.toggle('off',!on);all('#sAcct select,#sAcct input').forEach(x=>x.disabled=!on)};
+  all('#sKind button').forEach(x=>x.onclick=()=>setKind(x.dataset.k));
+  setKind(kind);
   $('#sBack').onclick=()=>play(srv);
-  $('#sGo').onclick=()=>makeSend(srv,$('#sGo'));
+  $('#sGo').onclick=()=>makeSend(srv,$('#sGo'),kind);
 }
-async function makeSend(srv,btn){
+async function makeSend(srv,btn,kind){
+  const money=kind==='money';
   const msg=$('#sMsg').value.trim(),bank=$('#sBank').value,acc=$('#sAcc').value.replace(/[^0-9-]/g,''),holder=$('#sHolder').value.trim();
-  if(!acc||!holder){btn.textContent='계좌번호와 예금주를 채워 주세요';return}
-  LS.set('bankInfo',JSON.stringify({bank,acc,holder,msg}));btn.disabled=true;btn.textContent='링크 만드는 중…';
+  if(money&&(!acc||!holder)){btn.textContent='계좌번호와 예금주를 채워 주세요';return}
+  const b=JSON.parse(LS.get('bankInfo')||'{}');const msgs=Object.assign({},b.msgs,{[kind]:msg});
+  LS.set('bankInfo',JSON.stringify(money?{bank,acc,holder,msgs}:Object.assign({},b,{msgs})));LS.set('sendKind',kind);
+  btn.disabled=true;btn.textContent='링크 만드는 중…';
   try{
     const {F}=FB;
     if(srv.vis==='private'){await F.updateDoc(F.doc(FB.db,'clips',srv.id),{vis:'link'});srv.vis='link'}
-    const e=await encAcct({bank,acc,holder});const id=rid();const exp=srv.expireAt||expireFrom(Date.now());
-    await F.setDoc(F.doc(FB.db,'sends',id),{uid:FB.uid,clipId:srv.id,nick:FB.profile.nick,msg,enc:e.enc,iv:e.iv,lat:srv.lat,lng:srv.lng,url:srv.url,thumb:safeThumb(srv.thumb),createdAt:Date.now(),expireAt:exp,views:0});
-    const link=`${APP_URL}?s=${id}&k=${e.k}`;const list=mySends();list.unshift({id,link,at:Date.now(),clip:srv.id,expireAt:exp});LS.set('sends',JSON.stringify(list.slice(0,50)));
+    const e=await encAcct(money?{bank,acc,holder}:{});const id=rid();const exp=srv.expireAt||expireFrom(Date.now());
+    await F.setDoc(F.doc(FB.db,'sends',id),{uid:FB.uid,clipId:srv.id,nick:FB.profile.nick,kind,msg,enc:e.enc,iv:e.iv,lat:srv.lat,lng:srv.lng,url:srv.url,thumb:safeThumb(srv.thumb),createdAt:Date.now(),expireAt:exp,views:0});
+    const link=money?`${APP_URL}?s=${id}&k=${e.k}`:`${APP_URL}?s=${id}`;const list=mySends();list.unshift({id,link,at:Date.now(),clip:srv.id,expireAt:exp,kind});LS.set('sends',JSON.stringify(list.slice(0,50)));
     sendDone({link,nick:FB.profile.nick,msg});
   }catch(e){btn.disabled=false;btn.textContent='실패: '+(e.code||e.message)}
 }
@@ -701,7 +725,7 @@ async function showLanding(id,k){
   const cta=`<a class="ctaBox" href="${esc(APP_URL)}">${LOGO}<div><strong>나도 보내 보기</strong>지금 있는 곳을 360° 영상으로 보내요</div><em>›</em></a>`;
   if(d&&d.expireAt&&d.expireAt<Date.now())d=null;
   if(!d){w.innerHTML=`<div class="brand">${LOGO}</div><h2>링크를 찾을 수 없어요</h2><p class="when">보관 기간이 지나 삭제됐거나, 보낸 사람이 링크를 지웠어요.</p>${cta}`;return}
-  let a=null;if(d.enc&&k){try{a=await decAcct(d,k)}catch(e){}}else if(d.acc)a={bank:d.bank,acc:d.acc,holder:d.holder};
+  const hi=d.kind==='hi';let a=null;if(hi){}else if(d.enc&&k){try{a=await decAcct(d,k)}catch(e){}}else if(d.acc)a={bank:d.bank,acc:d.acc,holder:d.holder};
   const url=String(d.url||''),ok=okUrl(url);
   const lat=+d.lat,lng=+d.lng,nick=String(d.nick||'').slice(0,20);
   const when=new Date(+d.createdAt).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
@@ -709,9 +733,9 @@ async function showLanding(id,k){
    <h2>${esc(nick)}님이<br>지금 여기 있어요</h2><div class="when">${esc(when)}에 보냄</div>
    <div class="mapCard"><div id="lmap"></div>${ok?'<div class="tapHint">사진을 눌러 360° 영상 보기</div>':''}</div>
    <div class="maplinks"><a target="_blank" rel="noopener" href="https://map.kakao.com/link/map/${encodeURIComponent(nick+'님 위치')},${lat},${lng}">카카오맵에서 보기</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${lat},${lng}">구글 지도에서 보기</a></div>
-   ${d.msg?`<div class="bubble">${esc(String(d.msg).slice(0,200))}</div>`:''}
-   ${a?`<div class="acct"><div class="bk">${esc(String(a.bank||''))} · 예금주 ${esc(String(a.holder||''))}</div><div class="no">${esc(String(a.acc||''))}</div><button id="cpAcc">계좌번호 복사</button></div>`:`<div class="acct"><div class="bk">계좌 정보를 열 수 없어요</div><div style="font-size:14px;opacity:.85">링크 주소가 잘렸을 수 있어요. 받은 링크 전체를 다시 눌러 주세요.</div></div>`}
-   <p class="warn">송금하기 전에 보낸 사람이 아는 사람이 맞는지 꼭 확인하세요. Here, I am은 송금을 대신하거나 보증하지 않아요.</p>
+   ${d.msg?`<div class="bubble">${esc(String(d.msg).slice(0,200)).replace(/\n/g,'<br>')}</div>`:''}
+   ${hi?'':a?`<div class="acct"><div class="bk">${esc(String(a.bank||''))} · 예금주 ${esc(String(a.holder||''))}</div><div class="no">${esc(String(a.acc||''))}</div><button id="cpAcc">계좌번호 복사</button></div>`:`<div class="acct"><div class="bk">계좌 정보를 열 수 없어요</div><div style="font-size:14px;opacity:.85">링크 주소가 잘렸을 수 있어요. 받은 링크 전체를 다시 눌러 주세요.</div></div>`}
+   ${hi?'':`<p class="warn">송금하기 전에 보낸 사람이 아는 사람이 맞는지 꼭 확인하세요. Here, I am은 송금을 대신하거나 보증하지 않아요.</p>`}
    ${cta}`;
   if(a)$('#cpAcc').onclick=()=>copyText(`${a.bank} ${a.acc}`,$('#cpAcc'));
   const openV=()=>{if(!ok)return;const v=$('#vv');v.src=url;$('#vmodal').classList.add('on');syncHist();v.play().catch(()=>{})};
