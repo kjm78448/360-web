@@ -20,3 +20,10 @@ Firebase(익명 로그인 + Firestore + Storage)로 "모두에게 공유"한 영
 - 영상 공개 범위: public(지도에 공개) / link(링크 받은 사람만) / private(나만). 내 촬영에서 변경.
 - 자동 삭제: 관리자 설정의 기한(일/월) → 영상 문서 `expireAt`. 본인 앱과 관리자 앱이 열릴 때 기한 지난 영상·링크를 서버에서 삭제.
 - 계좌번호: AES-GCM 암호문만 Firestore에 저장, 키는 링크의 `k` 파라미터에만 있음.
+
+## 안드로이드 앱 (Capacitor)
+
+- `app/` 폴더: 같은 `index.html`을 앱 안에 넣어 돌림. 패키지 이름 `kr.hereiam.app`.
+- `main`에 push하면 GitHub Actions가 APK를 만들어 Releases의 **android-test** 에 `HereIAm-test.apk`로 올림.
+- 구글 로그인은 앱에서 기기 기본 로그인 창을 씀. Firebase 콘솔에 안드로이드 앱(kr.hereiam.app, 시험 키 SHA-1 `65:8C:11:86:6A:0B:BB:C4:39:12:5B:D7:90:0E:BB:E4:39:52:AB:73`)을 등록하고 받은 `google-services.json`을 `app/android/app/`에 넣어야 함.
+- `app/android/app/test-signing.jks`는 시험용 서명 키(공개). 스토어 출시 때는 비공개 키를 새로 만들 것.

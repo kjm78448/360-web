@@ -397,6 +397,9 @@ const REQUIRE_PHONE=false; // true로 바꾸면 회원가입 때 휴대폰 문�
 // 공개 식별자들 (접근 제어는 firebase/*.rules 에서 함)
 const DEFAULT_KAKAO="9bcf531d9592031c10d9a011f771e00b";
 const DEFAULT_FB={apiKey:"AIzaSyA3V4N87KzbnyEa6mMu9SVnEogbYvnV4xM",authDomain:"web-e6daf.firebaseapp.com",projectId:"web-e6daf",storageBucket:"web-e6daf.firebasestorage.app",messagingSenderId:"95498581570",appId:"1:95498581570:web:9e7c6eefcf09e8b18b9fdb",firestoreDb:"movie360"};
+// 앱(안드로이드/아이폰) 안에서 실행 중인지. 앱에서는 구글 로그인을 기기 기본 로그인 창으로 함
+const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const nativeGoogle=async U=>{const P=Capacitor.Plugins.FirebaseAuthentication;const r=await P.signInWithGoogle({skipNativeAuth:true});const t=r&&r.credential&&r.credential.idToken;if(!t)throw new Error('구글 로그인 정보를 받지 못했어요');return U.GoogleAuthProvider.credential(t)};
 const FB={uid:null,user:null,profile:null,pub:[],mine:[],all:[],err:'',cfg:{unit:'month',n:1},swept:false};
 function parseCfg(t){if(!t)return null;const m=t.match(/\{[\s\S]*\}/);if(!m)return null;
   const j=m[0].replace(/^\s*\/\/.*$/gm,'').replace(/([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g,'$1"$2":').replace(/'/g,'"').replace(/,\s*}/g,'}');
@@ -492,8 +495,9 @@ function loginSheet(reason){
   <div class="row"><button class="sec" id="cl">나중에</button></div>`);
   $('#cl').onclick=closeSheet;
   $('#gIn').onclick=async()=>{const U=FB.U,on=$('#auto').checked;LS.set('autoLogin',on?'1':'0');const prov=new U.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
-    try{await U.setPersistence(FB.auth,on?U.browserLocalPersistence:U.browserSessionPersistence);await U.signInWithPopup(FB.auth,prov)}
-    catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return U.signInWithRedirect(FB.auth,prov);if(e.code!=='auth/popup-closed-by-user')$('#gIn').textContent='로그인 실패: '+(e.code||e.message)}};
+    try{if(NATIVE){await U.setPersistence(FB.auth,on?U.indexedDBLocalPersistence:U.browserSessionPersistence);await U.signInWithCredential(FB.auth,await nativeGoogle(U));return}
+    await U.setPersistence(FB.auth,on?U.browserLocalPersistence:U.browserSessionPersistence);await U.signInWithPopup(FB.auth,prov)}
+    catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return U.signInWithRedirect(FB.auth,prov);if(NATIVE&&/cancel/i.test(String(e.message||e.code)))return;if(e.code!=='auth/popup-closed-by-user')$('#gIn').textContent='로그인 실패: '+(e.code||e.message)}};
 }
 const JOBS=['학생','회사원','공무원','자영업','전문직','프리랜서','주부','무직','기타'];
 const POLICY={
@@ -571,13 +575,13 @@ function acctSheet(){
   $('#aAuto').onchange=async e=>{LS.set('autoLogin',e.target.checked?'1':'0');try{await FB.U.setPersistence(FB.auth,e.target.checked?FB.U.browserLocalPersistence:FB.U.browserSessionPersistence)}catch(_){}};
   document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copyText(b.dataset.cp,b));
   document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{try{await FB.F.deleteDoc(FB.F.doc(FB.db,'sends',b.dataset.rm));LS.set('sends',JSON.stringify(mySends().filter(x=>x.id!==b.dataset.rm)));b.parentElement.remove()}catch(e){b.textContent='실패'}});
-  $('#aOut').onclick=async()=>{await FB.U.signOut(FB.auth);closeSheet()};
+  $('#aOut').onclick=async()=>{if(NATIVE)try{await Capacitor.Plugins.FirebaseAuthentication.signOut()}catch(e){}await FB.U.signOut(FB.auth);closeSheet()};
   $('#aDel').onclick=async()=>{const b=$('#aDel');if(!b.dataset.c){b.dataset.c=1;b.textContent='영상·링크·정보가 모두 지워져요. 한 번 더 누르면 탈퇴';return}
     b.disabled=true;b.textContent='삭제 중…';
     try{for(const c of FB.mine)await delClip(c).catch(()=>{});for(const x of mySends())await FB.F.deleteDoc(FB.F.doc(FB.db,'sends',x.id)).catch(()=>{});
       await FB.F.deleteDoc(FB.F.doc(FB.db,'users',FB.uid));LS.set('sends','[]');LS.set('nick','');LS.set('bankInfo','');
       for(const l of clips)await DB.del(l.id);
-      try{await FB.user.delete()}catch(e){if(e.code==='auth/requires-recent-login'){await FB.U.reauthenticateWithPopup(FB.user,new FB.U.GoogleAuthProvider());await FB.user.delete()}else throw e}
+      try{await FB.user.delete()}catch(e){if(e.code==='auth/requires-recent-login'){await(NATIVE?FB.U.reauthenticateWithCredential(FB.user,await nativeGoogle(FB.U)):FB.U.reauthenticateWithPopup(FB.user,new FB.U.GoogleAuthProvider()));await FB.user.delete()}else throw e}
       closeSheet();await loadClips();status('탈퇴가 완료됐어요. 그동안 고마웠어요')}
     catch(e){b.disabled=false;b.textContent='탈퇴 실패: '+(e.code||e.message)}};
 }

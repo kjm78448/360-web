@@ -1,0 +1,15 @@
+{
+  "appId": "kr.hereiam.app",
+  "appName": "Here, I am",
+  "webDir": "www",
+  "server": {
+    "hostname": "kjm78448.github.io",
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": ["google.com"]
+    }
+  }
+}
