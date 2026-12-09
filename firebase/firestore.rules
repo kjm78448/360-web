@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /clips/{id} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && id.matches(request.auth.uid[0:10] + '_.*')
+        && request.resource.data.lat is number
+        && request.resource.data.lng is number
+        && request.resource.data.thumb is string
+        && request.resource.data.thumb.size() < 200000
+        && request.resource.data.url.matches('https://firebasestorage[.]googleapis[.]com/.*');
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+  }
+}

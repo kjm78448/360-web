@@ -19,6 +19,7 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 #status{font-size:13px;background:#0b1d2acc;padding:4px 10px;border-radius:10px;max-width:100%;text-align:center}
 #startBtn{width:100%;max-width:420px;min-height:60px;background:var(--acc);color:#04231a;font-size:18px;font-weight:800;box-shadow:0 6px 20px #0006}
 .thumbPin{width:54px;height:54px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 10px #0008;overflow:hidden;background:#333;position:relative}
+.thumbPin.shared{border-color:#2ee6a6}.thumbPin.other{border-color:#ffb020}
 .thumbPin img{width:100%;height:100%;object-fit:cover;display:block}
 .thumbPin span{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:18px;text-shadow:0 1px 3px #000}
 .me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px #1a73e840}
@@ -59,6 +60,8 @@ input[type=text]{font-size:16px;width:100%;min-height:44px;border:1px solid #c9d
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .list button{padding:0;min-height:0;background:none;text-align:left;font-size:12px;color:#4a5a66}
 .list img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;background:#ccd}
+.legend{font-size:12px;display:flex;gap:10px;flex-wrap:wrap;background:#0b1d2acc;padding:4px 10px;border-radius:10px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:120px;border:1px solid #c9d3da;border-radius:12px;padding:10px}
 .note{font-size:13px;color:#4a5a66;background:#f2f5f7;border-radius:12px;padding:10px 12px}
 .note li{margin:3px 0}
 </style>
@@ -66,7 +69,7 @@ input[type=text]{font-size:16px;width:100%;min-height:44px;border:1px solid #c9d
 <body>
 <div id="map"></div>
 <div class="top"><h1>360° 촬영 가이드</h1><button class="ib" id="listBtn">내 촬영 <b id="n">0</b></button><button class="ib" id="setBtn" aria-label="설정">설정</button></div>
-<div class="bottom"><div id="status">위치를 찾는 중…</div><button id="startBtn">360° 영상 촬영 시작</button></div>
+<div class="bottom"><div class="legend" id="legend" style="display:none"><span><i style="background:#fff"></i>내 영상</span><span><i style="background:#2ee6a6"></i>내가 공유</span><span><i style="background:#ffb020"></i>다른 사람</span></div><div id="status">위치를 찾는 중…</div><button id="startBtn">360° 영상 촬영 시작</button></div>
 
 <!-- camera -->
 <div class="ov" id="cam">
@@ -116,7 +119,8 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
 /* ---------- Map (Google if key, else Leaflet/OSM) ---------- */
 let pos=null, mapApi=null, clips=[];
 const urls=new Map(); const blobUrl=c=>{if(!urls.has(c.id))urls.set(c.id,URL.createObjectURL(c.blob));return urls.get(c.id)};
-function pinEl(c){const d=document.createElement('div');d.className='thumbPin';d.innerHTML=`<img alt="" src="${c.thumb}"><span>▶</span>`;return d}
+const safeThumb=t=>typeof t==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(t)?t:'';
+function pinEl(c){const d=document.createElement('div');d.className='thumbPin'+(c.remote?' other':c.shared?' shared':'');const i=document.createElement('img');i.alt='';i.src=safeThumb(c.thumb);const sp=document.createElement('span');sp.textContent='▶';d.append(i,sp);return d}
 function leafletMap(){
   const m=L.map('map',{zoomControl:false,attributionControl:true}).setView([37.5665,126.978],16);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
@@ -146,7 +150,7 @@ async function initMap(){
   if(key){try{mapApi=await googleMap(key)}catch(e){status('Google 지도 로드 실패, OpenStreetMap으로 표시');}}
   if(!mapApi){if(!window.L){status('지도 라이브러리를 불러오지 못했어요 (네트워크 확인). 촬영은 가능합니다.');return}mapApi=leafletMap();}
   if(pos)mapApi.me(pos,true);
-  mapApi.clips(clips);
+  render();
 }
 function watchPos(){
   if(!navigator.geolocation){status('이 브라우저는 위치를 지원하지 않아요');return}
@@ -155,7 +159,7 @@ function watchPos(){
     e=>status(e.code===1?'위치 권한이 거부됐어요. 브라우저 설정에서 허용해 주세요.':'위치를 가져오지 못했어요 ('+e.message+')'),
     {enableHighAccuracy:true,maximumAge:5000,timeout:20000});
 }
-async function loadClips(){try{clips=(await DB.all()).sort((a,b)=>a.createdAt-b.createdAt)}catch(e){clips=[];status('로컬 저장소를 열 수 없어요 (사생활 보호 모드?)')}$('#n').textContent=clips.length;if(mapApi)mapApi.clips(clips)}
+async function loadClips(){try{clips=(await DB.all()).sort((a,b)=>a.createdAt-b.createdAt)}catch(e){clips=[];status('로컬 저장소를 열 수 없어요 (사생활 보호 모드?)')}$('#n').textContent=clips.length;render()}
 
 /* ---------- Orientation → yaw/pitch of rear camera ---------- */
 const D=Math.PI/180;let ori=null,oriSeen=false;
@@ -307,31 +311,89 @@ function closeCapture(){
   $('#cam').classList.remove('on');
 }
 
+/* ---------- Firebase sharing (optional) ---------- */
+const FBV='13.4.0';const FB={uid:null,remote:[],err:''};
+function parseCfg(t){if(!t)return null;const m=t.match(/\{[\s\S]*\}/);if(!m)return null;
+  const j=m[0].replace(/^\s*\/\/.*$/gm,'').replace(/([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g,'$1"$2":').replace(/'/g,'"').replace(/,\s*}/g,'}');
+  try{const c=JSON.parse(j);return c.apiKey&&c.projectId&&c.storageBucket&&c.appId?c:null}catch(e){return null}}
+function pins(){const mine=new Set(clips.map(c=>c.remoteId).filter(Boolean));return clips.concat(FB.remote.filter(r=>!mine.has(r.id)))}
+function render(){if(mapApi)mapApi.clips(pins());$('#legend').style.display=FB.uid?'flex':'none'}
+async function fbInit(){
+  const cfg=parseCfg(LS.get('fbCfg'));if(!cfg)return;
+  try{
+    const b=`https://www.gstatic.com/firebasejs/${FBV}/`;
+    const [A,U,F,S]=await Promise.all(['app','auth','firestore','storage'].map(n=>import(b+'firebase-'+n+'.js')));
+    const app=A.initializeApp(cfg);const auth=U.getAuth(app);
+    const cred=await U.signInAnonymously(auth);FB.uid=cred.user.uid;
+    Object.assign(FB,{F,S,db:F.getFirestore(app),st:S.getStorage(app)});
+    F.onSnapshot(F.query(F.collection(FB.db,'clips'),F.orderBy('createdAt','desc'),F.limit(300)),snap=>{
+      FB.remote=snap.docs.map(d=>{const x=d.data();return{id:d.id,remote:x.uid!==FB.uid,mineRemote:x.uid===FB.uid,uid:x.uid,nick:String(x.nick||'익명').slice(0,20),lat:+x.lat,lng:+x.lng,createdAt:+x.createdAt,durationMs:+x.durationMs||0,degrees:x.degrees==null?null:+x.degrees,mime:String(x.mime||''),size:+x.size||0,thumb:x.thumb,url:String(x.url||''),path:String(x.path||'')}}).filter(r=>isFinite(r.lat)&&isFinite(r.lng)&&/^https:\/\/firebasestorage\.googleapis\.com\//.test(r.url));
+      render();status(`공유 연결됨 · 공유 영상 ${FB.remote.length}개`)},
+      e=>{FB.err=e.code||e.message;status('공유 목록을 읽지 못했어요: '+FB.err+' (Firestore 규칙 확인)')});
+    render();
+  }catch(e){FB.err=e.code||e.message;status('Firebase 연결 실패: '+FB.err)}
+}
+async function share(c,btn){
+  if(!FB.uid){btn.textContent='설정에서 Firebase를 먼저 연결하세요';return}
+  const {S,F}=FB;const ext=c.mime.includes('mp4')?'mp4':'webm';const path=`videos/${FB.uid}/${c.id}.${ext}`;const id=FB.uid.slice(0,10)+'_'+c.id;
+  try{
+    btn.disabled=true;const r=S.ref(FB.st,path);const task=S.uploadBytesResumable(r,c.blob,{contentType:c.mime.split(';')[0]});
+    await new Promise((res,rej)=>task.on('state_changed',t=>{btn.textContent=`업로드 ${Math.round(t.bytesTransferred/t.totalBytes*100)}%`},rej,res));
+    const url=await S.getDownloadURL(r);
+    await F.setDoc(F.doc(FB.db,'clips',id),{uid:FB.uid,nick:LS.get('nick')||'익명',lat:c.lat,lng:c.lng,createdAt:c.createdAt,durationMs:c.durationMs,degrees:c.degrees,mime:c.mime,size:c.size,thumb:safeThumb(c.thumb),path,url});
+    c.shared=true;c.remoteId=id;await DB.put(c);await loadClips();play(c);
+  }catch(e){btn.disabled=false;btn.textContent='공유 실패: '+(e.code||e.message)}
+}
+async function unshare(id,path,btn){
+  const {S,F}=FB;btn.disabled=true;btn.textContent='취소 중…';
+  try{await S.deleteObject(S.ref(FB.st,path)).catch(e=>{if(e.code!=='storage/object-not-found')throw e});await F.deleteDoc(F.doc(FB.db,'clips',id));
+    const c=clips.find(x=>x.remoteId===id);if(c){c.shared=false;delete c.remoteId;await DB.put(c);await loadClips()}closeSheet()}
+  catch(e){btn.disabled=false;btn.textContent='실패: '+(e.code||e.message)}
+}
+function playRemote(r){
+  sheet(`<h2>${r.mineRemote?'내가 공유한 영상':esc(r.nick)+'님의 360° 영상'}</h2><video src="${esc(r.url)}" controls playsinline autoplay></video>
+   <div class="meta">${esc(fmt(r))}</div><div class="meta">${esc(r.lat.toFixed(5))}, ${esc(r.lng.toFixed(5))}</div>
+   <div class="row">${r.mineRemote?'<button class="del" id="us">공유 취소</button>':''}<button class="pri" id="cl">닫기</button></div>`);
+  $('#cl').onclick=closeSheet;if(r.mineRemote)$('#us').onclick=e=>unshare(r.id,r.path,e.target);
+}
+
 /* ---------- Sheets ---------- */
 const sheet=(html)=>{$('#sheet').innerHTML=html;$('#sheetOv').classList.add('on')};
 const closeSheet=()=>{const v=$('#sheet video');if(v)v.pause();$('#sheetOv').classList.remove('on')};
 $('#scrim').onclick=closeSheet;
 function fmt(c){const d=new Date(c.createdAt);return `${d.toLocaleString('ko-KR')} · ${(c.durationMs/1000).toFixed(1)}초 · ${c.degrees!=null?c.degrees+'° (자이로)':'시간 가이드'} · ${(c.size/1048576).toFixed(1)}MB · ${c.mime}`}
 function play(c){
+  if(c.url&&!c.blob)return playRemote(c);
   sheet(`<h2>360° 영상</h2><video src="${blobUrl(c)}" controls playsinline autoplay></video>
    <div class="meta">${esc(fmt(c))}</div><div class="meta">${esc(c.lat.toFixed(5))}, ${esc(c.lng.toFixed(5))}${c.acc?' (±'+Math.round(c.acc)+'m)':''} · ${esc(c.cam||'')}</div>
-   <div class="row"><button class="sec" id="dl">기기에 내보내기</button><button class="del" id="rm">삭제</button><button class="pri" id="cl">닫기</button></div>`);
+   <div class="row">${c.shared?'<button class="sec" id="us">공유 중 · 공유 취소</button>':'<button class="pri" id="sh">모두에게 공유</button>'}</div><div class="row"><button class="sec" id="dl">기기에 내보내기</button><button class="del" id="rm">삭제</button><button class="pri" id="cl">닫기</button></div>`);
   $('#cl').onclick=closeSheet;
+  if($('#sh'))$('#sh').onclick=e=>share(c,e.target);
+  if($('#us'))$('#us').onclick=e=>{const r=FB.remote.find(x=>x.id===c.remoteId);if(!FB.uid){e.target.textContent='Firebase 연결 후 가능';return}unshare(c.remoteId,r?r.path:`videos/${FB.uid}/${c.id}.${c.mime.includes('mp4')?'mp4':'webm'}`,e.target)};
   $('#rm').onclick=async()=>{if($('#rm').dataset.c){await DB.del(c.id);URL.revokeObjectURL(urls.get(c.id));urls.delete(c.id);closeSheet();loadClips()}else{$('#rm').dataset.c=1;$('#rm').textContent='한 번 더 누르면 삭제'}};
   $('#dl').onclick=async()=>{const ext=c.mime.includes('mp4')?'mp4':'webm';const f=new File([c.blob],`360_${c.id}.${ext}`,{type:c.mime});
     if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'360° 영상'});return}catch(e){if(e.name==='AbortError')return}}
     const a=document.createElement('a');a.href=blobUrl(c);a.download=f.name;document.body.appendChild(a);a.click();a.remove()};
 }
+const tile=(c,k)=>`<button data-k="${k}" data-id="${esc(c.id)}"><img alt="" src="${esc(safeThumb(c.thumb))}">${c.remote?esc(c.nick)+' · ':''}${esc(new Date(c.createdAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}${c.shared?' · 공유':''}</button>`;
 $('#listBtn').onclick=()=>{
-  sheet(`<h2>내 촬영 (${clips.length})</h2>${clips.length?'':'<p class="meta">아직 촬영한 영상이 없어요.</p>'}<div class="list">${[...clips].reverse().map(c=>`<button data-id="${esc(c.id)}"><img alt="" src="${c.thumb}">${esc(new Date(c.createdAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</button>`).join('')}</div><div class="row"><button class="pri" id="cl">닫기</button></div>`);
+  const others=FB.remote.filter(r=>r.remote);
+  sheet(`<h2>내 촬영 (${clips.length})</h2>${clips.length?'':'<p class="meta">아직 촬영한 영상이 없어요.</p>'}<div class="list">${[...clips].reverse().map(c=>tile(c,'l')).join('')}</div>
+  ${FB.uid?`<h2 style="margin-top:18px">다른 사람이 공유한 영상 (${others.length})</h2>${others.length?'':'<p class="meta">아직 없어요.</p>'}<div class="list">${others.map(c=>tile(c,'r')).join('')}</div>`:'<p class="meta" style="margin-top:14px">설정에서 Firebase를 연결하면 다른 사람이 공유한 영상도 볼 수 있어요.</p>'}
+  <div class="row"><button class="pri" id="cl">닫기</button></div>`);
   $('#cl').onclick=closeSheet;
-  document.querySelectorAll('.list button').forEach(b=>b.onclick=()=>{const c=clips.find(x=>x.id===b.dataset.id);mapApi&&mapApi.go(c);play(c)});
+  document.querySelectorAll('.list button').forEach(b=>b.onclick=()=>{const c=(b.dataset.k==='l'?clips:FB.remote).find(x=>x.id===b.dataset.id);if(!c)return;mapApi&&mapApi.go(c);play(c)});
 };
 $('#setBtn').onclick=()=>{
   sheet(`<h2>설정</h2>
   <p class="meta">Google Maps JavaScript API 키 (선택). 비워 두면 키 없이 OpenStreetMap 지도를 씁니다. 키는 이 기기 브라우저에만 저장돼요.</p>
   <input type="text" id="key" placeholder="AIza…" autocomplete="off" value="${esc(LS.get('gmKey')||'')}">
   <div class="row"><button class="sec" id="kclr">키 지우기</button><button class="pri" id="ksave">저장 후 새로고침</button></div>
+  <h2 style="margin-top:18px">영상 공유 (Firebase)</h2>
+  <p class="meta">Firebase 콘솔의 웹 앱 설정(firebaseConfig)을 그대로 붙여 넣으세요. ${FB.uid?'<b style="color:#0a7d55">연결됨</b>':FB.err?'<b style="color:#b00020">오류: '+esc(FB.err)+'</b>':'연결 안 됨'}</p>
+  <textarea id="fbc" placeholder="const firebaseConfig = { apiKey: ..., projectId: ..., storageBucket: ..., appId: ... };">${esc(LS.get('fbCfg')||'')}</textarea>
+  <p class="meta">공유할 때 보일 이름</p><input type="text" id="nick" maxlength="20" placeholder="익명" value="${esc(LS.get('nick')||'')}">
+  <div class="row"><button class="pri" id="fsave">저장 후 새로고침</button></div>
   <div class="note" style="margin-top:14px"><b>웹 버전의 제약</b><ul style="padding-left:18px;margin:6px 0">
    <li>1배율: 브라우저가 줌 제어를 허용할 때만 1x로 고정합니다(주로 Android Chrome). iPhone은 '후면 기본 카메라'를 골라 광각/망원을 피하는 방식이에요.</li>
    <li>필터: 웹은 앱 필터를 쓰지 않는 원본 스트림이지만, 기기의 HDR·손떨림 보정 같은 처리는 끄거나 켤 수 없어요.</li>
@@ -340,6 +402,7 @@ $('#setBtn').onclick=()=>{
    <li>형식: Android Chrome은 MP4 또는 WebM, iPhone Safari는 MP4로 녹화됩니다.</li></ul></div>
   <div class="row"><button class="del" id="wipe">저장된 영상 모두 삭제</button></div>`);
   $('#ksave').onclick=()=>{LS.set('gmKey',$('#key').value.trim());location.reload()};
+  $('#fsave').onclick=()=>{const t=$('#fbc').value.trim();if(t&&!parseCfg(t)){$('#fsave').textContent='설정 형식을 읽지 못했어요';return}LS.set('fbCfg',t);LS.set('nick',$('#nick').value.trim());location.reload()};
   $('#kclr').onclick=()=>{LS.set('gmKey','');location.reload()};
   $('#wipe').onclick=async()=>{if(!$('#wipe').dataset.c){$('#wipe').dataset.c=1;$('#wipe').textContent='한 번 더 누르면 모두 삭제';return}for(const c of clips)await DB.del(c.id);closeSheet();loadClips()};
 };
@@ -352,7 +415,7 @@ $('#camSel').onchange=async e=>{LS.set('camId',e.target.value);try{await openCam
 $('#aud').onchange=async()=>{if(stream){const id=stream.getVideoTracks()[0].getSettings().deviceId;try{await openCam(id)}catch(e){hint('마이크를 열 수 없어요','bad')}}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run&&run.recording)stopRec(false)});
 if(!window.isSecureContext)status('HTTPS 주소로 열어야 카메라·위치가 동작해요');
-initMap().catch(e=>status('지도 오류: '+e.message)).then(loadClips);watchPos();
+initMap().catch(e=>status('지도 오류: '+e.message)).then(loadClips).then(fbInit);watchPos();
 }
 </script>
 </body>
