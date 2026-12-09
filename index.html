@@ -376,7 +376,7 @@ function closeCapture(){
 const FBV='13.4.0';
 // 기본 공유 프로젝트 (공개 식별자이며, 접근 제어는 firebase/*.rules 에서 함). 설정창에 다른 값을 넣으면 그걸 우선 사용.
 // 카카오 디벨로퍼스 JavaScript 키 (설정에서 바꿀 수 있음)
-const DEFAULT_KAKAO="";
+const DEFAULT_KAKAO="9bcf531d9592031c10d9a011f771e00b";
 const DEFAULT_FB={apiKey:"AIzaSyA3V4N87KzbnyEa6mMu9SVnEogbYvnV4xM",authDomain:"web-e6daf.firebaseapp.com",projectId:"web-e6daf",storageBucket:"web-e6daf.firebasestorage.app",messagingSenderId:"95498581570",appId:"1:95498581570:web:9e7c6eefcf09e8b18b9fdb",firestoreDb:"movie360"};const FB={uid:null,remote:[],err:''};
 function parseCfg(t){if(!t)return null;const m=t.match(/\{[\s\S]*\}/);if(!m)return null;
   const j=m[0].replace(/^\s*\/\/.*$/gm,'').replace(/([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g,'$1"$2":').replace(/'/g,'"').replace(/,\s*}/g,'}');
