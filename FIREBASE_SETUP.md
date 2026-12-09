@@ -5,7 +5,7 @@
    - Google Cloud 콘솔 **결제 → 예산 및 알림**에서 예산(예: 1,000원)과 알림을 걸어 두기.
 3. **빌드 → Authentication → 시작하기 → 로그인 방법 → 익명** 사용 설정.
    - **설정 → 승인된 도메인**에 `kjm78448.github.io` 추가.
-4. **빌드 → Firestore Database → 데이터베이스 만들기** (위치: `asia-northeast3` 서울 권장, 프로덕션 모드).
+4. **빌드 → Firestore Database → 데이터베이스 만들기** (위치: `asia-northeast3` 서울 권장, 프로덕션 모드). 현재 기본 프로젝트의 DB ID는 `movie360`.
    - **규칙** 탭에 `firebase/firestore.rules` 내용을 붙여 넣고 게시.
 5. **빌드 → Storage → 시작하기** (위치: `US-CENTRAL1` 등 미국 리전이면 5GB까지 무료).
    - **규칙** 탭에 `firebase/storage.rules` 내용을 붙여 넣고 게시.
