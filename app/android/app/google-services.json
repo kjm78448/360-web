@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "95498581570",
+    "project_id": "web-e6daf",
+    "storage_bucket": "web-e6daf.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:95498581570:android:bca32e852c7975b48b9fdb",
+        "android_client_info": {
+          "package_name": "kr.hereiam.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "95498581570-8qqmmn1cv3o4jmma3jd3cuipiu6lefoh.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "kr.hereiam.app",
+            "certificate_hash": "658c11866a0bbbc439125bd7900ebbe43952ab73"
+          }
+        },
+        {
+          "client_id": "95498581570-i0bijbkrr7t4sntqre8pu8eehm8mrhgb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD-Wmx-aycZQZNXkFtIuDTCKt1fDa94qfM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "95498581570-i0bijbkrr7t4sntqre8pu8eehm8mrhgb.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
