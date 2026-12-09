@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b1d2a">
+<title>360° 촬영 가이드</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#0b1d2a;--ink:#fff;--acc:#2ee6a6;--warn:#ffb020;--bad:#ff5c6c;--card:#fff;--cardInk:#13202b;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden}
+button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;cursor:pointer}
+#map{position:fixed;inset:0}
+.top{position:fixed;left:0;right:0;top:0;padding:calc(var(--sat) + 10px) 12px 10px;display:flex;gap:8px;align-items:center;z-index:500;background:linear-gradient(#0b1d2acc,#0b1d2a00)}
+.top h1{flex:1;margin:0;font-size:18px}
+.ib{background:#ffffffe8;color:#13202b;min-width:44px;padding:0 12px;font-size:14px;font-weight:600}
+.bottom{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(var(--sab) + 16px);z-index:500;display:flex;flex-direction:column;gap:8px;align-items:center}
+#status{font-size:13px;background:#0b1d2acc;padding:4px 10px;border-radius:10px;max-width:100%;text-align:center}
+#startBtn{width:100%;max-width:420px;min-height:60px;background:var(--acc);color:#04231a;font-size:18px;font-weight:800;box-shadow:0 6px 20px #0006}
+.thumbPin{width:54px;height:54px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 10px #0008;overflow:hidden;background:#333;position:relative}
+.thumbPin img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbPin span{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:18px;text-shadow:0 1px 3px #000}
+.me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px #1a73e840}
+.leaflet-div-icon{background:none;border:0}
+/* overlays */
+.ov{position:fixed;inset:0;z-index:1000;display:none}
+.ov.on{display:block}
+#cam{background:#000}
+#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.chips{position:absolute;top:calc(var(--sat) + 8px);left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;background:#000a;padding:4px 8px;border-radius:8px}
+.chip.ok{color:var(--acc)}.chip.no{color:var(--warn)}
+.ringWrap{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(72vw,300px);aspect-ratio:1}
+.ringWrap svg{width:100%;height:100%;overflow:visible}
+.center{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none}
+#deg{font-size:clamp(40px,14vw,64px);font-weight:800;line-height:1;text-shadow:0 2px 8px #000}
+#hint{position:absolute;left:12px;right:12px;bottom:calc(var(--sab) + 120px);text-align:center;font-size:20px;font-weight:700;text-shadow:0 2px 6px #000;min-height:30px}
+#hint.warn{color:var(--warn)}#hint.bad{color:var(--bad)}#hint.ok{color:var(--acc)}
+.camBar{position:absolute;left:0;right:0;bottom:0;padding:12px 16px calc(var(--sab) + 18px);display:flex;gap:10px;align-items:center;justify-content:center;background:linear-gradient(#0000,#000a)}
+#recBtn{width:76px;height:76px;border-radius:50%;background:#fff;border:5px solid #ffffff80;padding:0}
+#recBtn.rec{background:var(--bad)}
+.camBar .side{flex:1;display:flex;justify-content:center}
+.ghost{background:#ffffff26;color:#fff;font-size:14px}
+select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid #ccc;padding:0 10px;background:#fff;color:#13202b;max-width:100%}
+#setup{position:absolute;left:12px;right:12px;bottom:calc(var(--sab) + 120px);background:#000c;border-radius:16px;padding:12px;display:grid;gap:8px;font-size:14px}
+#setup label{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#count{position:absolute;inset:0;display:none;place-items:center;font-size:120px;font-weight:900;text-shadow:0 4px 20px #000}
+/* sheets */
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--card);color:var(--cardInk);border-radius:20px 20px 0 0;padding:16px 16px calc(var(--sab) + 16px)}
+.scrim{position:absolute;inset:0;background:#0009}
+.sheet h2{margin:0 0 10px;font-size:20px}
+.sheet video{width:100%;max-height:60vh;background:#000;border-radius:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row button{flex:1}
+.pri{background:#13202b;color:#fff}.sec{background:#e9eef2;color:#13202b}.del{background:#ffe3e6;color:#b00020}
+.meta{font-size:13px;color:#4a5a66;margin:6px 0}
+input[type=text]{font-size:16px;width:100%;min-height:44px;border:1px solid #c9d3da;border-radius:12px;padding:0 12px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.list button{padding:0;min-height:0;background:none;text-align:left;font-size:12px;color:#4a5a66}
+.list img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;background:#ccd}
+.note{font-size:13px;color:#4a5a66;background:#f2f5f7;border-radius:12px;padding:10px 12px}
+.note li{margin:3px 0}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="top"><h1>360° 촬영 가이드</h1><button class="ib" id="listBtn">내 촬영 <b id="n">0</b></button><button class="ib" id="setBtn" aria-label="설정">설정</button></div>
+<div class="bottom"><div id="status">위치를 찾는 중…</div><button id="startBtn">360° 영상 촬영 시작</button></div>
+
+<!-- camera -->
+<div class="ov" id="cam">
+  <video id="pv" playsinline muted autoplay></video>
+  <div class="chips" id="chips"></div>
+  <div class="ringWrap">
+    <svg viewBox="-110 -110 220 220">
+      <circle r="96" fill="none" stroke="#ffffff40" stroke-width="10"/>
+      <circle id="prog" r="96" fill="none" stroke="#2ee6a6" stroke-width="10" stroke-linecap="round" transform="rotate(-90)" stroke-dasharray="0 999"/>
+      <g id="tgt"><circle cx="0" cy="-96" r="9" fill="none" stroke="#fff" stroke-width="3"/></g>
+      <g id="cur"><circle cx="0" cy="-96" r="7" fill="#2ee6a6"/></g>
+    </svg>
+    <div class="center"><div><div id="deg">0°</div><div id="sub" style="font-size:14px;opacity:.85">준비</div></div></div>
+  </div>
+  <div id="hint"></div>
+  <div id="count"></div>
+  <div id="setup">
+    <label>한 바퀴 시간 <select id="dur"><option value="15">15초 (빠름)</option><option value="20" selected>20초 (권장)</option><option value="30">30초 (천천히)</option><option value="45">45초</option></select></label>
+    <label>카메라 <select id="camSel"></select></label>
+    <label>소리 녹음 <input type="checkbox" id="aud" style="width:24px;height:24px"></label>
+    <label>안내음 (90°마다) <input type="checkbox" id="beep" checked style="width:24px;height:24px"></label>
+    <div style="opacity:.8">휴대폰을 세로로 세워 눈높이에 들고, 몸 전체를 제자리에서 돌리세요. 바깥 원(흰 원)을 초록 점이 따라가면 됩니다.</div>
+  </div>
+  <div class="camBar">
+    <div class="side"><button class="ghost" id="closeCam">닫기</button></div>
+    <button id="recBtn" aria-label="촬영"></button>
+    <div class="side"><span id="tm" style="font-variant-numeric:tabular-nums">0.0초</span></div>
+  </div>
+</div>
+
+<!-- player / list / settings -->
+<div class="ov" id="sheetOv"><div class="scrim" id="scrim"></div><div class="sheet" id="sheet"></div></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- IndexedDB ---------- */
+const DB=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('cam360',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+ const tx=async(mode,fn)=>{const db=await open();return new Promise((res,rej)=>{const t=db.transaction('clips',mode);const st=t.objectStore('clips');const r=fn(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})};
+ return{put:c=>tx('readwrite',s=>s.put(c)),all:()=>tx('readonly',s=>s.getAll()),del:id=>tx('readwrite',s=>s.delete(id))}})();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+/* ---------- Map (Google if key, else Leaflet/OSM) ---------- */
+let pos=null, mapApi=null, clips=[];
+const urls=new Map(); const blobUrl=c=>{if(!urls.has(c.id))urls.set(c.id,URL.createObjectURL(c.blob));return urls.get(c.id)};
+function pinEl(c){const d=document.createElement('div');d.className='thumbPin';d.innerHTML=`<img alt="" src="${c.thumb}"><span>▶</span>`;return d}
+function leafletMap(){
+  const m=L.map('map',{zoomControl:false,attributionControl:true}).setView([37.5665,126.978],16);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
+  let me=null;const mk=[];
+  return{name:'OpenStreetMap',
+    me(p,first){const ll=[p.lat,p.lng];if(!me)me=L.marker(ll,{icon:L.divIcon({html:'<div class="me"></div>',iconSize:[18,18],className:''})}).addTo(m);else me.setLatLng(ll);if(first)m.setView(ll,17)},
+    clips(list){mk.forEach(x=>x.remove());mk.length=0;list.forEach(c=>{const x=L.marker([c.lat,c.lng],{icon:L.divIcon({html:pinEl(c).outerHTML,iconSize:[54,54],iconAnchor:[27,27],className:''})}).addTo(m);x.on('click',()=>play(c));mk.push(x)})},
+    go(c){m.setView([c.lat,c.lng],18)}};
+}
+function googleMap(key){
+  return new Promise((res,rej)=>{
+    window.__gm=()=>{try{
+      const g=google.maps;const m=new g.Map($('#map'),{center:{lat:37.5665,lng:126.978},zoom:16,mapId:'DEMO_MAP_ID',disableDefaultUI:true,gestureHandling:'greedy'});
+      let me=null;const mk=[];const AM=g.marker.AdvancedMarkerElement;
+      res({name:'Google 지도',
+        me(p,first){const ll={lat:p.lat,lng:p.lng};if(!me){const d=document.createElement('div');d.className='me';me=new AM({map:m,position:ll,content:d})}else me.position=ll;if(first){m.setCenter(ll);m.setZoom(17)}},
+        clips(list){mk.forEach(x=>x.map=null);mk.length=0;list.forEach(c=>{const x=new AM({map:m,position:{lat:c.lat,lng:c.lng},content:pinEl(c)});x.addListener('click',()=>play(c));mk.push(x)})},
+        go(c){m.setCenter({lat:c.lat,lng:c.lng});m.setZoom(18)}});
+    }catch(e){rej(e)}};
+    window.gm_authFailure=()=>{status('Google 지도 키 인증 실패. 설정에서 키를 확인하세요.')};
+    const s=document.createElement('script');s.src=`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&libraries=marker&loading=async&callback=__gm`;s.onerror=()=>rej(new Error('load'));document.head.appendChild(s);
+  });
+}
+const status=t=>{$('#status').textContent=t};
+async function initMap(){
+  const key=LS.get('gmKey');
+  if(key){try{mapApi=await googleMap(key)}catch(e){status('Google 지도 로드 실패, OpenStreetMap으로 표시');}}
+  if(!mapApi){if(!window.L){status('지도 라이브러리를 불러오지 못했어요 (네트워크 확인). 촬영은 가능합니다.');return}mapApi=leafletMap();}
+  if(pos)mapApi.me(pos,true);
+  mapApi.clips(clips);
+}
+function watchPos(){
+  if(!navigator.geolocation){status('이 브라우저는 위치를 지원하지 않아요');return}
+  let first=true;
+  navigator.geolocation.watchPosition(p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};if(mapApi)mapApi.me(pos,first);first=false;status(`현위치 정확도 ±${Math.round(pos.acc)}m · ${mapApi?mapApi.name:''}`)},
+    e=>status(e.code===1?'위치 권한이 거부됐어요. 브라우저 설정에서 허용해 주세요.':'위치를 가져오지 못했어요 ('+e.message+')'),
+    {enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+}
+async function loadClips(){try{clips=(await DB.all()).sort((a,b)=>a.createdAt-b.createdAt)}catch(e){clips=[];status('로컬 저장소를 열 수 없어요 (사생활 보호 모드?)')}$('#n').textContent=clips.length;if(mapApi)mapApi.clips(clips)}
+
+/* ---------- Orientation → yaw/pitch of rear camera ---------- */
+const D=Math.PI/180;let ori=null,oriSeen=false;
+function camDir(a,b,g){const cX=Math.cos(b*D),sX=Math.sin(b*D),cY=Math.cos(g*D),sY=Math.sin(g*D),cZ=Math.cos(a*D),sZ=Math.sin(a*D);
+  const dx=-(cZ*sY+sZ*sX*cY),dy=-(sZ*sY-cZ*sX*cY),dz=-(cX*cY);
+  return{yaw:Math.atan2(dx,dy)/D,pitch:Math.asin(Math.max(-1,Math.min(1,dz)))/D,h:Math.hypot(dx,dy)}}
+function onOri(e){if(e.alpha==null)return;oriSeen=true;ori=camDir(e.alpha,e.beta||0,e.gamma||0);if(run)track()}
+let motionOn=false;
+async function askMotion(){
+  if(motionOn)return true;
+  try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')return false}}catch(e){return false}
+  window.addEventListener('deviceorientation',onOri);motionOn=true;return true}
+
+/* ---------- Camera ---------- */
+let stream=null,rec=null,chunks=[],caps={};
+const pv=$('#pv');
+function chip(t,ok){return`<span class="chip ${ok===true?'ok':ok===false?'no':''}">${esc(t)}</span>`}
+async function openCam(deviceId){
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  const v={width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}};
+  if(deviceId)v.deviceId={exact:deviceId};else v.facingMode={ideal:'environment'};
+  stream=await navigator.mediaDevices.getUserMedia({video:v,audio:$('#aud').checked});
+  pv.srcObject=stream;await pv.play().catch(()=>{});
+  const tr=stream.getVideoTracks()[0];caps=tr.getCapabilities?tr.getCapabilities():{};
+  const res=[];
+  // 1x zoom
+  if(caps.zoom){try{await tr.applyConstraints({advanced:[{zoom:Math.max(1,caps.zoom.min)}]});res.push(chip('줌 '+tr.getSettings().zoom+'x 고정',true))}catch(e){res.push(chip('줌 고정 실패',false))}}
+  else res.push(chip('줌 제어 미지원(기본 렌즈)',null));
+  // keep auto exposure / WB; no torch
+  const adv={};if(caps.torch)adv.torch=false;if(caps.exposureMode&&caps.exposureMode.includes('continuous'))adv.exposureMode='continuous';if(caps.whiteBalanceMode&&caps.whiteBalanceMode.includes('continuous'))adv.whiteBalanceMode='continuous';
+  if(Object.keys(adv).length)try{await tr.applyConstraints({advanced:[adv]})}catch(e){}
+  const s=tr.getSettings();
+  res.push(chip(`${s.width||'?'}×${s.height||'?'} ${s.frameRate?Math.round(s.frameRate)+'fps':''}`,null));
+  res.push(chip('필터 없음(원본 스트림)',true));
+  res.push(chip(oriSeen?'자이로 가이드':'자이로 없음 → 시간 가이드',oriSeen));
+  $('#chips').innerHTML=res.join('');
+  await fillCams(s.deviceId);
+}
+const badLens=/ultra|wide|광각|dual|triple|tele|망원|front|전면|user/i;
+async function fillCams(cur){
+  const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+  $('#camSel').innerHTML=ds.map((d,i)=>`<option value="${esc(d.deviceId)}" ${d.deviceId===cur?'selected':''}>${esc(d.label||('카메라 '+(i+1)))}</option>`).join('');
+  return ds;
+}
+async function pickMainBack(){
+  // iOS lists "Back Camera", "Back Ultra Wide Camera", "Back Dual Wide Camera"…; Android "camera2 0, facing back"
+  const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+  const back=ds.filter(d=>/back|rear|후면|environment/i.test(d.label));
+  const main=back.find(d=>!badLens.test(d.label))||back[0];
+  const saved=LS.get('camId');if(saved&&ds.some(d=>d.deviceId===saved))return saved;
+  return main?main.deviceId:null;
+}
+function mime(){const l=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];return l.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||''}
+
+/* ---------- Guide state ---------- */
+let run=null,raf=0,wake=null,actx=null;
+const C=2*Math.PI*96;
+function setRing(p,t){$('#prog').setAttribute('stroke-dasharray',`${Math.min(1,p)*C} 999`);$('#cur').setAttribute('transform',`rotate(${Math.min(1,p)*360})`);$('#tgt').setAttribute('transform',`rotate(${Math.min(1,t)*360})`)}
+function hint(t,c){const h=$('#hint');h.textContent=t;h.className=c||''}
+function beep(f=880){if(!$('#beep').checked)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g).connect(actx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.15);o.stop(actx.currentTime+.16)}catch(e){}}
+function track(){ // called per orientation event
+  const r=run;if(!r||!r.recording)return;
+  if(ori.h<.35){r.flat=true;return}r.flat=false;r.pitch=ori.pitch;
+  if(r.last==null){r.last=ori.yaw;return}
+  let d=ori.yaw-r.last;d=((d+540)%360)-180;r.last=ori.yaw;
+  if(Math.abs(d)>40)return; // glitch
+  if(!r.dir&&Math.abs(r.acc+d)>8)r.dir=Math.sign(r.acc+d);
+  r.acc+=d;const now=performance.now();r.hist.push([now,r.acc]);while(r.hist.length&&now-r.hist[0][0]>800)r.hist.shift();
+}
+function loop(){
+  const r=run;if(!r)return;const now=performance.now();
+  if(r.recording){
+    const el=(now-r.t0)/1000,T=r.dur,target=Math.min(1,el/T);
+    $('#tm').textContent=el.toFixed(1)+'초';
+    let prog;
+    if(r.gyro){
+      prog=Math.abs(r.acc)/360;const deg=Math.round(Math.abs(r.acc));$('#deg').textContent=deg+'°';
+      let rate=0;if(r.hist.length>1){const a=r.hist[0],b=r.hist[r.hist.length-1];rate=Math.abs(b[1]-a[1])/((b[0]-a[0])/1000||1)}
+      const want=360/T;$('#sub').textContent=`${rate.toFixed(0)}°/s · 목표 ${want.toFixed(0)}°/s`;
+      if(r.flat)hint('휴대폰을 세로로 세워 주세요','bad');
+      else if(Math.abs(r.pitch)>20)hint(r.pitch>0?'카메라가 위를 향해요. 수평으로!':'카메라가 아래를 향해요. 수평으로!','warn');
+      else if(r.dir&&Math.sign(r.hist.length>1?r.hist[r.hist.length-1][1]-r.hist[0][1]:r.dir)!==r.dir&&rate>5)hint('반대로 돌고 있어요','bad');
+      else if(el<1.2&&deg<5)hint('천천히 한 방향으로 돌기 시작하세요','ok');
+      else if(rate>want*1.35||prog-target>.08)hint('조금 천천히','warn');
+      else if(rate<want*.65||target-prog>.08)hint('조금 더 빠르게','warn');
+      else hint('좋아요, 그대로 유지','ok');
+      if(Math.abs(r.pitch||0)>20||r.flat){if(navigator.vibrate&&now-r.vib>700){navigator.vibrate(60);r.vib=now}}
+      if(prog>=1.0){stopRec(true);return}
+      if(el>T*2.2){hint('시간 초과로 종료','warn');stopRec(true);return}
+    }else{
+      prog=target;$('#deg').textContent=Math.round(target*360)+'°';$('#sub').textContent='시간 가이드 (센서 없음)';
+      hint(target<1?'흰 원을 따라 일정하게 돌아 주세요':'완료','ok');
+      if(el>=T){stopRec(true);return}
+    }
+    const q=Math.floor(target*4);if(q>r.q&&q<4){r.q=q;beep(660)}
+    setRing(prog,target);
+  }
+  raf=requestAnimationFrame(loop);
+}
+function snapThumb(){const w=pv.videoWidth,h=pv.videoHeight;if(!w)return'';const s=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=200;c.getContext('2d').drawImage(pv,(w-s)/2,(h-s)/2,s,s,0,0,200,200);return c.toDataURL('image/jpeg',.75)}
+
+async function openCapture(){
+  $('#cam').classList.add('on');$('#setup').style.display='grid';$('#recBtn').classList.remove('rec');
+  setRing(0,0);$('#deg').textContent='0°';$('#sub').textContent='준비';$('#tm').textContent='0.0초';
+  hint('');
+  const motionOk=await askMotion();
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('이 브라우저는 카메라를 지원하지 않아요 (HTTPS 필요)');
+    await openCam(null);
+    const main=await pickMainBack();const cur=stream.getVideoTracks()[0].getSettings().deviceId;
+    if(main&&main!==cur)await openCam(main);
+  }catch(e){hint('카메라를 열 수 없어요: '+(e.message||e.name),'bad');return}
+  try{wake=await navigator.wakeLock.request('screen')}catch(e){}
+  setTimeout(()=>{if(!oriSeen)hint(motionOk?'회전 센서 신호가 없어 시간 가이드로 진행합니다':'센서 권한이 없어 시간 가이드로 진행합니다','warn')},800);
+}
+async function startRec(){
+  if(!stream)return;
+  if(!window.MediaRecorder){hint('이 브라우저는 영상 녹화를 지원하지 않아요','bad');return}
+  $('#setup').style.display='none';
+  const cd=$('#count');cd.style.display='grid';
+  for(const n of[3,2,1]){cd.textContent=n;beep(520);await new Promise(r=>setTimeout(r,800))}
+  cd.style.display='none';beep(990);
+  const m=mime();chunks=[];
+  rec=new MediaRecorder(stream,m?{mimeType:m,videoBitsPerSecond:8e6}:{});
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  run={recording:true,t0:performance.now(),dur:+$('#dur').value,gyro:oriSeen,acc:0,last:null,dir:0,hist:[],q:0,vib:0,thumb:'',pos:pos?{...pos}:null,mime:rec.mimeType||m};
+  rec.start(1000);$('#recBtn').classList.add('rec');
+  setTimeout(()=>{if(run)run.thumb=snapThumb()},400);
+  cancelAnimationFrame(raf);loop();
+}
+function stopRec(done){
+  const r=run;if(!r||!r.recording)return;r.recording=false;cancelAnimationFrame(raf);
+  const el=performance.now()-r.t0;
+  hint(done?'촬영 완료! 저장 중…':'저장 중…','ok');beep(1200);if(navigator.vibrate)navigator.vibrate([80,60,80]);
+  rec.onstop=async()=>{
+    const blob=new Blob(chunks,{type:(r.mime||'video/webm').split(';')[0]});
+    const p=r.pos||pos;
+    if(!p){hint('위치가 없어 지도에 표시할 수 없어요. 위치 권한을 확인하세요.','bad');}
+    const clip={id:Date.now().toString(36),createdAt:Date.now(),lat:p?p.lat:37.5665,lng:p?p.lng:126.978,acc:p?p.acc:null,durationMs:Math.round(el),degrees:r.gyro?Math.round(Math.abs(r.acc)):null,guide:r.gyro?'gyro':'time',target:r.dur,mime:blob.type,size:blob.size,thumb:r.thumb||snapThumb(),blob,ua:navigator.userAgent,cam:(stream&&stream.getVideoTracks()[0].label)||''};
+    try{await DB.put(clip)}catch(e){hint('저장 실패: '+e.message,'bad');return}
+    run=null;closeCapture();await loadClips();mapApi&&mapApi.go(clip);play(clip);
+  };
+  rec.stop();
+}
+function closeCapture(){
+  if(run&&run.recording){run.recording=false;try{rec.onstop=null;rec.stop()}catch(e){}}run=null;cancelAnimationFrame(raf);
+  if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+  if(wake){wake.release().catch(()=>{});wake=null}
+  $('#cam').classList.remove('on');
+}
+
+/* ---------- Sheets ---------- */
+const sheet=(html)=>{$('#sheet').innerHTML=html;$('#sheetOv').classList.add('on')};
+const closeSheet=()=>{const v=$('#sheet video');if(v)v.pause();$('#sheetOv').classList.remove('on')};
+$('#scrim').onclick=closeSheet;
+function fmt(c){const d=new Date(c.createdAt);return `${d.toLocaleString('ko-KR')} · ${(c.durationMs/1000).toFixed(1)}초 · ${c.degrees!=null?c.degrees+'° (자이로)':'시간 가이드'} · ${(c.size/1048576).toFixed(1)}MB · ${c.mime}`}
+function play(c){
+  sheet(`<h2>360° 영상</h2><video src="${blobUrl(c)}" controls playsinline autoplay></video>
+   <div class="meta">${esc(fmt(c))}</div><div class="meta">${esc(c.lat.toFixed(5))}, ${esc(c.lng.toFixed(5))}${c.acc?' (±'+Math.round(c.acc)+'m)':''} · ${esc(c.cam||'')}</div>
+   <div class="row"><button class="sec" id="dl">기기에 내보내기</button><button class="del" id="rm">삭제</button><button class="pri" id="cl">닫기</button></div>`);
+  $('#cl').onclick=closeSheet;
+  $('#rm').onclick=async()=>{if($('#rm').dataset.c){await DB.del(c.id);URL.revokeObjectURL(urls.get(c.id));urls.delete(c.id);closeSheet();loadClips()}else{$('#rm').dataset.c=1;$('#rm').textContent='한 번 더 누르면 삭제'}};
+  $('#dl').onclick=async()=>{const ext=c.mime.includes('mp4')?'mp4':'webm';const f=new File([c.blob],`360_${c.id}.${ext}`,{type:c.mime});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'360° 영상'});return}catch(e){if(e.name==='AbortError')return}}
+    const a=document.createElement('a');a.href=blobUrl(c);a.download=f.name;document.body.appendChild(a);a.click();a.remove()};
+}
+$('#listBtn').onclick=()=>{
+  sheet(`<h2>내 촬영 (${clips.length})</h2>${clips.length?'':'<p class="meta">아직 촬영한 영상이 없어요.</p>'}<div class="list">${[...clips].reverse().map(c=>`<button data-id="${esc(c.id)}"><img alt="" src="${c.thumb}">${esc(new Date(c.createdAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</button>`).join('')}</div><div class="row"><button class="pri" id="cl">닫기</button></div>`);
+  $('#cl').onclick=closeSheet;
+  document.querySelectorAll('.list button').forEach(b=>b.onclick=()=>{const c=clips.find(x=>x.id===b.dataset.id);mapApi&&mapApi.go(c);play(c)});
+};
+$('#setBtn').onclick=()=>{
+  sheet(`<h2>설정</h2>
+  <p class="meta">Google Maps JavaScript API 키 (선택). 비워 두면 키 없이 OpenStreetMap 지도를 씁니다. 키는 이 기기 브라우저에만 저장돼요.</p>
+  <input type="text" id="key" placeholder="AIza…" autocomplete="off" value="${esc(LS.get('gmKey')||'')}">
+  <div class="row"><button class="sec" id="kclr">키 지우기</button><button class="pri" id="ksave">저장 후 새로고침</button></div>
+  <div class="note" style="margin-top:14px"><b>웹 버전의 제약</b><ul style="padding-left:18px;margin:6px 0">
+   <li>1배율: 브라우저가 줌 제어를 허용할 때만 1x로 고정합니다(주로 Android Chrome). iPhone은 '후면 기본 카메라'를 골라 광각/망원을 피하는 방식이에요.</li>
+   <li>필터: 웹은 앱 필터를 쓰지 않는 원본 스트림이지만, 기기의 HDR·손떨림 보정 같은 처리는 끄거나 켤 수 없어요.</li>
+   <li>회전 가이드: 기기 회전 센서로 실제 돈 각도를 잽니다. 센서가 없거나 권한이 없으면 시간 기준 가이드로 바뀝니다. 나침반이 아닌 상대 각도라 자석 근처에서도 대체로 안정적이에요.</li>
+   <li>저장: 영상은 이 브라우저의 IndexedDB에만 저장돼요. 브라우저 데이터 삭제, iPhone Safari에서 7일 이상 미사용 시 지워질 수 있어요. 중요한 영상은 '기기에 내보내기'로 옮겨 두세요.</li>
+   <li>형식: Android Chrome은 MP4 또는 WebM, iPhone Safari는 MP4로 녹화됩니다.</li></ul></div>
+  <div class="row"><button class="del" id="wipe">저장된 영상 모두 삭제</button></div>`);
+  $('#ksave').onclick=()=>{LS.set('gmKey',$('#key').value.trim());location.reload()};
+  $('#kclr').onclick=()=>{LS.set('gmKey','');location.reload()};
+  $('#wipe').onclick=async()=>{if(!$('#wipe').dataset.c){$('#wipe').dataset.c=1;$('#wipe').textContent='한 번 더 누르면 모두 삭제';return}for(const c of clips)await DB.del(c.id);closeSheet();loadClips()};
+};
+
+/* ---------- wire ---------- */
+$('#startBtn').onclick=openCapture;
+$('#closeCam').onclick=closeCapture;
+$('#recBtn').onclick=()=>{if(run&&run.recording)stopRec(false);else if(!run)startRec()};
+$('#camSel').onchange=async e=>{LS.set('camId',e.target.value);try{await openCam(e.target.value)}catch(err){hint('카메라 전환 실패','bad')}};
+$('#aud').onchange=async()=>{if(stream){const id=stream.getVideoTracks()[0].getSettings().deviceId;try{await openCam(id)}catch(e){hint('마이크를 열 수 없어요','bad')}}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&run&&run.recording)stopRec(false)});
+if(!window.isSecureContext)status('HTTPS 주소로 열어야 카메라·위치가 동작해요');
+initMap().catch(e=>status('지도 오류: '+e.message)).then(loadClips);watchPos();
+}
+</script>
+</body>
+</html>
