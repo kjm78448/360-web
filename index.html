@@ -25,7 +25,10 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 .top h1{flex:1;margin:0;font-size:18px;display:flex}
 .logo{display:inline-flex;align-items:center;background:#e62429;color:#fff;font-family:Anton,Impact,'Arial Narrow Bold',sans-serif;font-weight:400;font-size:26px;line-height:1;letter-spacing:-.01em;padding:6px 10px 5px;border-radius:2px;box-shadow:0 3px 0 #0006,0 0 0 2px #fff inset;transform:skewX(-4deg);text-transform:uppercase;white-space:nowrap}
 .logo b{font-weight:400;color:#ffd84a;margin:0 .06em}
-#q{flex:1;font-size:16px;min-height:44px;border:0;border-radius:14px;padding:0 14px;box-shadow:0 2px 8px #0004;color:#13202b}
+.sbox{flex:1;position:relative;display:flex}
+#q{flex:1;width:100%;font-size:16px;height:44px;border:0;border-radius:14px;padding:0 48px 0 14px;box-shadow:0 2px 8px #0004;color:#13202b;-webkit-appearance:none;appearance:none}
+#q::-webkit-search-cancel-button{display:none}
+.mag{position:absolute;right:2px;top:0;width:44px;height:44px;min-height:0;padding:0;background:none;color:#13202b;display:grid;place-items:center}
 #results{background:#fff;color:#13202b;border-radius:14px;box-shadow:0 6px 20px #0005;overflow:hidden;display:none}
 #results button{display:block;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid #eef2f5;font-size:14px;padding:10px 14px;min-height:44px;color:#13202b}
 .pinWrap{position:relative;width:54px;height:54px}
@@ -68,7 +71,7 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 .warn{font-size:12px;color:#6b7680;margin-top:12px;line-height:1.5}
 .cta{display:block;text-align:center;margin-top:18px;color:#0b1d2a;font-weight:700}
 .stats{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.stats span{background:#eef3f6;border-radius:10px;padding:4px 10px;font-size:13px;color:#13202b}.stats b{font-variant-numeric:tabular-nums}
-.ib{background:#ffffffe8;color:#13202b;min-width:44px;padding:0 12px;font-size:14px;font-weight:600;white-space:nowrap;flex:none}
+.ib{background:#ffffffe8;color:#13202b;width:76px;height:44px;min-height:0;padding:0 6px;font-size:14px;font-weight:600;white-space:nowrap;flex:none;box-shadow:0 2px 8px #0004}
 .bottom{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(var(--sab) + 16px);z-index:500;display:flex;flex-direction:column;gap:8px;align-items:center}
 #status{font-size:13px;background:#0b1d2acc;padding:4px 10px;border-radius:10px;max-width:100%;text-align:center}
 #startBtn{width:100%;max-width:420px;min-height:60px;background:var(--acc);color:#04231a;font-size:18px;font-weight:800;box-shadow:0 6px 20px #0006}
@@ -123,7 +126,7 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:120px;border
 <body>
 <div id="map"></div>
 <div class="top"><div class="r1"><h1><span class="logo">Here<b>,</b>I am</span></h1><button class="ib" id="listBtn">내 촬영 <b id="n">0</b></button><button class="ib" id="setBtn" aria-label="설정">설정</button></div>
-<form class="r2" id="sf"><input id="q" type="search" placeholder="지역·장소 검색 (예: 해운대, 성수동)" enterkeyhint="search" autocomplete="off"><button class="ib" type="submit">검색</button><button class="ib" type="button" id="meBtn" aria-label="내 위치로">내 위치</button></form>
+<form class="r2" id="sf"><div class="sbox"><input id="q" type="search" placeholder="지역·장소 검색" enterkeyhint="search" autocomplete="off"><button type="submit" class="mag" aria-label="검색"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></div><button class="ib" type="button" id="meBtn" aria-label="내 위치로">내 위치</button></form>
 <div id="results"></div></div>
 <div class="bottom"><div class="legend" id="legend" style="display:none"><span><i style="background:#fff"></i>내 영상</span><span><i style="background:#2ee6a6"></i>내가 공유</span><span><i style="background:#ffb020"></i>다른 사람</span></div><div id="status">위치를 찾는 중…</div><button id="startBtn">360° 영상 촬영 시작</button></div>
 
@@ -323,6 +326,7 @@ function snapPoster(){const w=pv.videoWidth,h=pv.videoHeight;if(!w)return'';cons
 function snapThumb(){const w=pv.videoWidth,h=pv.videoHeight;if(!w)return'';const s=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=200;c.getContext('2d').drawImage(pv,(w-s)/2,(h-s)/2,s,s,0,0,200,200);return c.toDataURL('image/jpeg',.75)}
 
 async function openCapture(){
+  setTimeout(syncHist,0);
   $('#cam').classList.add('on');$('#setup').style.display='grid';$('#recBtn').classList.remove('rec');
   setRing(0,0);$('#deg').textContent='0°';$('#sub').textContent='준비';$('#tm').textContent='0.0초';
   hint('');
@@ -369,7 +373,7 @@ function closeCapture(){
   if(run&&run.recording){run.recording=false;try{rec.onstop=null;rec.stop()}catch(e){}}run=null;cancelAnimationFrame(raf);
   if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
   if(wake){wake.release().catch(()=>{});wake=null}
-  $('#cam').classList.remove('on');
+  $('#cam').classList.remove('on');syncHist();
 }
 
 /* ---------- Firebase sharing (optional) ---------- */
@@ -494,7 +498,7 @@ function sendDone(o){
   $('#kShare').onclick=async()=>{
     await copyText(text+'\n'+o.link);toast('링크가 복사됐어요');
     const K=await loadKakao();
-    if(K){try{K.Share.sendDefault({objectType:'feed',content:{title:`${o.nick}님이 지금 여기 있어요`,description:(o.msg||'Here, I am').slice(0,100),imageUrl:o.poster||'https://kjm78448.github.io/360-web/og.png',link:{mobileWebUrl:o.link,webUrl:o.link}},buttons:[{title:'위치·영상 보기',link:{mobileWebUrl:o.link,webUrl:o.link}}]});return}catch(e){toast('카카오톡 연결 실패: '+e.message)}}
+    if(K){try{K.Share.sendDefault({objectType:'feed',content:{title:(o.msg||`${o.nick}님이 지금 여기 있어요`).slice(0,200),description:`${o.nick}님이 보냄`,imageUrl:'https://kjm78448.github.io/360-web/og.png',imageWidth:1200,imageHeight:630,link:{mobileWebUrl:o.link,webUrl:o.link}},buttons:[{title:'위치·영상 보기',link:{mobileWebUrl:o.link,webUrl:o.link}}]});return}catch(e){toast('카카오톡 연결 실패: '+e.message)}}
     if(navigator.share){try{await navigator.share({title:'Here, I am',text,url:o.link});return}catch(e){if(e.name==='AbortError')return}}
     toast('링크가 복사됐어요. 카카오톡을 열어 붙여 넣어 주세요.');location.href='kakaotalk://launch';
   };
@@ -524,8 +528,8 @@ async function showLanding(id){
    <p class="warn">송금하기 전에 보낸 사람이 아는 사람이 맞는지 꼭 확인하세요. Here, I am은 송금을 대신하거나 보증하지 않아요.</p>
    ${cta}`;
   $('#cpAcc').onclick=()=>copyText(`${d.bank} ${d.acc}`,$('#cpAcc'));
-  const openV=()=>{if(!okUrl)return;const v=$('#vv');v.src=url;$('#vmodal').classList.add('on');v.play().catch(()=>{})};
-  $('#vClose').onclick=()=>{const v=$('#vv');v.pause();$('#vmodal').classList.remove('on')};
+  const openV=()=>{if(!okUrl)return;const v=$('#vv');v.src=url;$('#vmodal').classList.add('on');syncHist();v.play().catch(()=>{})};
+  $('#vClose').onclick=()=>{const v=$('#vv');v.pause();$('#vmodal').classList.remove('on');syncHist()};
   if(window.L&&isFinite(lat)&&isFinite(lng)){
     const m=L.map('lmap',{zoomControl:false,attributionControl:true,dragging:false,touchZoom:false,doubleClickZoom:false,scrollWheelZoom:false,boxZoom:false,keyboard:false,tap:false}).setView([lat,lng],16);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
@@ -552,8 +556,24 @@ function playRemote(r){
 }
 
 /* ---------- Sheets ---------- */
-const sheet=(html)=>{$('#sheet').innerHTML=html;$('#sheetOv').classList.add('on')};
-const closeSheet=()=>{const v=$('#sheet video');if(v)v.pause();$('#sheetOv').classList.remove('on')};
+const sheet=(html)=>{$('#sheet').innerHTML=html;$('#sheetOv').classList.add('on');syncHist()};
+const closeSheet=()=>{const v=$('#sheet video');if(v)v.pause();$('#sheetOv').classList.remove('on');syncHist()};
+/* 뒤로 가기: 열린 화면(시트·카메라·영상)이 있으면 history 한 칸을 쌓아 두고, 뒤로 가기 시 그 화면만 닫음 */
+const H={pushed:false,skip:false,t:0};
+const isOn=id=>$(id).classList.contains('on');
+const anyOpen=()=>isOn('#sheetOv')||isOn('#cam')||isOn('#vmodal');
+function syncHist(){clearTimeout(H.t);H.t=setTimeout(()=>{
+  if(anyOpen()&&!H.pushed){history.pushState({ov:1},'');H.pushed=true}
+  else if(!anyOpen()&&H.pushed){H.pushed=false;H.skip=true;history.back()}},0)}
+addEventListener('popstate',()=>{
+  if(H.skip){H.skip=false;return}
+  H.pushed=false;
+  if(isOn('#vmodal'))$('#vClose').click();
+  else if(isOn('#sheetOv'))closeSheet();
+  else if(isOn('#cam'))closeCapture();
+  else $('#results').style.display='none';
+  syncHist();
+});
 $('#scrim').onclick=closeSheet;
 function fmt(c){const d=new Date(c.createdAt);return `${d.toLocaleString('ko-KR')} · ${(c.durationMs/1000).toFixed(1)}초 · ${c.degrees!=null?c.degrees+'° (자이로)':'시간 가이드'} · ${(c.size/1048576).toFixed(1)}MB · ${c.mime}`}
 function play(c){
