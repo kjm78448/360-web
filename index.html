@@ -651,7 +651,7 @@ function sendForm(srv){
   sheet(`<h2>Here, I am 보내기</h2><p class="meta">이 영상과 위치를 링크로 보내요.${srv.vis==='private'?' 지금 <b>나만 보기</b>인 영상이라, 보내면 <b>링크 받은 사람만</b>으로 바뀌어요.':''}</p>
   <div class="field">무엇을 보낼까요?<div class="seg" id="sKind"><button type="button" data-k="hi">안부인사</button><button type="button" data-k="money">송금요청 (Send me)</button></div></div>
   <div class="field">문구 고르기<div class="presets" id="sPre"></div></div>
-  <label class="field">메시지 (고른 뒤 고쳐 쓸 수 있어요 · 카톡 카드에도 보여요)<textarea id="sMsg" maxlength="200" rows="3"></textarea></label>
+  <label class="field">메시지 (고른 뒤 고쳐 쓸 수 있어요 · 카톡 카드에도 보여요)<textarea id="sMsg" maxlength="200" rows="2" style="min-height:0"></textarea></label>
   <div id="sAcct">
   <label class="field">은행<select id="sBank">${BANKS.map(x=>`<option ${x===b.bank?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
   <label class="field">계좌번호<input type="text" id="sAcc" inputmode="numeric" maxlength="30" placeholder="숫자와 - 만" value="${esc(b.acc||'')}"></label>
@@ -706,7 +706,7 @@ function sendDone(o){
   $('#kShare').onclick=async()=>{
     await copyText(text+'\n'+o.link);toast('링크가 복사됐어요');
     const K=await loadKakao();
-    if(K){try{K.Share.sendDefault({objectType:'feed',content:{title:(o.msg||`${o.nick}님이 지금 여기 있어요`).slice(0,200),description:`${o.nick}님이 보냄`,imageUrl:'https://kjm78448.github.io/360-web/og.png',imageWidth:1200,imageHeight:630,link:{mobileWebUrl:o.link,webUrl:o.link}},buttons:[{title:'위치·영상 보기',link:{mobileWebUrl:o.link,webUrl:o.link}}]});return}catch(e){toast('카카오톡 연결 실패: '+e.message)}}
+    if(K){try{K.Share.sendDefault({objectType:'feed',content:{title:(o.msg||`${o.nick}님이 지금 여기 있어요`).slice(0,200),description:`${o.nick}님이 보냄`,imageUrl:'https://kjm78448.github.io/360-web/card.png',imageWidth:1200,imageHeight:546,link:{mobileWebUrl:o.link,webUrl:o.link}},buttons:[{title:'위치·영상 보기',link:{mobileWebUrl:o.link,webUrl:o.link}}]});return}catch(e){toast('카카오톡 연결 실패: '+e.message)}}
     if(navigator.share){try{await navigator.share({title:'Here, I am',text,url:o.link});return}catch(e){if(e.name==='AbortError')return}}
     toast('링크가 복사됐어요. 카카오톡을 열어 붙여 넣어 주세요.');location.href='kakaotalk://launch';
   };
@@ -782,7 +782,7 @@ function closeGuide(){
 }
 
 /* ---------- 시트 · 뒤로 가기 ---------- */
-const sheet=(html)=>{$('#sheet').innerHTML=html;$('#sheetOv').classList.add('on');syncHist()};
+const sheet=(html)=>{$('#sheet').innerHTML=html;$('#sheet').scrollTop=0;$('#sheetOv').classList.add('on');syncHist()};
 const closeSheet=()=>{const v=$('#sheet video');if(v)v.pause();$('#sheetOv').classList.remove('on');syncHist()};
 const H={pushed:false,skip:false,t:0};
 const isOn=id=>$(id).classList.contains('on');
