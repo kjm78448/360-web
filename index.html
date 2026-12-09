@@ -13,8 +13,15 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;cursor:pointer}
 #map{position:fixed;inset:0}
 .top{position:fixed;left:0;right:0;top:0;padding:calc(var(--sat) + 10px) 12px 10px;display:flex;gap:8px;align-items:center;z-index:500;background:linear-gradient(#0b1d2acc,#0b1d2a00)}
+.top{flex-direction:column;align-items:stretch}.top .r1,.top .r2{display:flex;gap:8px;align-items:center}
 .top h1{flex:1;margin:0;font-size:18px}
-.ib{background:#ffffffe8;color:#13202b;min-width:44px;padding:0 12px;font-size:14px;font-weight:600}
+#q{flex:1;font-size:16px;min-height:44px;border:0;border-radius:14px;padding:0 14px;box-shadow:0 2px 8px #0004;color:#13202b}
+#results{background:#fff;color:#13202b;border-radius:14px;box-shadow:0 6px 20px #0005;overflow:hidden;display:none}
+#results button{display:block;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid #eef2f5;font-size:14px;padding:10px 14px;min-height:44px;color:#13202b}
+.pinWrap{position:relative;width:54px;height:54px}
+.pinNick{position:absolute;top:57px;left:50%;transform:translateX(-50%);background:#fff;color:#13202b;font-size:11px;font-weight:700;padding:1px 6px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 4px #0006;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.stats span{background:#eef3f6;border-radius:10px;padding:4px 10px;font-size:13px;color:#13202b}.stats b{font-variant-numeric:tabular-nums}
+.ib{background:#ffffffe8;color:#13202b;min-width:44px;padding:0 12px;font-size:14px;font-weight:600;white-space:nowrap;flex:none}
 .bottom{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(var(--sab) + 16px);z-index:500;display:flex;flex-direction:column;gap:8px;align-items:center}
 #status{font-size:13px;background:#0b1d2acc;padding:4px 10px;border-radius:10px;max-width:100%;text-align:center}
 #startBtn{width:100%;max-width:420px;min-height:60px;background:var(--acc);color:#04231a;font-size:18px;font-weight:800;box-shadow:0 6px 20px #0006}
@@ -68,7 +75,9 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:120px;border
 </head>
 <body>
 <div id="map"></div>
-<div class="top"><h1>360° 촬영 가이드</h1><button class="ib" id="listBtn">내 촬영 <b id="n">0</b></button><button class="ib" id="setBtn" aria-label="설정">설정</button></div>
+<div class="top"><div class="r1"><h1>360° 촬영 가이드</h1><button class="ib" id="listBtn">내 촬영 <b id="n">0</b></button><button class="ib" id="setBtn" aria-label="설정">설정</button></div>
+<form class="r2" id="sf"><input id="q" type="search" placeholder="지역·장소 검색 (예: 해운대, 성수동)" enterkeyhint="search" autocomplete="off"><button class="ib" type="submit">검색</button><button class="ib" type="button" id="meBtn" aria-label="내 위치로">내 위치</button></form>
+<div id="results"></div></div>
 <div class="bottom"><div class="legend" id="legend" style="display:none"><span><i style="background:#fff"></i>내 영상</span><span><i style="background:#2ee6a6"></i>내가 공유</span><span><i style="background:#ffb020"></i>다른 사람</span></div><div id="status">위치를 찾는 중…</div><button id="startBtn">360° 영상 촬영 시작</button></div>
 
 <!-- camera -->
@@ -120,7 +129,7 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
 let pos=null, mapApi=null, clips=[];
 const urls=new Map(); const blobUrl=c=>{if(!urls.has(c.id))urls.set(c.id,URL.createObjectURL(c.blob));return urls.get(c.id)};
 const safeThumb=t=>typeof t==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(t)?t:'';
-function pinEl(c){const d=document.createElement('div');d.className='thumbPin'+(c.remote?' other':c.shared?' shared':'');const i=document.createElement('img');i.alt='';i.src=safeThumb(c.thumb);const sp=document.createElement('span');sp.textContent='▶';d.append(i,sp);return d}
+function pinEl(c){const w=document.createElement('div');w.className='pinWrap';const d=document.createElement('div');d.className='thumbPin'+(c.remote?' other':c.shared?' shared':'');const i=document.createElement('img');i.alt='';i.src=safeThumb(c.thumb);const sp=document.createElement('span');sp.textContent='▶';d.append(i,sp);w.append(d);if(c.remote&&c.nick){const n=document.createElement('div');n.className='pinNick';n.textContent=c.nick;w.append(n)}return w}
 function leafletMap(){
   const m=L.map('map',{zoomControl:false,attributionControl:true}).setView([37.5665,126.978],16);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
@@ -128,7 +137,8 @@ function leafletMap(){
   return{name:'OpenStreetMap',
     me(p,first){const ll=[p.lat,p.lng];if(!me)me=L.marker(ll,{icon:L.divIcon({html:'<div class="me"></div>',iconSize:[18,18],className:''})}).addTo(m);else me.setLatLng(ll);if(first)m.setView(ll,17)},
     clips(list){mk.forEach(x=>x.remove());mk.length=0;list.forEach(c=>{const x=L.marker([c.lat,c.lng],{icon:L.divIcon({html:pinEl(c).outerHTML,iconSize:[54,54],iconAnchor:[27,27],className:''})}).addTo(m);x.on('click',()=>play(c));mk.push(x)})},
-    go(c){m.setView([c.lat,c.lng],18)}};
+    go(c){m.setView([c.lat,c.lng],18)},
+    move(lat,lng){m.setView([lat,lng],m.getZoom())}};
 }
 function googleMap(key){
   return new Promise((res,rej)=>{
@@ -138,7 +148,8 @@ function googleMap(key){
       res({name:'Google 지도',
         me(p,first){const ll={lat:p.lat,lng:p.lng};if(!me){const d=document.createElement('div');d.className='me';me=new AM({map:m,position:ll,content:d})}else me.position=ll;if(first){m.setCenter(ll);m.setZoom(17)}},
         clips(list){mk.forEach(x=>x.map=null);mk.length=0;list.forEach(c=>{const x=new AM({map:m,position:{lat:c.lat,lng:c.lng},content:pinEl(c)});x.addListener('click',()=>play(c));mk.push(x)})},
-        go(c){m.setCenter({lat:c.lat,lng:c.lng});m.setZoom(18)}});
+        go(c){m.setCenter({lat:c.lat,lng:c.lng});m.setZoom(18)},
+        move(lat,lng){m.panTo({lat,lng})}});
     }catch(e){rej(e)}};
     window.gm_authFailure=()=>{status('Google 지도 키 인증 실패. 설정에서 키를 확인하세요.')};
     const s=document.createElement('script');s.src=`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&libraries=marker&loading=async&callback=__gm`;s.onerror=()=>rej(new Error('load'));document.head.appendChild(s);
@@ -329,20 +340,25 @@ async function fbInit(){
     const cred=await U.signInAnonymously(auth);FB.uid=cred.user.uid;
     Object.assign(FB,{F,S,db:F.getFirestore(app,cfg.firestoreDb||'(default)'),st:S.getStorage(app)});
     F.onSnapshot(F.query(F.collection(FB.db,'clips'),F.orderBy('createdAt','desc'),F.limit(300)),snap=>{
-      FB.remote=snap.docs.map(d=>{const x=d.data();return{id:d.id,remote:x.uid!==FB.uid,mineRemote:x.uid===FB.uid,uid:x.uid,nick:String(x.nick||'익명').slice(0,20),lat:+x.lat,lng:+x.lng,createdAt:+x.createdAt,durationMs:+x.durationMs||0,degrees:x.degrees==null?null:+x.degrees,mime:String(x.mime||''),size:+x.size||0,thumb:x.thumb,url:String(x.url||''),path:String(x.path||'')}}).filter(r=>isFinite(r.lat)&&isFinite(r.lng)&&/^https:\/\/firebasestorage\.googleapis\.com\//.test(r.url));
+      FB.remote=snap.docs.map(d=>{const x=d.data();return{id:d.id,remote:x.uid!==FB.uid,mineRemote:x.uid===FB.uid,uid:x.uid,nick:String(x.nick||'익명').slice(0,20),lat:+x.lat,lng:+x.lng,createdAt:+x.createdAt,durationMs:+x.durationMs||0,degrees:x.degrees==null?null:+x.degrees,mime:String(x.mime||''),size:+x.size||0,thumb:x.thumb,url:String(x.url||''),path:String(x.path||''),sharedAt:+x.sharedAt||+x.createdAt,plays:+x.plays||0,viewers:+x.viewers||0}}).filter(r=>isFinite(r.lat)&&isFinite(r.lng)&&/^https:\/\/firebasestorage\.googleapis\.com\//.test(r.url));
       render();status(`공유 연결됨 · 공유 영상 ${FB.remote.length}개`)},
       e=>{FB.err=e.code||e.message;status('공유 목록을 읽지 못했어요: '+FB.err+' (Firestore 규칙 확인)')});
     render();
   }catch(e){FB.err=e.code||e.message;status('Firebase 연결 실패: '+FB.err)}
 }
+function askNick(btn,then){
+  const row=btn.parentElement;row.innerHTML='<div style="width:100%"><p class="meta" style="margin:0 0 6px">처음 공유하시네요. 다른 사람에게 보일 닉네임을 정해 주세요. 이 폰에서는 다음부터 자동으로 쓰여요.</p><div class="row" style="margin:0"><input type="text" id="nk" maxlength="20" placeholder="닉네임" style="flex:2"><button class="pri" id="nkOk">확인 후 공유</button></div></div>';
+  const i=$('#nk');i.focus();$('#nkOk').onclick=()=>{const v=i.value.trim();if(!v){i.placeholder='닉네임을 입력해 주세요';return}LS.set('nick',v);then($('#nkOk'))};
+}
 async function share(c,btn){
   if(!FB.uid){btn.textContent='설정에서 Firebase를 먼저 연결하세요';return}
+  if(!LS.get('nick'))return askNick(btn,b=>share(c,b));
   const {S,F}=FB;const ext=c.mime.includes('mp4')?'mp4':'webm';const path=`videos/${FB.uid}/${c.id}.${ext}`;const id=FB.uid.slice(0,10)+'_'+c.id;
   try{
     btn.disabled=true;const r=S.ref(FB.st,path);const task=S.uploadBytesResumable(r,c.blob,{contentType:c.mime.split(';')[0]});
     await new Promise((res,rej)=>task.on('state_changed',t=>{btn.textContent=`업로드 ${Math.round(t.bytesTransferred/t.totalBytes*100)}%`},rej,res));
     const url=await S.getDownloadURL(r);
-    await F.setDoc(F.doc(FB.db,'clips',id),{uid:FB.uid,nick:LS.get('nick')||'익명',lat:c.lat,lng:c.lng,createdAt:c.createdAt,durationMs:c.durationMs,degrees:c.degrees,mime:c.mime,size:c.size,thumb:safeThumb(c.thumb),path,url});
+    await F.setDoc(F.doc(FB.db,'clips',id),{uid:FB.uid,nick:LS.get('nick')||'익명',sharedAt:Date.now(),plays:0,viewers:0,lat:c.lat,lng:c.lng,createdAt:c.createdAt,durationMs:c.durationMs,degrees:c.degrees,mime:c.mime,size:c.size,thumb:safeThumb(c.thumb),path,url});
     c.shared=true;c.remoteId=id;await DB.put(c);await loadClips();play(c);
   }catch(e){btn.disabled=false;btn.textContent='공유 실패: '+(e.code||e.message)}
 }
@@ -352,11 +368,19 @@ async function unshare(id,path,btn){
     const c=clips.find(x=>x.remoteId===id);if(c){c.shared=false;delete c.remoteId;await DB.put(c);await loadClips()}closeSheet()}
   catch(e){btn.disabled=false;btn.textContent='실패: '+(e.code||e.message)}
 }
+function statsHtml(r){return `<div class="stats" id="stats"><span>등록 <b>${esc(new Date(r.sharedAt||r.createdAt).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</b></span><span>시청 <b id="sv">${r.viewers||0}</b>명</span><span>재생 <b id="sp">${r.plays||0}</b>회</span></div>`}
+async function countPlay(id){
+  if(!FB.uid||!id)return;const {F}=FB;const ref=F.doc(FB.db,'clips',id),vr=F.doc(FB.db,'clips',id,'viewers',FB.uid);
+  try{const res=await F.runTransaction(FB.db,async t=>{const d=await t.get(ref);if(!d.exists())return null;const v=await t.get(vr);const x=d.data();const p=(x.plays||0)+1,n=(x.viewers||0)+(v.exists()?0:1);
+      if(!v.exists())t.set(vr,{at:Date.now()});t.update(ref,{plays:p,viewers:n});return{p,n}});
+    if(res&&$('#sp')){$('#sp').textContent=res.p;$('#sv').textContent=res.n}}catch(e){console.warn('count',e)}
+}
+function hookCount(id){const v=$('#sheet video');if(!v||!id)return;v.addEventListener('playing',()=>countPlay(id),{once:true})}
 function playRemote(r){
   sheet(`<h2>${r.mineRemote?'내가 공유한 영상':esc(r.nick)+'님의 360° 영상'}</h2><video src="${esc(r.url)}" controls playsinline autoplay></video>
-   <div class="meta">${esc(fmt(r))}</div><div class="meta">${esc(r.lat.toFixed(5))}, ${esc(r.lng.toFixed(5))}</div>
+   ${statsHtml(r)}<div class="meta">올린 사람 <b>${esc(r.mineRemote?(r.nick+' (나)'):r.nick)}</b> · ${esc(fmt(r))}</div><div class="meta">${esc(r.lat.toFixed(5))}, ${esc(r.lng.toFixed(5))}</div>
    <div class="row">${r.mineRemote?'<button class="del" id="us">공유 취소</button>':''}<button class="pri" id="cl">닫기</button></div>`);
-  $('#cl').onclick=closeSheet;if(r.mineRemote)$('#us').onclick=e=>unshare(r.id,r.path,e.target);
+  $('#cl').onclick=closeSheet;if(r.mineRemote)$('#us').onclick=e=>unshare(r.id,r.path,e.target);hookCount(r.id);
 }
 
 /* ---------- Sheets ---------- */
@@ -366,11 +390,13 @@ $('#scrim').onclick=closeSheet;
 function fmt(c){const d=new Date(c.createdAt);return `${d.toLocaleString('ko-KR')} · ${(c.durationMs/1000).toFixed(1)}초 · ${c.degrees!=null?c.degrees+'° (자이로)':'시간 가이드'} · ${(c.size/1048576).toFixed(1)}MB · ${c.mime}`}
 function play(c){
   if(c.url&&!c.blob)return playRemote(c);
+  const rr=c.shared&&FB.remote.find(x=>x.id===c.remoteId);
   sheet(`<h2>360° 영상</h2><video src="${blobUrl(c)}" controls playsinline autoplay></video>
-   <div class="meta">${esc(fmt(c))}</div><div class="meta">${esc(c.lat.toFixed(5))}, ${esc(c.lng.toFixed(5))}${c.acc?' (±'+Math.round(c.acc)+'m)':''} · ${esc(c.cam||'')}</div>
+   ${rr?statsHtml(rr)+'<div class="meta">공유 닉네임 <b>'+esc(rr.nick)+'</b></div>':''}<div class="meta">${esc(fmt(c))}</div><div class="meta">${esc(c.lat.toFixed(5))}, ${esc(c.lng.toFixed(5))}${c.acc?' (±'+Math.round(c.acc)+'m)':''} · ${esc(c.cam||'')}</div>
    <div class="row">${c.shared?'<button class="sec" id="us">공유 중 · 공유 취소</button>':'<button class="pri" id="sh">모두에게 공유</button>'}</div><div class="row"><button class="sec" id="dl">기기에 내보내기</button><button class="del" id="rm">삭제</button><button class="pri" id="cl">닫기</button></div>`);
   $('#cl').onclick=closeSheet;
   if($('#sh'))$('#sh').onclick=e=>share(c,e.target);
+  if(rr)hookCount(rr.id);
   if($('#us'))$('#us').onclick=e=>{const r=FB.remote.find(x=>x.id===c.remoteId);if(!FB.uid){e.target.textContent='Firebase 연결 후 가능';return}unshare(c.remoteId,r?r.path:`videos/${FB.uid}/${c.id}.${c.mime.includes('mp4')?'mp4':'webm'}`,e.target)};
   $('#rm').onclick=async()=>{if($('#rm').dataset.c){await DB.del(c.id);URL.revokeObjectURL(urls.get(c.id));urls.delete(c.id);closeSheet();loadClips()}else{$('#rm').dataset.c=1;$('#rm').textContent='한 번 더 누르면 삭제'}};
   $('#dl').onclick=async()=>{const ext=c.mime.includes('mp4')?'mp4':'webm';const f=new File([c.blob],`360_${c.id}.${ext}`,{type:c.mime});
@@ -408,6 +434,23 @@ $('#setBtn').onclick=()=>{
   $('#kclr').onclick=()=>{LS.set('gmKey','');location.reload()};
   $('#wipe').onclick=async()=>{if(!$('#wipe').dataset.c){$('#wipe').dataset.c=1;$('#wipe').textContent='한 번 더 누르면 모두 삭제';return}for(const c of clips)await DB.del(c.id);closeSheet();loadClips()};
 };
+
+/* ---------- place search ---------- */
+async function geocode(q){
+  if(window.google&&google.maps&&google.maps.Geocoder){try{const r=await new google.maps.Geocoder().geocode({address:q,region:'kr'});if(r.results.length)return r.results.slice(0,5).map(x=>({name:x.formatted_address,lat:x.geometry.location.lat(),lng:x.geometry.location.lng()}))}catch(e){}}
+  const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=ko&q='+encodeURIComponent(q);
+  const r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('검색 실패 '+r.status);
+  return (await r.json()).map(x=>({name:x.display_name,lat:+x.lat,lng:+x.lon}));
+}
+function goPlace(p){$('#results').style.display='none';if(mapApi)mapApi.move(p.lat,p.lng);const near=pins().filter(c=>Math.abs(c.lat-p.lat)<.05&&Math.abs(c.lng-p.lng)<.06).length;status(`${p.name.split(',')[0]} · 근처 영상 ${near}개`)}
+$('#sf').onsubmit=async e=>{e.preventDefault();const q=$('#q').value.trim();if(!q)return;$('#q').blur();const box=$('#results');
+  try{const rs=await geocode(q);if(!rs.length){status('검색 결과가 없어요');box.style.display='none';return}
+    if(rs.length===1)return goPlace(rs[0]);
+    box.innerHTML=rs.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.name)}</button>`).join('');box.style.display='block';
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>goPlace(rs[+b.dataset.i]));
+  }catch(err){status('검색 중 오류: '+err.message)}};
+$('#q').addEventListener('input',()=>{if(!$('#q').value)$('#results').style.display='none'});
+$('#meBtn').onclick=()=>{$('#results').style.display='none';if(pos&&mapApi)mapApi.move(pos.lat,pos.lng);else status('현위치를 아직 못 찾았어요')};
 
 /* ---------- wire ---------- */
 $('#startBtn').onclick=openCapture;

@@ -11,7 +11,22 @@ service cloud.firestore {
         && request.resource.data.thumb is string
         && request.resource.data.thumb.size() < 200000
         && request.resource.data.url.matches('https://firebasestorage[.]googleapis[.]com/.*');
+      // 재생 통계: plays는 정확히 +1, viewers는 처음 보는 사람일 때만 +1
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plays', 'viewers'])
+        && request.resource.data.plays == resource.data.get('plays', 0) + 1
+        && (
+          request.resource.data.get('viewers', 0) == resource.data.get('viewers', 0)
+          || (request.resource.data.viewers == resource.data.get('viewers', 0) + 1
+              && !exists(/databases/$(database)/documents/clips/$(id)/viewers/$(request.auth.uid))
+              && existsAfter(/databases/$(database)/documents/clips/$(id)/viewers/$(request.auth.uid)))
+        );
       allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+
+      match /viewers/{vid} {
+        allow read: if true;
+        allow create: if request.auth != null && request.auth.uid == vid;
+      }
     }
   }
 }
