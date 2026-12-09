@@ -312,14 +312,16 @@ function closeCapture(){
 }
 
 /* ---------- Firebase sharing (optional) ---------- */
-const FBV='13.4.0';const FB={uid:null,remote:[],err:''};
+const FBV='13.4.0';
+// 기본 공유 프로젝트 (공개 식별자이며, 접근 제어는 firebase/*.rules 에서 함). 설정창에 다른 값을 넣으면 그걸 우선 사용.
+const DEFAULT_FB={apiKey:"AIzaSyA3V4N87KzbnyEa6mMu9SVnEogbYvnV4xM",authDomain:"web-e6daf.firebaseapp.com",projectId:"web-e6daf",storageBucket:"web-e6daf.firebasestorage.app",messagingSenderId:"95498581570",appId:"1:95498581570:web:9e7c6eefcf09e8b18b9fdb"};const FB={uid:null,remote:[],err:''};
 function parseCfg(t){if(!t)return null;const m=t.match(/\{[\s\S]*\}/);if(!m)return null;
   const j=m[0].replace(/^\s*\/\/.*$/gm,'').replace(/([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g,'$1"$2":').replace(/'/g,'"').replace(/,\s*}/g,'}');
   try{const c=JSON.parse(j);return c.apiKey&&c.projectId&&c.storageBucket&&c.appId?c:null}catch(e){return null}}
 function pins(){const mine=new Set(clips.map(c=>c.remoteId).filter(Boolean));return clips.concat(FB.remote.filter(r=>!mine.has(r.id)))}
 function render(){if(mapApi)mapApi.clips(pins());$('#legend').style.display=FB.uid?'flex':'none'}
 async function fbInit(){
-  const cfg=parseCfg(LS.get('fbCfg'));if(!cfg)return;
+  const cfg=parseCfg(LS.get('fbCfg'))||DEFAULT_FB;if(!cfg)return;
   try{
     const b=`https://www.gstatic.com/firebasejs/${FBV}/`;
     const [A,U,F,S]=await Promise.all(['app','auth','firestore','storage'].map(n=>import(b+'firebase-'+n+'.js')));
@@ -390,7 +392,7 @@ $('#setBtn').onclick=()=>{
   <input type="text" id="key" placeholder="AIza…" autocomplete="off" value="${esc(LS.get('gmKey')||'')}">
   <div class="row"><button class="sec" id="kclr">키 지우기</button><button class="pri" id="ksave">저장 후 새로고침</button></div>
   <h2 style="margin-top:18px">영상 공유 (Firebase)</h2>
-  <p class="meta">Firebase 콘솔의 웹 앱 설정(firebaseConfig)을 그대로 붙여 넣으세요. ${FB.uid?'<b style="color:#0a7d55">연결됨</b>':FB.err?'<b style="color:#b00020">오류: '+esc(FB.err)+'</b>':'연결 안 됨'}</p>
+  <p class="meta">기본 공유 프로젝트에 자동 연결돼요. 다른 Firebase 프로젝트를 쓰려면 firebaseConfig를 붙여 넣으세요. ${FB.uid?'<b style="color:#0a7d55">연결됨</b>':FB.err?'<b style="color:#b00020">오류: '+esc(FB.err)+'</b>':'연결 안 됨'}</p>
   <textarea id="fbc" placeholder="const firebaseConfig = { apiKey: ..., projectId: ..., storageBucket: ..., appId: ... };">${esc(LS.get('fbCfg')||'')}</textarea>
   <p class="meta">공유할 때 보일 이름</p><input type="text" id="nick" maxlength="20" placeholder="익명" value="${esc(LS.get('nick')||'')}">
   <div class="row"><button class="pri" id="fsave">저장 후 새로고침</button></div>
