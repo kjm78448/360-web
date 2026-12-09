@@ -1,20 +1,23 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
+    function signedIn() { return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+    // 관리자 회원 번호(UID) 목록. 앱의 ADMIN_UIDS 와 같게 유지
+    function isAdmin() { return request.auth != null && request.auth.uid in []; }
+
     match /videos/{uid}/{file} {
       allow read: if true;
-      allow create: if request.auth != null && request.auth.uid == uid
+      allow create: if signedIn() && request.auth.uid == uid
         && request.resource.size < 80 * 1024 * 1024
         && request.resource.contentType.matches('video/.*');
-      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow delete: if (request.auth != null && request.auth.uid == uid) || isAdmin();
     }
-    // 카카오톡 공유 카드에 쓰는 대표 이미지
     match /thumbs/{uid}/{file} {
       allow read: if true;
-      allow create: if request.auth != null && request.auth.uid == uid
+      allow create: if signedIn() && request.auth.uid == uid
         && request.resource.size < 2 * 1024 * 1024
         && request.resource.contentType.matches('image/.*');
-      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow delete: if (request.auth != null && request.auth.uid == uid) || isAdmin();
     }
   }
 }
