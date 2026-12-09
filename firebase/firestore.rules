@@ -4,7 +4,7 @@ service cloud.firestore {
     function signedIn() { return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
     function isOwner(uid) { return request.auth != null && request.auth.uid == uid; }
     // 관리자 회원 번호(UID) 목록. 앱의 ADMIN_UIDS 와 같게 유지
-    function isAdmin() { return request.auth != null && request.auth.uid in []; }
+    function isAdmin() { return request.auth != null && request.auth.uid in ['K9X5y9uK3caDMdrUPwU7fsyzB6G3']; }
     function validUrl(u) { return u is string && u.matches('https://firebasestorage[.]googleapis[.]com/.*'); }
 
     // 앱 설정 (자동 삭제 기한 등): 누구나 읽고 관리자만 수정

@@ -3,7 +3,7 @@ service firebase.storage {
   match /b/{bucket}/o {
     function signedIn() { return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
     // 관리자 회원 번호(UID) 목록. 앱의 ADMIN_UIDS 와 같게 유지
-    function isAdmin() { return request.auth != null && request.auth.uid in []; }
+    function isAdmin() { return request.auth != null && request.auth.uid in ['K9X5y9uK3caDMdrUPwU7fsyzB6G3']; }
 
     match /videos/{uid}/{file} {
       allow read: if true;
