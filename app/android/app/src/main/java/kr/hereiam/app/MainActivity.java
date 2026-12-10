@@ -68,6 +68,21 @@ public class MainActivity extends BridgeActivity {
                 }
                 return true;
             }
+            if (lower.startsWith("sms:") || lower.startsWith("smsto:")) {
+                // 문자 본문은 sms_body 로 통째로 넘김 (주소 안의 & 가 잘리지 않게)
+                String body = "";
+                int i = url.indexOf("body=");
+                if (i >= 0) {
+                    String raw = url.substring(i + 5);
+                    int amp = raw.indexOf('&');
+                    if (amp >= 0) raw = raw.substring(0, amp);
+                    body = java.net.URLDecoder.decode(raw.replace("+", "%2B"), "UTF-8");
+                }
+                Intent sms = new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:"));
+                sms.putExtra("sms_body", body);
+                startActivity(sms);
+                return true;
+            }
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
         } catch (Exception e) {
             // 열 수 있는 앱이 없으면 무시

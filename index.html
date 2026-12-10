@@ -673,8 +673,11 @@ const isAndroid=/Android/i.test(navigator.userAgent);
 const rid=()=>{const a=new Uint8Array(15);crypto.getRandomValues(a);return Array.from(a,x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('')};
 function mySends(){try{return JSON.parse(LS.get('sends')||'[]')}catch(e){return[]}}
 const b64u={enc:a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec:s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),ch=>ch.charCodeAt(0))};
-async function encAcct(obj){const raw=crypto.getRandomValues(new Uint8Array(16));const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt']);const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));return{k:b64u.enc(raw),enc:b64u.enc(ct),iv:b64u.enc(iv)}}
-async function decAcct(d,k){const key=await crypto.subtle.importKey('raw',b64u.dec(k),'AES-GCM',false,['decrypt']);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64u.dec(d.iv)},key,b64u.dec(d.enc));return JSON.parse(new TextDecoder().decode(pt))}
+async function encAcct(obj){const raw=crypto.getRandomValues(new Uint8Array(16));const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt']);const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));return{k:[...raw].map(x=>x.toString(16).padStart(2,'0')).join(''),enc:b64u.enc(ct),iv:b64u.enc(iv)}}
+// 열쇠: 새 링크는 16진수 32자(문자 앱이 잘라먹지 않게), 예전 링크는 base64url
+let RAWKEY='';
+const keyBytes=k=>/^[0-9a-f]{32}$/.test(k)?Uint8Array.from(k.match(/../g),h=>parseInt(h,16)):b64u.dec(k);
+async function decAcct(d,k){const key=await crypto.subtle.importKey('raw',keyBytes(k),'AES-GCM',false,['decrypt']);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64u.dec(d.iv)},key,b64u.dec(d.enc));return JSON.parse(new TextDecoder().decode(pt))}
 const MSGS={hi:['Here, I am! 지금 저는 여기 있어요.\n걱정하지 마세요 :)','Here, I am! 지금 나는 여기 있단다.\n걱정말고 잘 있거라 :)'],
   money:['Here, I am! 지금 저는 여기 있어요.\n용돈 좀 보내주세요 :)','Here, I am! 지금 저는 여기 있어요.\n송금을 좀 부탁드려요 :)','Here, I am! 지금 나는 여기 있단다.\n송금을 좀 부탁하마 :)']};
 function sendForm(srv){
@@ -718,7 +721,7 @@ async function makeSend(srv,btn,kind){
     if(srv.vis==='private'){await F.updateDoc(F.doc(FB.db,'clips',srv.id),{vis:'link'});srv.vis='link'}
     const e=await encAcct(money?{bank,acc,holder}:{});const id=rid();const exp=srv.expireAt||expireFrom(Date.now());
     await F.setDoc(F.doc(FB.db,'sends',id),{uid:FB.uid,clipId:srv.id,nick:FB.profile.nick,kind,msg,enc:e.enc,iv:e.iv,lat:srv.lat,lng:srv.lng,url:srv.url,thumb:safeThumb(srv.thumb),createdAt:Date.now(),expireAt:exp,views:0});
-    const link=money?`${APP_URL}?s=${id}&k=${e.k}`:`${APP_URL}?s=${id}`;const list=mySends();list.unshift({id,link,at:Date.now(),clip:srv.id,expireAt:exp,kind});LS.set('sends',JSON.stringify(list.slice(0,50)));
+    const link=money?`${APP_URL}?s=${id}.${e.k}`:`${APP_URL}?s=${id}`;const list=mySends();list.unshift({id,link,at:Date.now(),clip:srv.id,expireAt:exp,kind});LS.set('sends',JSON.stringify(list.slice(0,50)));
     sendDone({link,nick:FB.profile.nick,msg});
   }catch(e){btn.disabled=false;btn.textContent='실패: '+(e.code||e.message)}
 }
@@ -758,7 +761,7 @@ async function showLanding(id,k){
   const cta=`<a class="ctaBox" href="${esc(APP_URL)}">${LOGO}<div><strong>나도 보내 보기</strong>지금 있는 곳을 360° 영상으로 보내요</div><em>›</em></a>`;
   if(d&&d.expireAt&&d.expireAt<Date.now())d=null;
   if(!d){w.innerHTML=`<div class="brand">${LOGO}</div><h2>링크를 찾을 수 없어요</h2><p class="when">보관 기간이 지나 삭제됐거나, 보낸 사람이 링크를 지웠어요.</p>${cta}`;return}
-  const hi=d.kind==='hi';let a=null,why='';if(hi){}else if(d.enc&&k){try{a=await decAcct(d,k)}catch(e){why='열쇠 불일치'}}else if(d.acc)a={bank:d.bank,acc:d.acc,holder:d.holder};else why=d.enc?(QS.get('k')?'열쇠 형식 오류':'링크에 열쇠 없음'):'계좌 암호문 없음';
+  const hi=d.kind==='hi';let a=null,why='';if(hi){}else if(d.enc&&k){try{a=await decAcct(d,k)}catch(e){why='열쇠 불일치'}}else if(d.acc)a={bank:d.bank,acc:d.acc,holder:d.holder};else why=d.enc?(RAWKEY?'열쇠 형식 오류':'링크에 열쇠 없음'):'계좌 암호문 없음';
   const url=String(d.url||''),ok=okUrl(url);
   const lat=+d.lat,lng=+d.lng,nick=String(d.nick||'').slice(0,20);
   const when=new Date(+d.createdAt).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
@@ -909,8 +912,9 @@ $('#camSel').onchange=async e=>{LS.set('camId',e.target.value);try{await openCam
 $('#aud').onchange=async()=>{if(stream){const id=stream.getVideoTracks()[0].getSettings().deviceId;try{await openCam(id)}catch(e){hint('마이크를 열 수 없어요','bad')}}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run&&run.recording)stopRec(false)});
 if(!window.isSecureContext)status('HTTPS 주소로 열어야 카메라·위치가 동작해요');
-const QS=new URLSearchParams(location.search),sid=QS.get('s'),skey=QS.get('k');
-if(sid&&/^[a-z0-9]{10,40}$/.test(sid))showLanding(sid,skey&&/^[A-Za-z0-9_-]{20,40}$/.test(skey)?skey:null);
+const QS=new URLSearchParams(location.search),[sid,skeyIn]=String(QS.get('s')||'').split('.'),skey=skeyIn||QS.get('k');
+RAWKEY=skey||'';
+if(sid&&/^[a-z0-9]{10,40}$/.test(sid))showLanding(sid,skey&&/^([0-9a-f]{32}|[A-Za-z0-9_-]{20,40})$/.test(skey)?skey:null);
 else{showGuide();initMap().catch(e=>status('지도 오류: '+e.message)).then(loadClips).then(()=>fbInit());watchPos();}
 }
 </script>
