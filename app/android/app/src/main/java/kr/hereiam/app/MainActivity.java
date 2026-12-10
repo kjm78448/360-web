@@ -22,6 +22,23 @@ public class MainActivity extends BridgeActivity {
                 return super.shouldOverrideUrlLoading(view, request);
             }
         });
+        openDeepLink(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        openDeepLink(intent);
+    }
+
+    // hereiam://open?s=..&k=.. 로 열리면 앱 안의 받는 화면(?s=..&k=..)을 띄움
+    private void openDeepLink(Intent intent) {
+        if (intent == null || intent.getData() == null) return;
+        Uri u = intent.getData();
+        if (!"hereiam".equals(u.getScheme())) return;
+        String q = u.getEncodedQuery();
+        String url = "https://kjm78448.github.io/" + (q != null ? "?" + q : "");
+        bridge.getWebView().post(() -> bridge.getWebView().loadUrl(url));
     }
 
     private boolean openExternal(String url) {

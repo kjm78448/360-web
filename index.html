@@ -32,6 +32,12 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 #results{background:#fff;color:#13202b;border-radius:14px;box-shadow:0 6px 20px #0005;overflow:hidden;display:none}
 #results button{display:block;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid #eef2f5;font-size:14px;padding:10px 14px;min-height:44px;color:#13202b}
 .pinWrap{position:relative;width:54px;height:54px}
+.pinCnt{position:absolute;top:-6px;right:-8px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#e8590c;color:#fff;font:800 13px/22px sans-serif;text-align:center;box-shadow:0 1px 4px #0008}
+#grp{position:fixed;right:8px;top:calc(var(--sat) + 140px);width:190px;max-height:58vh;display:none;flex-direction:column;background:#fff;color:#13202b;border-radius:16px;box-shadow:0 8px 28px #0007;z-index:900;overflow:hidden}
+#grp.on{display:flex}#grp .gh{display:flex;align-items:center;justify-content:space-between;padding:10px 10px 6px 12px;font-size:14px}
+#grp .gh button{background:none;color:#13202b;font-size:18px;padding:2px 6px;min-height:0}
+#grp .gl{overflow:auto;padding:0 6px 8px}#grp .gl button{display:flex;gap:8px;align-items:center;width:100%;background:#f1f4f6;color:#13202b;border-radius:12px;padding:6px;margin:4px 0;text-align:left;min-height:0}
+#grp .gl img{width:48px;height:48px;border-radius:10px;object-fit:cover;background:#333;flex:none}#grp .gl span{display:grid;font-size:12px;color:#4a5a66;line-height:1.3}#grp .gl b{font-size:14px;color:#13202b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px}
 .pinNick{position:absolute;top:57px;left:50%;transform:translateX(-50%);background:#fff;color:#13202b;font-size:11px;font-weight:700;padding:1px 6px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 4px #0006;max-width:110px;overflow:hidden;text-overflow:ellipsis}
 .field{display:grid;gap:4px;margin:8px 0;font-size:13px;color:#4a5a66}.field select,.field input,.field textarea{width:100%;font-size:16px;color:#13202b}
 .field textarea{font-family:inherit;font-size:16px;line-height:1.4;min-height:64px}
@@ -40,6 +46,8 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 .presets{display:grid;gap:6px}.presets button{text-align:left;font-size:14px;line-height:1.4;padding:8px 12px}
 #sAcct.off{display:none}
 .linkBox{font-size:14px;word-break:break-all;background:#f2f5f7;border-radius:12px;padding:10px 12px;margin:8px 0}
+.openApp{display:block;margin:10px 0 0;padding:10px 14px;border-radius:14px;background:#13202b;color:#fff;text-decoration:none;font-size:14px;text-align:center}.openApp b{color:#ffcf4a}
+.btnA{display:block;text-align:center;text-decoration:none;padding:14px;border-radius:14px;flex:1}
 #land{position:fixed;inset:0;z-index:2000;background:#f4f1ea;color:#13202b;overflow:auto;display:none}
 #land.on{display:block}
 .lw{max-width:520px;margin:0 auto;padding:calc(var(--sat) + 18px) 16px calc(var(--sab) + 28px)}
@@ -140,6 +148,7 @@ input[type=date],input[type=tel]{font-size:16px;width:100%;min-height:44px;borde
 <div class="top"><div class="r1"><h1><span class="logo">Here<b>,</b>I am</span></h1><button class="ib" id="listBtn">내 촬영 <b id="n"></b></button><button class="ib" id="acctBtn">로그인</button><button class="ib gear" id="setBtn" aria-label="관리자 설정" hidden>⚙</button></div>
 <form class="r2" id="sf"><div class="sbox"><input id="q" type="search" placeholder="지역·장소 검색" enterkeyhint="search" autocomplete="off"><button type="submit" class="mag" aria-label="검색"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></div><button class="ib" type="button" id="meBtn" aria-label="내 위치로">내 위치</button></form>
 <div id="results"></div></div>
+<div id="grp"></div>
 <div class="bottom"><div class="legend" id="legend" style="display:none"><span><i style="background:#2ee6a6"></i>내 공개</span><span><i style="background:#5aa9ff"></i>링크 전용</span><span><i style="background:#fff"></i>나만/폰</span><span><i style="background:#ffb020"></i>다른 사람</span></div><div id="status">위치를 찾는 중…</div><button id="startBtn">360° 영상 촬영 시작</button></div>
 
 <!-- camera -->
@@ -194,14 +203,14 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
 let pos=null, mapApi=null, clips=[];
 const urls=new Map(); const blobUrl=c=>{if(!urls.has(c.id))urls.set(c.id,URL.createObjectURL(c.blob));return urls.get(c.id)};
 const safeThumb=t=>typeof t==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(t)?t:'';
-function pinEl(c){const w=document.createElement('div');w.className='pinWrap';const d=document.createElement('div');d.className='thumbPin'+(c.other?' other':c.local?' local':c.vis==='public'?' shared':c.vis==='link'?' linkv':'');const i=document.createElement('img');i.alt='';i.src=safeThumb(c.thumb);const sp=document.createElement('span');sp.textContent='▶';d.append(i,sp);w.append(d);if(c.other&&c.nick){const n=document.createElement('div');n.className='pinNick';n.textContent=c.nick;w.append(n)}return w}
+function pinEl(c){const w=document.createElement('div');w.className='pinWrap';const d=document.createElement('div');d.className='thumbPin'+(c.other?' other':c.local?' local':c.vis==='public'?' shared':c.vis==='link'?' linkv':'');const i=document.createElement('img');i.alt='';i.src=safeThumb(c.thumb);const sp=document.createElement('span');sp.textContent='▶';d.append(i,sp);w.append(d);if(c.group&&c.group.length>1){const b=document.createElement('div');b.className='pinCnt';b.textContent=c.group.length;w.append(b)}if(c.other&&c.nick){const n=document.createElement('div');n.className='pinNick';n.textContent=c.nick;w.append(n)}return w}
 function leafletMap(){
   const m=L.map('map',{zoomControl:false,attributionControl:true}).setView([37.5665,126.978],16);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
-  let me=null;const mk=[];
+  let me=null;const mk=[];m.on('click',()=>{if(isOn('#grp'))closeGroup()});
   return{name:'OpenStreetMap',
     me(p,first){const ll=[p.lat,p.lng];if(!me)me=L.marker(ll,{icon:L.divIcon({html:'<div class="me"></div>',iconSize:[18,18],className:''})}).addTo(m);else me.setLatLng(ll);if(first)m.setView(ll,17)},
-    clips(list){mk.forEach(x=>x.remove());mk.length=0;list.forEach(c=>{const x=L.marker([c.lat,c.lng],{icon:L.divIcon({html:pinEl(c).outerHTML,iconSize:[54,54],iconAnchor:[27,27],className:''})}).addTo(m);x.on('click',()=>play(c));mk.push(x)})},
+    clips(list){mk.forEach(x=>x.remove());mk.length=0;list.forEach(c=>{const x=L.marker([c.lat,c.lng],{icon:L.divIcon({html:pinEl(c).outerHTML,iconSize:[54,54],iconAnchor:[27,27],className:''})}).addTo(m);x.on('click',()=>pinTap(c));mk.push(x)})},
     go(c){m.setView([c.lat,c.lng],18)},
     move(lat,lng){m.setView([lat,lng],m.getZoom())}};
 }
@@ -212,7 +221,7 @@ function googleMap(key){
       let me=null;const mk=[];const AM=g.marker.AdvancedMarkerElement;
       res({name:'Google 지도',
         me(p,first){const ll={lat:p.lat,lng:p.lng};if(!me){const d=document.createElement('div');d.className='me';me=new AM({map:m,position:ll,content:d})}else me.position=ll;if(first){m.setCenter(ll);m.setZoom(17)}},
-        clips(list){mk.forEach(x=>x.map=null);mk.length=0;list.forEach(c=>{const x=new AM({map:m,position:{lat:c.lat,lng:c.lng},content:pinEl(c)});x.addListener('click',()=>play(c));mk.push(x)})},
+        clips(list){mk.forEach(x=>x.map=null);mk.length=0;list.forEach(c=>{const x=new AM({map:m,position:{lat:c.lat,lng:c.lng},content:pinEl(c)});x.addListener('click',()=>pinTap(c));mk.push(x)})},
         go(c){m.setCenter({lat:c.lat,lng:c.lng});m.setZoom(18)},
         move(lat,lng){m.panTo({lat,lng})}});
     }catch(e){rej(e)}};
@@ -425,7 +434,22 @@ function updTop(){
   $('#setBtn').hidden=!isAdmin();
   $('#n').textContent=loggedIn()?FB.mine.filter(alive).length+clips.filter(c=>!c.remoteId).length:'';
 }
-function render(){if(mapApi)mapApi.clips(pins());$('#legend').style.display='flex';updTop()}
+// 30m 안의 영상은 한 핀으로 묶고, 누르면 옆에 목록 창
+function groups(list){
+  const out=[];const near=(a,b)=>Math.abs(a.lat-b.lat)<0.00027&&Math.abs(a.lng-b.lng)<0.00034;
+  for(const c of [...list].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))){const g=out.find(g=>near(g[0],c));if(g)g.push(c);else out.push([c])}
+  return out.map(g=>({...g[0],group:g}));
+}
+function pinTap(c){if(c.group&&c.group.length>1)openGroup(c.group);else play(c)}
+function openGroup(list){
+  const w=$('#grp');
+  w.innerHTML=`<div class="gh"><b>이 위치 영상 ${list.length}개</b><button id="gX" aria-label="닫기">✕</button></div><div class="gl">${list.map((c,i)=>`<button data-i="${i}"><img alt="" src="${esc(safeThumb(c.thumb))}"><span><b>${esc(c.local||c.own?(FB.profile&&FB.profile.nick||'나'):c.nick||'익명')}</b>${esc(new Date(c.createdAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></button>`).join('')}</div>`;
+  w.classList.add('on');syncHist();
+  $('#gX').onclick=closeGroup;
+  w.querySelectorAll('.gl button').forEach(b=>b.onclick=()=>{const c=list[+b.dataset.i];closeGroup();play(c)});
+}
+function closeGroup(){$('#grp').classList.remove('on');syncHist()}
+function render(){if(mapApi)mapApi.clips(groups(pins()));$('#legend').style.display='flex';updTop()}
 async function fbInit(opt={}){
   const cfg=parseCfg(LS.get('fbCfg'))||DEFAULT_FB;
   try{
@@ -447,6 +471,7 @@ async function onUser(u){
   if(unsubMine){unsubMine();unsubMine=null}if(unsubAll){unsubAll();unsubAll=null}
   if(FB.user){
     const {F}=FB;
+    if($('#gIn')&&isOn('#sheetOv'))closeSheet();
     try{const s=await F.getDoc(F.doc(FB.db,'users',FB.uid));FB.profile=s.exists()?s.data():null}catch(e){}
     unsubMine=F.onSnapshot(F.query(F.collection(FB.db,'clips'),F.where('uid','==',FB.uid)),snap=>{FB.mine=snap.docs.map(normDoc);render();if(!FB.swept){FB.swept=true;sweep()}},e=>console.warn('mine',e));
     if(isAdmin())unsubAll=F.onSnapshot(F.query(F.collection(FB.db,'clips'),F.limit(500)),snap=>{FB.all=snap.docs.map(normDoc)},e=>console.warn('all',e));
@@ -641,7 +666,10 @@ async function register(c,vis,btn){
 
 /* ---------- Here, I am : 송금 요청 링크 (계좌는 암호화) ---------- */
 const BANKS=['KB국민은행','신한은행','우리은행','하나은행','NH농협은행','IBK기업은행','카카오뱅크','토스뱅크','케이뱅크','SC제일은행','한국씨티은행','iM뱅크','부산은행','경남은행','광주은행','전북은행','제주은행','새마을금고','신협','우체국','수협은행','KDB산업은행'];
-const APP_URL=location.origin+location.pathname;
+const WEB_URL='https://kjm78448.github.io/360-web/';
+const APP_URL=NATIVE?WEB_URL:location.origin+location.pathname;
+const APK_URL='https://github.com/kjm78448/360-web/releases/download/android-test/HereIAm-test.apk';
+const isAndroid=/Android/i.test(navigator.userAgent);
 const rid=()=>{const a=new Uint8Array(15);crypto.getRandomValues(a);return Array.from(a,x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('')};
 function mySends(){try{return JSON.parse(LS.get('sends')||'[]')}catch(e){return[]}}
 const b64u={enc:a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec:s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),ch=>ch.charCodeAt(0))};
@@ -711,11 +739,11 @@ function sendDone(o){
   $('#kShare').onclick=async()=>{
     await copyText(text+'\n'+o.link);toast('링크가 복사됐어요');
     const K=await loadKakao();
-    if(K){try{K.Share.sendDefault({objectType:'feed',content:{title:(o.msg||`${o.nick}님이 지금 여기 있어요`).slice(0,200),description:`${o.nick}님이 보냄`,imageUrl:'https://kjm78448.github.io/360-web/card.png',imageWidth:1200,imageHeight:546,link:{mobileWebUrl:o.link,webUrl:o.link}},buttons:[{title:'위치·영상 보기',link:{mobileWebUrl:o.link,webUrl:o.link}}]});return}catch(e){toast('카카오톡 연결 실패: '+e.message)}}
-    if(navigator.share){try{await navigator.share({title:'Here, I am',text,url:o.link});return}catch(e){if(e.name==='AbortError')return}}
-    toast('링크가 복사됐어요. 카카오톡을 열어 붙여 넣어 주세요.');location.href='kakaotalk://launch';
+    if(K){try{K.Share.sendDefault({objectType:'feed',content:{title:(o.msg||`${o.nick}님이 지금 여기 있어요`).slice(0,200),description:`${o.nick}님이 보냄`,imageUrl:'https://kjm78448.github.io/360-web/card.png',imageWidth:1200,imageHeight:546,link:{mobileWebUrl:o.link,webUrl:o.link}},buttons:[{title:'위치·영상 보기',link:{mobileWebUrl:o.link,webUrl:o.link}}]});closeSheet();status('카카오톡에서 받을 사람을 골라 주세요');return}catch(e){toast('카카오톡 연결 실패: '+e.message)}}
+    if(navigator.share){try{await navigator.share({title:'Here, I am',text,url:o.link});closeSheet();return}catch(e){if(e.name==='AbortError')return}}
+    closeSheet();status('링크가 복사됐어요. 카카오톡에 붙여 넣어 주세요');location.href='kakaotalk://launch';
   };
-  $('#kSms').onclick=async()=>{await copyText(text+'\n'+o.link);toast('링크가 복사됐어요');location.href='sms:'+(isIOS?'&':'?')+'body='+encodeURIComponent(text+'\n'+o.link)};
+  $('#kSms').onclick=async()=>{await copyText(text+'\n'+o.link);closeSheet();status('링크가 복사됐어요');location.href='sms:'+(isIOS?'&':'?')+'body='+encodeURIComponent(text+'\n'+o.link)};
   $('#kOpen').onclick=()=>window.open(o.link,'_blank');
 }
 async function copyText(t,btn){
@@ -734,7 +762,8 @@ async function showLanding(id,k){
   const url=String(d.url||''),ok=okUrl(url);
   const lat=+d.lat,lng=+d.lng,nick=String(d.nick||'').slice(0,20);
   const when=new Date(+d.createdAt).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
-  w.innerHTML=`<div class="brand">${LOGO}</div>
+  const openApp=!NATIVE&&isAndroid?`<a class="openApp" href="intent://open${esc(location.search)}#Intent;scheme=hereiam;package=kr.hereiam.app;S.browser_fallback_url=${encodeURIComponent(location.href)};end">앱이 있으면 <b>앱으로 보기</b> ›</a>`:'';
+  w.innerHTML=`<div class="brand">${LOGO}</div>${openApp}
    <h2>${esc(nick)}님이<br>지금 여기 있어요</h2><div class="when">${esc(when)}에 보냄</div>
    <div class="mapCard"><div id="lmap"></div>${ok?'<div class="tapHint">사진을 눌러 360° 영상 보기</div>':''}</div>
    <div class="maplinks"><a target="_blank" rel="noopener" href="https://map.kakao.com/link/map/${encodeURIComponent(nick+'님 위치')},${lat},${lng}">카카오맵에서 보기</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${lat},${lng}">구글 지도에서 보기</a></div>
@@ -791,7 +820,7 @@ const sheet=(html)=>{$('#sheet').innerHTML=html;$('#sheet').scrollTop=0;$('#shee
 const closeSheet=()=>{const v=$('#sheet video');if(v)v.pause();$('#sheetOv').classList.remove('on');syncHist()};
 const H={pushed:false,skip:false,t:0};
 const isOn=id=>$(id).classList.contains('on');
-const anyOpen=()=>isOn('#sheetOv')||isOn('#cam')||isOn('#vmodal')||isOn('#guide');
+const anyOpen=()=>isOn('#grp')||isOn('#sheetOv')||isOn('#cam')||isOn('#vmodal')||isOn('#guide');
 function syncHist(){clearTimeout(H.t);H.t=setTimeout(()=>{
   if(anyOpen()&&!H.pushed){history.pushState({ov:1},'');H.pushed=true}
   else if(!anyOpen()&&H.pushed){H.pushed=false;H.skip=true;history.back()}},0)}
@@ -800,6 +829,7 @@ addEventListener('popstate',()=>{
   H.pushed=false;
   if(isOn('#vmodal'))$('#vClose').click();
   else if(isOn('#sheetOv'))closeSheet();
+  else if(isOn('#grp'))closeGroup();
   else if(isOn('#guide'))closeGuide();
   else if(isOn('#cam'))closeCapture();
   else $('#results').style.display='none';
@@ -865,7 +895,14 @@ $('#q').addEventListener('input',()=>{if(!$('#q').value)$('#results').style.disp
 $('#meBtn').onclick=()=>{$('#results').style.display='none';if(pos&&mapApi)mapApi.move(pos.lat,pos.lng);else status('현위치를 아직 못 찾았어요')};
 
 /* ---------- wire ---------- */
-$('#startBtn').onclick=()=>ready()?openCapture():needLogin('360° 촬영을 하려면 먼저 로그인해 주세요.');
+function appSheet(){
+  if(isIOS){sheet(`<h2>아이폰 앱은 준비 중이에요</h2><p class="meta">곧 앱으로 촬영할 수 있게 할게요. 그때까지는 웹에서 촬영할 수 있어요.</p><div class="row"><button class="sec" id="cl">닫기</button><button class="pri" id="webRec">웹에서 촬영하기</button></div>`);
+    $('#cl').onclick=closeSheet;$('#webRec').onclick=()=>{closeSheet();ready()?openCapture():needLogin('360° 촬영을 하려면 먼저 로그인해 주세요.')};return}
+  sheet(`<h2>360° 촬영은 앱에서 해요</h2><p class="meta">Here, I am 앱을 설치하면 1배율 렌즈와 회전 센서를 정확하게 써서 더 고르게 찍을 수 있어요. 받은 링크 보기는 지금처럼 웹에서도 돼요.</p>
+  ${isAndroid?`<div class="row"><a class="pri btnA" href="${APK_URL}">안드로이드 앱 설치하기</a></div><p class="meta">내려받은 파일을 눌러 설치해 주세요. "출처를 알 수 없는 앱" 허용을 물으면 허용해 주세요.</p>`:`<p class="meta">안드로이드 휴대폰에서 이 페이지를 열어 앱을 설치해 주세요.</p>`}
+  <div class="row"><button class="sec" id="cl">닫기</button></div>`);$('#cl').onclick=closeSheet;
+}
+$('#startBtn').onclick=()=>!NATIVE?appSheet():ready()?openCapture():needLogin('360° 촬영을 하려면 먼저 로그인해 주세요.');
 $('#closeCam').onclick=closeCapture;
 $('#recBtn').onclick=()=>{if(run&&run.recording)stopRec(false);else if(!run)startRec()};
 $('#camSel').onchange=async e=>{LS.set('camId',e.target.value);try{await openCam(e.target.value)}catch(err){hint('카메라 전환 실패','bad')}};
