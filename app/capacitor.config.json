@@ -3,13 +3,16 @@
   "appName": "Here, I am",
   "webDir": "www",
   "server": {
-    "hostname": "kjm78448.github.io",
+    "url": "https://kjm78448.github.io/360-web/",
+    "errorPath": "offline.html",
     "androidScheme": "https"
   },
   "plugins": {
     "FirebaseAuthentication": {
       "skipNativeAuth": true,
-      "providers": ["google.com"]
+      "providers": [
+        "google.com"
+      ]
     }
   }
 }

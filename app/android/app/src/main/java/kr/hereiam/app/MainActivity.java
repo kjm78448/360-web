@@ -51,7 +51,7 @@ public class MainActivity extends BridgeActivity {
         boolean web = "https".equals(u.getScheme()) && "kjm78448.github.io".equals(u.getHost());
         if (!custom && !web) return;
         String q = u.getEncodedQuery();
-        String url = "https://kjm78448.github.io/" + (q != null ? "?" + q : "");
+        String url = "https://kjm78448.github.io/360-web/" + (q != null ? "?" + q : "");
         bridge.getWebView().post(() -> bridge.getWebView().loadUrl(url));
     }
 
