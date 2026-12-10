@@ -713,6 +713,7 @@ function sendForm(srv){
     if(saved&&idx<0){$('#sMsg').value=saved}else pick(idx<0?0:idx);
     const on=k==='money';$('#sAcct').classList.toggle('off',!on);all('#sAcct select,#sAcct input').forEach(x=>x.disabled=!on)};
   all('#sKind button').forEach(x=>x.onclick=()=>setKind(x.dataset.k));
+  $('#sheet').style.minHeight='88vh'; // 송금·안부 어느 쪽이든 창 높이를 같게 해서 위치가 안 흔들리게
   setKind(kind);
   $('#sBack').onclick=()=>play(srv);
   $('#sGo').onclick=()=>makeSend(srv,$('#sGo'),kind);
@@ -750,7 +751,7 @@ function sendDone(o){
   $('#kShare').onclick=async()=>{
     await copyText(text+'\n'+o.link);toast('링크가 복사됐어요');
     const K=await loadKakao();
-    if(K){try{K.Share.sendDefault({objectType:'feed',content:{title:(o.msg||`${o.nick}님이 지금 여기 있어요`).slice(0,200),description:`${o.nick}님이 보냄`,imageUrl:'https://kjm78448.github.io/360-web/card.png',imageWidth:1200,imageHeight:546,link:{mobileWebUrl:o.link,webUrl:o.link}},buttons:[{title:'위치·영상 보기',link:{mobileWebUrl:o.link,webUrl:o.link}}]});closeSheet();status('카카오톡에서 받을 사람을 골라 주세요');return}catch(e){toast('카카오톡 연결 실패: '+e.message)}}
+    if(K){try{K.Share.sendDefault({objectType:'feed',content:{title:(o.msg||`${o.nick}님이 지금 여기 있어요`).slice(0,200),description:`${o.nick}님이 보냄`,imageUrl:'https://kjm78448.github.io/360-web/card2.png',imageWidth:1200,imageHeight:600,link:{mobileWebUrl:o.link,webUrl:o.link}},buttons:[{title:'위치·영상 보기',link:{mobileWebUrl:o.link,webUrl:o.link}}]});closeSheet();status('카카오톡에서 받을 사람을 골라 주세요');return}catch(e){toast('카카오톡 연결 실패: '+e.message)}}
     if(navigator.share){try{await navigator.share({title:'Here, I am',text,url:o.link});closeSheet();return}catch(e){if(e.name==='AbortError')return}}
     closeSheet();status('링크가 복사됐어요. 카카오톡에 붙여 넣어 주세요');location.href='kakaotalk://launch';
   };
@@ -827,7 +828,7 @@ function closeGuide(){
 }
 
 /* ---------- 시트 · 뒤로 가기 ---------- */
-const sheet=(html)=>{$('#sheet').innerHTML=html;$('#sheet').scrollTop=0;$('#sheetOv').classList.add('on');syncHist()};
+const sheet=(html)=>{$('#sheet').style.minHeight='';$('#sheet').innerHTML=html;$('#sheet').scrollTop=0;$('#sheetOv').classList.add('on');syncHist()};
 const closeSheet=()=>{const v=$('#sheet video');if(v)v.pause();$('#sheetOv').classList.remove('on');syncHist()};
 const H={pushed:false,skip:false,t:0};
 const isOn=id=>$(id).classList.contains('on');
@@ -863,7 +864,7 @@ function play(c){
    ${own&&srv?`<h2 style="font-size:16px;margin-top:12px">공개 범위</h2>${visPicker(srv.vis)}<div class="toast" id="visMsg"></div>`:''}
    ${own&&!srv?`<div class="note">아직 이 폰에만 있는 영상이에요. 등재하면 공개 범위를 고르고 링크도 보낼 수 있어요.</div><div class="row"><button class="pri" id="reg">등재하기</button></div>`:''}
    ${own?`<div class="row"><button class="pri" id="hia" style="background:#e62429">Here, I am 링크 보내기</button></div>`:''}
-   <div class="row">${loc&&loc.blob?'<button class="sec" id="dl">기기에 내보내기</button>':''}${own||isAdmin()?`<button class="del" id="rm">${own?'삭제':'관리자 삭제'}</button>`:''}<button class="pri" id="cl">닫기</button></div>`);
+   <div class="row">${loc&&loc.blob?'<button class="sec" id="dl" style="line-height:1.25">기기에<br>내보내기</button>':''}${own||isAdmin()?`<button class="del" id="rm">${own?'삭제':'관리자 삭제'}</button>`:''}<button class="pri" id="cl">닫기</button></div>`);
   $('#cl').onclick=closeSheet;
   if(srv)hookCount(srv.id);
   if(own&&srv)document.querySelectorAll('input[name=vis]').forEach(r=>r.onchange=async()=>{try{await FB.F.updateDoc(FB.F.doc(FB.db,'clips',srv.id),{vis:r.value});srv.vis=r.value;$('#visMsg').textContent=`'${VIS[r.value]}'(으)로 바꿨어요`;render()}catch(e){$('#visMsg').textContent='변경 실패: '+(e.code||e.message)}});
