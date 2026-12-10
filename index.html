@@ -894,9 +894,11 @@ function loadKakaoMap(){return kmapP||(kmapP=new Promise((res,rej)=>{const sc=do
   sc.onload=()=>{try{if(!window.kakao||!kakao.maps)throw new Error('카카오 키·도메인 확인 필요');kakao.maps.load(()=>{clearTimeout(to);res(kakao.maps)})}catch(e){clearTimeout(to);kmapP=null;rej(e)}};sc.onerror=()=>{clearTimeout(to);kmapP=null;rej(new Error('카카오 지도 불러오기 실패'))};document.head.appendChild(sc)}))}
 async function kakaoSearch(q){
   const km=await loadKakaoMap();const S=km.services;const opt={size:10};if(pos)opt.location=new km.LatLng(pos.lat,pos.lng);
-  const call=(fn,...a)=>new Promise(r=>fn(...a,(d,st)=>r(st===S.Status.OK?d:[])));
-  let rs=(await call((...a)=>new S.Places().keywordSearch(...a),q,opt)).map(x=>({name:x.place_name+(x.road_address_name||x.address_name?' · '+(x.road_address_name||x.address_name):''),lat:+x.y,lng:+x.x}));
-  if(!rs.length)rs=(await call((...a)=>new S.Geocoder().addressSearch(...a),q)).map(x=>({name:x.address_name,lat:+x.y,lng:+x.x}));
+  // 카카오 검색 함수 모양: fn(검색어, 콜백, 옵션)
+  const call=(fn,q,o)=>new Promise((r,j)=>{const t=setTimeout(()=>j(new Error('카카오 검색 응답 없음')),8000);fn(q,(d,st)=>{clearTimeout(t);if(st===S.Status.ERROR)return j(new Error('카카오 검색 오류'));r(st===S.Status.OK?d:[])},o)});
+  const P=new S.Places(),G=new S.Geocoder();
+  let rs=(await call((a,b,c)=>P.keywordSearch(a,b,c),q,opt)).map(x=>({name:x.place_name+(x.road_address_name||x.address_name?' · '+(x.road_address_name||x.address_name):''),lat:+x.y,lng:+x.x}));
+  if(!rs.length)rs=(await call((a,b,c)=>G.addressSearch(a,b,c),q)).map(x=>({name:x.address_name,lat:+x.y,lng:+x.x}));
   return rs.slice(0,8);
 }
 let KERR='';
