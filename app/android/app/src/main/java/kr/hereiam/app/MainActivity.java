@@ -35,7 +35,9 @@ public class MainActivity extends BridgeActivity {
     private void openDeepLink(Intent intent) {
         if (intent == null || intent.getData() == null) return;
         Uri u = intent.getData();
-        if (!"hereiam".equals(u.getScheme())) return;
+        boolean custom = "hereiam".equals(u.getScheme());
+        boolean web = "https".equals(u.getScheme()) && "kjm78448.github.io".equals(u.getHost());
+        if (!custom && !web) return;
         String q = u.getEncodedQuery();
         String url = "https://kjm78448.github.io/" + (q != null ? "?" + q : "");
         bridge.getWebView().post(() -> bridge.getWebView().loadUrl(url));

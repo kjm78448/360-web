@@ -23,6 +23,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- 받은 링크(https://kjm78448.github.io/360-web/?s=..)를 앱이 있으면 바로 앱으로 (App Links) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="kjm78448.github.io" android:pathPrefix="/360-web" />
+            </intent-filter>
             <!-- 받은 링크를 앱으로 열기: hereiam://open?s=..&k=.. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
