@@ -29,6 +29,7 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 #q{flex:1;width:100%;font-size:16px;height:44px;border:0;border-radius:14px;padding:0 48px 0 14px;box-shadow:0 2px 8px #0004;color:#13202b;-webkit-appearance:none;appearance:none}
 #q::-webkit-search-cancel-button{display:none}
 .mag{position:absolute;right:2px;top:0;width:44px;height:44px;min-height:0;padding:0;background:none;color:#13202b;display:grid;place-items:center}
+#results .rnote{padding:12px 14px;font-size:14px;color:#4a5a66}
 #results{background:#fff;color:#13202b;border-radius:14px;box-shadow:0 6px 20px #0005;overflow:hidden;display:none}
 #results button{display:block;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid #eef2f5;font-size:14px;padding:10px 14px;min-height:44px;color:#13202b}
 .pinWrap{position:relative;width:54px;height:54px}
@@ -240,7 +241,7 @@ async function initMap(){
 function watchPos(){
   if(!navigator.geolocation){status('이 브라우저는 위치를 지원하지 않아요');return}
   let first=true;
-  navigator.geolocation.watchPosition(p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};if(mapApi)mapApi.me(pos,first);first=false;status(`현위치 정확도 ±${Math.round(pos.acc)}m · ${mapApi?mapApi.name:''}`)},
+  navigator.geolocation.watchPosition(p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};if(mapApi)mapApi.me(pos,first);if(first)status(`현위치 정확도 ±${Math.round(pos.acc)}m · ${mapApi?mapApi.name:''}`);first=false},
     e=>status(e.code===1?'위치 권한이 거부됐어요. 브라우저 설정에서 허용해 주세요.':'위치를 가져오지 못했어요 ('+e.message+')'),
     {enableHighAccuracy:true,maximumAge:5000,timeout:20000});
 }
@@ -908,11 +909,12 @@ async function geocode(q){
 }
 function goPlace(p){$('#results').style.display='none';if(mapApi)mapApi.move(p.lat,p.lng);const near=pins().filter(c=>Math.abs(c.lat-p.lat)<.05&&Math.abs(c.lng-p.lng)<.06).length;status(`${p.name.split(',')[0]} · 근처 영상 ${near}개`)}
 $('#sf').onsubmit=async e=>{e.preventDefault();const q=$('#q').value.trim();if(!q)return;$('#q').blur();const box=$('#results');status('검색 중…');
-  try{const rs=await geocode(q);if(!rs.length){status('검색 결과가 없어요'+(KERR?` (${KERR})`:''));box.style.display='none';return}
+  const note=t=>{box.innerHTML=`<div class="rnote">${esc(t)}</div>`;box.style.display='block'};note('검색 중…');
+  try{const rs=await geocode(q);if(!rs.length){note('검색 결과가 없어요'+(KERR?` (${KERR})`:''));return}
     if(rs.length===1)return goPlace(rs[0]);
     box.innerHTML=rs.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.name)}</button>`).join('');box.style.display='block';
     box.querySelectorAll('button').forEach(b=>b.onclick=()=>goPlace(rs[+b.dataset.i]));
-  }catch(err){status('검색 중 오류: '+err.message+(KERR?` (${KERR})`:''))}};
+  }catch(err){note('검색 중 오류: '+err.message+(KERR?` (${KERR})`:''))}};
 $('#q').addEventListener('input',()=>{if(!$('#q').value)$('#results').style.display='none'});
 $('#meBtn').onclick=()=>{$('#results').style.display='none';if(pos&&mapApi)mapApi.move(pos.lat,pos.lng);else status('현위치를 아직 못 찾았어요')};
 
