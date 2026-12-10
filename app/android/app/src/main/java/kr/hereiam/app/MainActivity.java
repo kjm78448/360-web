@@ -7,6 +7,8 @@ import android.os.Bundle;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 
+import androidx.activity.OnBackPressedCallback;
+
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
 
@@ -23,6 +25,16 @@ public class MainActivity extends BridgeActivity {
             }
         });
         openDeepLink(getIntent());
+
+        // 뒤로가기: 열린 창(설정, 내 촬영 등)이 있으면 닫고 첫 화면으로. 첫 화면이면 앱을 뒤로 보냄
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                bridge.getWebView().evaluateJavascript(
+                    "(window.__appBack&&window.__appBack())?'1':'0'",
+                    v -> { if (v == null || !v.contains("1")) moveTaskToBack(true); });
+            }
+        });
     }
 
     @Override

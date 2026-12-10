@@ -511,6 +511,10 @@ function needLogin(reason){
   if(!loggedIn())return loginSheet(reason);
   return signupSheet();
 }
+// 생년월일: 숫자만 쳐도 점이 자동으로 들어가고, 저장은 yyyy-mm-dd
+function normBirth(t){const m=String(t).match(/^(\d{4})\D?(\d{1,2})\D?(\d{1,2})$/);if(!m)return'';const y=+m[1],mo=+m[2],d=+m[3];const dt=new Date(y,mo-1,d);
+  if(y<1900||dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d||dt>new Date())return'';return`${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
+document.addEventListener('input',e=>{if(e.target.id!=='pBirth')return;const n=e.target.value.replace(/\D/g,'').slice(0,8);e.target.value=n.length>6?`${n.slice(0,4)}.${n.slice(4,6)}.${n.slice(6)}`:n.length>4?`${n.slice(0,4)}.${n.slice(4)}`:n});
 function loginSheet(reason){
   sheet(`<h2>로그인</h2><p class="meta">${esc(reason||'영상을 올리고 링크를 보내려면 로그인이 필요해요.')}</p>
   ${inApp()?`<div class="note">카카오톡 같은 앱 안의 브라우저에서는 구글 로그인이 막혀 있어요. <a href="kakaotalk://web/openExternal?url=${encodeURIComponent(location.href)}">기본 브라우저로 열기</a> 후 로그인해 주세요.</div>`:''}
@@ -537,7 +541,7 @@ function signupSheet(){
   sheet(`<h2>${edit?'내 정보 수정':'회원가입'}</h2><p class="meta">${esc(u.email||'')} 계정${edit?'':'으로 가입해요'}. 이 정보는 본인 확인과 서비스 운영에만 써요.</p>
   <label class="field">닉네임 (다른 사람에게 보여요)<input type="text" id="pNick" maxlength="20" value="${esc(p.nick||LS.get('nick')||'')}"></label>
   <label class="field">이름<input type="text" id="pName" maxlength="20" value="${esc(p.name||u.displayName||'')}"></label>
-  <label class="field">생년월일<input type="date" id="pBirth" value="${esc(p.birth||'')}"></label>
+  <label class="field">생년월일 (예: 1974.05.21)<input type="text" id="pBirth" inputmode="numeric" maxlength="10" placeholder="yyyy.mm.dd" value="${esc(String(p.birth||'').replace(/-/g,'.'))}"></label>
   <label class="field">성별<select id="pGender">${['','남','여','선택 안 함'].map(x=>`<option value="${x}" ${x===(p.gender||'')?'selected':''}>${x||'선택해 주세요'}</option>`).join('')}</select></label>
   <label class="field">주소지 (시/도 시/군/구)<input type="text" id="pAddr" maxlength="60" placeholder="예: 서울특별시 성동구" value="${esc(p.addr||'')}"></label>
   <label class="field">직업<select id="pJob">${['',...JOBS].map(x=>`<option value="${x}" ${x===(p.job||'')?'selected':''}>${x||'선택해 주세요'}</option>`).join('')}</select></label>
@@ -575,7 +579,8 @@ function signupSheet(){
     catch(e){msg(e.code==='auth/invalid-verification-code'?'인증번호가 맞지 않아요':e.code==='auth/credential-already-in-use'||e.code==='auth/account-exists-with-different-credential'?'이 번호는 이미 다른 계정에 등록돼 있어요':'확인 실패: '+(e.code||e.message))}};
   $('#pOk').onclick=async()=>{
     const v=id=>$(id).value.trim(),err=t=>{$('#pErr').textContent=t};
-    const d={nick:v('#pNick'),name:v('#pName'),birth:v('#pBirth'),gender:v('#pGender'),addr:v('#pAddr'),job:v('#pJob')};
+    const bd=normBirth(v('#pBirth'));if(v('#pBirth')&&!bd)return err('생년월일을 yyyy.mm.dd 형식으로 넣어 주세요 (예: 1974.05.21)');
+    const d={nick:v('#pNick'),name:v('#pName'),birth:bd,gender:v('#pGender'),addr:v('#pAddr'),job:v('#pJob')};
     if(!d.nick||!d.name||!d.birth||!d.gender||!d.addr||!d.job)return err('모든 칸을 채워 주세요');
     if(REQUIRE_PHONE&&!FB.auth.currentUser.phoneNumber)return err('휴대폰 번호 인증을 마쳐 주세요');
     const now=Date.now();
@@ -827,6 +832,7 @@ const anyOpen=()=>isOn('#grp')||isOn('#sheetOv')||isOn('#cam')||isOn('#vmodal')|
 function syncHist(){clearTimeout(H.t);H.t=setTimeout(()=>{
   if(anyOpen()&&!H.pushed){history.pushState({ov:1},'');H.pushed=true}
   else if(!anyOpen()&&H.pushed){H.pushed=false;H.skip=true;history.back()}},0)}
+window.__appBack=()=>{if(anyOpen()||$('#results').style.display==='block'){if(H.pushed)history.back();else{if(isOn('#vmodal'))$('#vClose').click();else if(isOn('#sheetOv'))closeSheet();else if(isOn('#grp'))closeGroup();else if(isOn('#guide'))closeGuide();else if(isOn('#cam'))closeCapture();else $('#results').style.display='none'}return true}return false};
 addEventListener('popstate',()=>{
   if(H.skip){H.skip=false;return}
   H.pushed=false;
@@ -881,7 +887,18 @@ $('#acctBtn').onclick=()=>loggedIn()?acctSheet():needLogin();
 $('#setBtn').onclick=adminSheet;
 
 /* ---------- place search ---------- */
+let kmapP=null;
+function loadKakaoMap(){return kmapP||(kmapP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${kakaoKey()}&libraries=services&autoload=false`;
+  sc.onload=()=>{try{kakao.maps.load(()=>res(kakao.maps))}catch(e){rej(e)}};sc.onerror=()=>{kmapP=null;rej(new Error('카카오 지도 불러오기 실패'))};document.head.appendChild(sc)}))}
+async function kakaoSearch(q){
+  const km=await loadKakaoMap();const S=km.services;const opt={size:10};if(pos)opt.location=new km.LatLng(pos.lat,pos.lng);
+  const call=(fn,...a)=>new Promise(r=>fn(...a,(d,st)=>r(st===S.Status.OK?d:[])));
+  let rs=(await call((...a)=>new S.Places().keywordSearch(...a),q,opt)).map(x=>({name:x.place_name+(x.road_address_name||x.address_name?' · '+(x.road_address_name||x.address_name):''),lat:+x.y,lng:+x.x}));
+  if(!rs.length)rs=(await call((...a)=>new S.Geocoder().addressSearch(...a),q)).map(x=>({name:x.address_name,lat:+x.y,lng:+x.x}));
+  return rs.slice(0,8);
+}
 async function geocode(q){
+  try{const rs=await kakaoSearch(q);if(rs.length)return rs}catch(e){console.warn('kakao search',e)}
   if(window.google&&google.maps&&google.maps.Geocoder){try{const r=await new google.maps.Geocoder().geocode({address:q,region:'kr'});if(r.results.length)return r.results.slice(0,5).map(x=>({name:x.formatted_address,lat:x.geometry.location.lat(),lng:x.geometry.location.lng()}))}catch(e){}}
   const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=ko&q='+encodeURIComponent(q);
   const r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('검색 실패 '+r.status);
