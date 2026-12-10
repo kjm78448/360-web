@@ -8,7 +8,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER") ?: "1")
-        versionName "1.0"
+        versionName "1.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -18,6 +18,13 @@ android {
     }
     // 시험용 서명 키(공개 저장소에 있음). 스토어 출시용은 따로 비공개 키를 만들어 씀
     signingConfigs {
+        // 출시용(업로드) 키: GitHub Actions 가 upload.jks.enc 를 UPLOAD_KEY_PASSWORD 비밀값으로 풀어서 씀
+        release {
+            storeFile file('upload.jks')
+            storePassword System.getenv("UPLOAD_KEY_PASSWORD") ?: ""
+            keyAlias 'upload'
+            keyPassword System.getenv("UPLOAD_KEY_PASSWORD") ?: ""
+        }
         test {
             storeFile file('test-signing.jks')
             storePassword 'hereiam-test'
@@ -30,6 +37,7 @@ android {
             signingConfig signingConfigs.test
         }
         release {
+            if (file('upload.jks').exists()) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

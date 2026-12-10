@@ -580,6 +580,7 @@ function signupSheet(){
   $('#pOk').onclick=async()=>{
     const v=id=>$(id).value.trim(),err=t=>{$('#pErr').textContent=t};
     const bd=normBirth(v('#pBirth'));if(v('#pBirth')&&!bd)return err('생년월일을 yyyy.mm.dd 형식으로 넣어 주세요 (예: 1974.05.21)');
+    if(bd){const b=new Date(bd),n=new Date();let age=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))age--;if(age<14)return err('만 14세 이상만 가입할 수 있어요')}
     const d={nick:v('#pNick'),name:v('#pName'),birth:bd,gender:v('#pGender'),addr:v('#pAddr'),job:v('#pJob')};
     if(!d.nick||!d.name||!d.birth||!d.gender||!d.addr||!d.job)return err('모든 칸을 채워 주세요');
     if(REQUIRE_PHONE&&!FB.auth.currentUser.phoneNumber)return err('휴대폰 번호 인증을 마쳐 주세요');
@@ -598,7 +599,7 @@ function acctSheet(){
   <div class="row"><button class="sec" id="aEdit">정보 수정</button><button class="sec" id="aGuide">사용 안내</button></div>
   <label class="chk"><input type="checkbox" id="aAuto" ${LS.get('autoLogin')!=='0'?'checked':''}> 이 기기에서 자동 로그인</label>
   <h2 style="margin-top:16px">보낸 링크</h2>${sends.length?sends.map(x=>`<div class="row" style="align-items:center"><span class="meta" style="flex:2">${esc(dstr(x.at))}${x.expireAt?' · '+esc(new Date(x.expireAt).toLocaleDateString('ko-KR'))+' 만료':''}</span><button class="sec" data-cp="${esc(x.link)}">복사</button><button class="del" data-rm="${esc(x.id)}">삭제</button></div>`).join(''):'<p class="meta">아직 없어요.</p>'}
-  <div class="row" style="margin-top:16px"><button class="sec" id="aOut">로그아웃</button><button class="del" id="aDel">회원 탈퇴</button></div>
+  <div class="row" style="margin-top:16px"><button class="sec" id="aOut">로그아웃</button><button class="del" id="aDel">회원 탈퇴</button></div><p class="meta"><a href="${WEB_URL}privacy.html" target="_blank" rel="noopener">개인정보처리방침</a> · <a href="${WEB_URL}delete-account.html" target="_blank" rel="noopener">계정 삭제 안내</a></p>
   <div class="row"><button class="pri" id="cl">닫기</button></div>`);
   $('#cl').onclick=closeSheet;$('#aEdit').onclick=signupSheet;$('#aGuide').onclick=()=>{closeSheet();showGuide(true)};
   $('#cpUid').onclick=e=>{e.preventDefault();copyText(FB.uid,e.target)};
@@ -814,7 +815,7 @@ function showGuide(force){
    <li>올린 영상과 위치는 <b>${retentionText()}</b>이 지나면 서버에서 자동으로 완전히 삭제돼요.</li>
    <li>계좌번호는 <b>암호화</b>돼서 저장되고, 푸는 열쇠는 보낸 링크 안에만 있어요. 운영자도 볼 수 없어요.</li>
    <li>공개 범위는 영상마다 언제든 바꿀 수 있어요. '나만 보기' 영상은 다른 사람에게 보이지 않아요.</li>
-   <li>회원 정보는 본인 확인과 서비스 운영에만 쓰고, 탈퇴하면 영상·링크와 함께 즉시 지워져요.</li></ul></div>
+   <li>회원 정보는 본인 확인과 서비스 운영에만 쓰고, 탈퇴하면 영상·링크와 함께 즉시 지워져요.</li></ul><a href="${WEB_URL}privacy.html" target="_blank" rel="noopener">개인정보처리방침 전체 보기</a></div>
   <label class="chk"><input type="checkbox" id="gHide"> 일주일간 보지 않기</label>
   <div class="row"><button class="pri" id="gClose">시작하기</button></div>`;
   $('#guide').classList.add('on');syncHist();

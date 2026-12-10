@@ -12,6 +12,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,6 +34,26 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk ../../HereIAm-test.apk
+      - name: 출시용 파일(AAB) 빌드
+        if: env.UPLOAD_KEY_PASSWORD != ''
+        env:
+          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        working-directory: app/android
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in app/upload.jks.enc -out app/upload.jks -pass env:UPLOAD_KEY_PASSWORD
+          ./gradlew bundleRelease --no-daemon
+          cp app/build/outputs/bundle/release/app-release.aab ../../HereIAm-release.aab
+          rm -f app/upload.jks
+      - name: 출시용 파일 올리기
+        if: env.UPLOAD_KEY_PASSWORD != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-release
+          name: Play 스토어 업로드용 (최신)
+          body: "Play Console 에 올릴 HereIAm-release.aab. 빌드 번호 ${{ github.run_number }}, 버전 1.0.${{ github.run_number }}"
+          prerelease: true
+          make_latest: false
+          files: HereIAm-release.aab
       - name: 최신 시험판으로 올리기
         uses: softprops/action-gh-release@v2
         with:
