@@ -914,7 +914,7 @@ async function geocode(q){
 }
 function goPlace(p){$('#results').style.display='none';if(mapApi)mapApi.move(p.lat,p.lng);const near=pins().filter(c=>Math.abs(c.lat-p.lat)<.05&&Math.abs(c.lng-p.lng)<.06).length;status(`${p.name.split(',')[0]} · 근처 영상 ${near}개`)}
 $('#sf').onsubmit=async e=>{e.preventDefault();const q=$('#q').value.trim();if(!q)return;$('#q').blur();const box=$('#results');status('검색 중…');
-  const note=t=>{box.innerHTML=`<div class="rnote">${esc(t)}</div>`;box.style.display='block'};note('검색 중… (검색 v4)');
+  const note=t=>{box.innerHTML=`<div class="rnote">${esc(t)}</div>`;box.style.display='block'};note('검색 중…');
   try{const rs=await geocode(q);if(!rs.length){note('검색 결과가 없어요'+(KERR?` (${KERR})`:''));return}
     if(rs.length===1)return goPlace(rs[0]);
     box.innerHTML=rs.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.name)}</button>`).join('');box.style.display='block';
