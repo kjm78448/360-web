@@ -906,12 +906,12 @@ async function geocode(q){
   KERR='';try{const rs=await kakaoSearch(q);if(rs.length)return rs;KERR='카카오 결과 없음'}catch(e){KERR='카카오: '+e.message;console.warn('kakao search',e)}
   if(window.google&&google.maps&&google.maps.Geocoder){try{const r=await new google.maps.Geocoder().geocode({address:q,region:'kr'});if(r.results.length)return r.results.slice(0,5).map(x=>({name:x.formatted_address,lat:x.geometry.location.lat(),lng:x.geometry.location.lng()}))}catch(e){}}
   const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=ko&q='+encodeURIComponent(q);
-  const r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('검색 실패 '+r.status);
+  const ac=new AbortController();const tt=setTimeout(()=>ac.abort(),8000);const r=await fetch(u,{headers:{'Accept':'application/json'},signal:ac.signal}).finally(()=>clearTimeout(tt));if(!r.ok)throw new Error('검색 실패 '+r.status);
   return (await r.json()).map(x=>({name:x.display_name,lat:+x.lat,lng:+x.lon}));
 }
 function goPlace(p){$('#results').style.display='none';if(mapApi)mapApi.move(p.lat,p.lng);const near=pins().filter(c=>Math.abs(c.lat-p.lat)<.05&&Math.abs(c.lng-p.lng)<.06).length;status(`${p.name.split(',')[0]} · 근처 영상 ${near}개`)}
 $('#sf').onsubmit=async e=>{e.preventDefault();const q=$('#q').value.trim();if(!q)return;$('#q').blur();const box=$('#results');status('검색 중…');
-  const note=t=>{box.innerHTML=`<div class="rnote">${esc(t)}</div>`;box.style.display='block'};note('검색 중…');
+  const note=t=>{box.innerHTML=`<div class="rnote">${esc(t)}</div>`;box.style.display='block'};note('검색 중… (검색 v4)');
   try{const rs=await geocode(q);if(!rs.length){note('검색 결과가 없어요'+(KERR?` (${KERR})`:''));return}
     if(rs.length===1)return goPlace(rs[0]);
     box.innerHTML=rs.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.name)}</button>`).join('');box.style.display='block';
