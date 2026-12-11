@@ -68,8 +68,8 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 .ctaBox .ci{box-shadow:none}.ctaBox div{flex:1;font-size:14px;line-height:1.35}.ctaBox strong{display:block;font-size:16px}.ctaBox em{font-style:normal;font-size:22px;color:#0C1E2C}
 #route{position:fixed;inset:0;z-index:2600;background:#0c1e2c;display:none;flex-direction:column;color:#fff}
 #route.on{display:flex}
-#rmap{flex:1 1 50%;min-height:0;position:relative;background:#cfd8dc}
-#route .rbot{flex:1 1 50%;min-height:0;display:flex;flex-direction:column;background:#000}
+#rmap{flex:0 0 40%;min-height:0;position:relative;background:#cfd8dc}
+#route .rbot{flex:1 1 60%;min-height:0;display:flex;flex-direction:column;background:#000}
 #rwrap{flex:1;min-height:0;overflow:hidden;position:relative;touch-action:pan-y}
 .rtrack{display:flex;gap:10px;height:100%;align-items:center;transition:transform .35s ease;will-change:transform}
 .rcard{flex:0 0 auto;height:92%;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#222;position:relative;opacity:.45;transform:scale(.88);transition:opacity .35s,transform .35s;cursor:pointer}
@@ -987,14 +987,14 @@ async function routeMap(list){
   const pins=list.map((c,i)=>{const d=document.createElement('div');d.className='rpin';d.innerHTML=`<img alt="" src="${esc(safeThumb(c.thumb))}"><i>${i+1}</i>`;d.onclick=e=>{e.stopPropagation();routeGo(i,true)};return d});
   const dot=document.createElement('div');dot.className='rdot';
   try{const km=await loadKakaoMap();const LL=(c)=>new km.LatLng(c.lat,c.lng);
-    const m=new km.Map(el,{center:LL(list[0]),level:3});
+    const m=new km.Map(el,{center:LL(list[0]),level:3});m.setZoomable(true);km.event.addListener(m,'zoom_changed',()=>{if(RT&&RT.i>=0)m.setCenter(LL(RT.list[RT.i]))});
     new km.Polyline({map:m,path:list.map(LL),strokeWeight:5,strokeColor:'#e62429',strokeOpacity:.8,strokeStyle:'solid'});
     pins.forEach((p,i)=>{const o=new km.CustomOverlay({map:m,position:LL(list[i]),content:p,xAnchor:.5,yAnchor:.5,clickable:true});o.setZIndex(2)});
     const d=new km.CustomOverlay({map:m,position:LL(list[0]),content:dot,xAnchor:.5,yAnchor:.5});d.setZIndex(4);
     return{pins,dot:(lat,lng)=>d.setPosition(new km.LatLng(lat,lng)),pan:c=>m.panTo(LL(c)),relayout:()=>m.relayout()};
   }catch(e){console.warn('route kakao',e)}
   if(!window.L){el.innerHTML='<p style="padding:16px;color:#13202b">지도를 불러오지 못했어요.</p>';return{pins,dot(){},pan(){},relayout(){}}}
-  const m=L.map(el,{zoomControl:false,attributionControl:true}).setView([list[0].lat,list[0].lng],17);
+  const m=L.map(el,{zoomControl:false,attributionControl:true,touchZoom:'center',scrollWheelZoom:'center',doubleClickZoom:'center'}).setView([list[0].lat,list[0].lng],17);m.on('zoomend',()=>{if(RT&&RT.i>=0){const c=RT.list[RT.i];m.panTo([c.lat,c.lng],{animate:false})}});
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
   L.polyline(list.map(c=>[c.lat,c.lng]),{color:'#e62429',weight:5,opacity:.8}).addTo(m);
   pins.forEach((p,i)=>{const x=L.marker([list[i].lat,list[i].lng],{icon:L.divIcon({html:'',iconSize:[40,40],iconAnchor:[20,20],className:''})}).addTo(m);x.getElement().appendChild(p)});
