@@ -670,6 +670,7 @@ function registerSheet(c,then,defVis){
   sheet(`<h2>영상 등재</h2><video src="${blobUrl(c)}" controls playsinline autoplay muted></video>
   <p class="meta">공개 범위를 골라 주세요. 나중에 '내 촬영'에서 바꿀 수 있어요. 등재한 영상은 ${retentionText()} 뒤 자동으로 완전히 삭제돼요.</p>
   ${visPicker(defVis||'public')}
+  <p style="font-size:12px;opacity:.5;margin:6px 2px 0">이 영상 ${(c.size/1048576).toFixed(1)}MB · 영상 1개는 최대 40MB까지 올릴 수 있어요</p>
   <div class="row"><button class="sec" id="rLater">폰에만 두기</button><button class="pri" id="rGo">등재하기</button></div>`);
   $('#rLater').onclick=()=>{closeSheet();render()};
   $('#rGo').onclick=async()=>{const s=await register(c,visVal(),$('#rGo'));if(s){if(then)then(s);else{mapApi&&mapApi.go(s);play(s)}}};
