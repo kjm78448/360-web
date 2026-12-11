@@ -107,6 +107,12 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 .ntc{background:#f1f5f8;border-radius:12px;padding:12px;margin:8px 0}.ntc b{display:block;font-size:15px;color:#13202b}.ntc small{color:#5a6a76;font-size:12px}.ntc p{margin:6px 0 0;font-size:14px;color:#13202b;line-height:1.5;word-break:keep-all}
 .nk{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;margin-bottom:4px;background:#13202b;color:#fff}.nk-event{background:#12a37a}
 .shp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.shp button{background:#f1f5f8;border-radius:12px;padding:8px;font-size:14px;font-weight:700;color:#13202b}.shp svg{display:block;width:100%;height:auto}
+.ib.bdb{width:64px}
+.btabs{display:flex;gap:6px;margin:4px 0 10px}.btabs button{flex:1;background:#f1f5f8;color:#13202b;border-radius:10px;padding:9px 4px;font-size:14px;font-weight:700;min-height:0}.btabs button.on{background:#13202b;color:#fff}
+.faq details{background:#f1f5f8;border-radius:12px;margin:8px 0;padding:0 12px}.faq summary{padding:12px 0;font-weight:700;font-size:14px;color:#13202b;cursor:pointer}.faq details p{margin:0 0 12px;font-size:14px;line-height:1.55;color:#33434f;word-break:keep-all}
+.iq{background:#f1f5f8;border-radius:12px;margin:8px 0;padding:12px}.iq b{display:block;font-size:15px;color:#13202b}.iq small{color:#5a6a76;font-size:12px}.iq p{margin:6px 0 0;font-size:14px;line-height:1.5;color:#13202b;white-space:pre-wrap;word-break:keep-all}
+.iq .ans{background:#fff;border-left:3px solid #12a37a;border-radius:8px;padding:8px 10px;margin-top:8px}
+.ist{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;margin-bottom:4px;background:#ffe6b3;color:#7a4b00}.ist.done{background:#12a37a;color:#fff}
 .rbtn{background:#e62429!important;color:#fff!important;font-weight:800!important}
 .prem{display:inline-block;background:#13202b;color:#ffd54a;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;vertical-align:middle;margin-left:4px}
 .pnote{background:#fff4dc;color:#5a4300;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45;margin:10px 0}
@@ -196,7 +202,7 @@ input[type=date],input[type=tel]{font-size:16px;width:100%;min-height:44px;borde
 <body>
 <div id="map"></div>
 <div class="top"><div class="r1"><h1><!--BRAND-LOGO--><span class="ci"><svg class="ciS" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="#2DE3A3" stroke-opacity=".35" stroke-width="8" stroke-linecap="round" stroke-dasharray="212 39" transform="rotate(-60 50 50)"/><circle cx="50" cy="50" r="40" fill="none" stroke="#2DE3A3" stroke-width="8" stroke-linecap="round" stroke-dasharray="178 73.3" transform="rotate(-60 50 50)"/><polygon points="40.6,10.1 29.4,7.7 35.6,20.3" fill="#2DE3A3" stroke="#2DE3A3" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 3)"><path d="M50 24 C40 24 33 31.5 33 41 C33 53 50 70 50 70 C50 70 67 53 67 41 C67 31.5 60 24 50 24 Z" fill="#FF5A64"/><polygon points="45.5,34.5 45.5,47.5 56.5,41" fill="#0C1E2C" stroke="#0C1E2C" stroke-width="1.5" stroke-linejoin="round"/></g><circle cx="11.4" cy="39.6" r="9.5" fill="#0C1E2C" stroke="#2DE3A3" stroke-width="3.5"/><circle cx="11.4" cy="39.6" r="4.5" fill="#2DE3A3"/></svg><span class="ciT"><b>나는여기</b><small>Here, I am</small></span></span><!--/BRAND-LOGO--></h1><button class="ib" id="listBtn">내 촬영 <b id="n"></b></button><button class="ib" id="acctBtn">로그인</button><button class="ib gear" id="setBtn" aria-label="관리자 설정" hidden>⚙</button></div>
-<form class="r2" id="sf"><div class="sbox"><input id="q" type="search" placeholder="지역·장소 검색" enterkeyhint="search" autocomplete="off"><button type="submit" class="mag" aria-label="검색"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></div><button class="ib" type="button" id="meBtn" aria-label="내 위치로">내 위치</button></form>
+<form class="r2" id="sf"><div class="sbox"><input id="q" type="search" placeholder="지역·장소 검색" enterkeyhint="search" autocomplete="off"><button type="submit" class="mag" aria-label="검색"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></div><button class="ib bdb" type="button" id="boardBtn">게시판</button><button class="ib" type="button" id="meBtn" aria-label="내 위치로">내 위치</button></form>
 <div id="results"></div></div>
 <div id="grp"></div>
 <div class="bottom"><div class="legend" id="legend" style="display:none"><span><i style="background:#2ee6a6"></i>내 공개</span><span><i style="background:#5aa9ff"></i>링크 전용</span><span><i style="background:#fff"></i>나만/폰</span><span><i style="background:#ffb020"></i>다른 사람</span></div><div id="status">위치를 찾는 중…</div><button id="startBtn">360° 영상 촬영 시작</button></div>
@@ -672,7 +678,7 @@ function acctSheet(){
   <h2 style="margin-top:16px">보낸 링크</h2>${sends.length?sends.map(x=>`<div class="row" style="align-items:center"><span class="meta" style="flex:2">${esc(dstr(x.at))}${x.expireAt?' · '+esc(new Date(x.expireAt).toLocaleDateString('ko-KR'))+' 만료':''}</span><button class="sec" data-cp="${esc(x.link)}">복사</button><button class="del" data-rm="${esc(x.id)}">삭제</button></div>`).join(''):'<p class="meta">아직 없어요.</p>'}
   <div class="row" style="margin-top:16px"><button class="sec" id="aOut">로그아웃</button><button class="del" id="aDel">회원 탈퇴</button></div><p class="meta"><a href="${WEB_URL}privacy.html" data-pdoc>개인정보처리방침</a> · <a href="${WEB_URL}delete-account.html" target="_blank" rel="noopener">계정 삭제 안내</a></p>
   <div class="row"><button class="pri" id="cl">닫기</button></div>`);
-  $('#cl').onclick=closeSheet;$('#aEdit').onclick=()=>{signupSheet();SHEET_BACK=acctSheet};$('#aNotice').onclick=noticeListSheet;$('#aGuide').onclick=()=>{closeSheet();showGuide(true)};
+  $('#cl').onclick=closeSheet;$('#aEdit').onclick=()=>{signupSheet();SHEET_BACK=acctSheet};$('#aNotice').onclick=()=>{boardSheet('notice');SHEET_BACK=acctSheet};$('#aGuide').onclick=()=>{closeSheet();showGuide(true)};
   $('#cpUid').onclick=e=>{e.preventDefault();copyText(FB.uid,e.target)};
   $('#aAuto').onchange=async e=>{LS.set('autoLogin',e.target.checked?'1':'0');try{await FB.U.setPersistence(FB.auth,e.target.checked?FB.U.browserLocalPersistence:FB.U.browserSessionPersistence)}catch(_){}};
   document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copyText(b.dataset.cp,b));
@@ -681,6 +687,7 @@ function acctSheet(){
   $('#aDel').onclick=async()=>{const b=$('#aDel');if(!b.dataset.c){b.dataset.c=1;b.textContent='영상·링크·정보가 모두 지워져요. 한 번 더 누르면 탈퇴';return}
     b.disabled=true;b.textContent='삭제 중…';
     try{for(const c of FB.mine)await delClip(c).catch(()=>{});for(const x of mySends())await FB.F.deleteDoc(FB.F.doc(FB.db,'sends',x.id)).catch(()=>{});
+      try{const iq=await FB.F.getDocs(FB.F.query(FB.F.collection(FB.db,'inquiries'),FB.F.where('uid','==',FB.uid)));for(const d of iq.docs)await FB.F.deleteDoc(d.ref).catch(()=>{})}catch(e){}
       await FB.F.deleteDoc(FB.F.doc(FB.db,'users',FB.uid));LS.set('sends','[]');LS.set('nick','');LS.set('bankInfo','');
       for(const l of clips)await DB.del(l.id);
       try{await FB.user.delete()}catch(e){if(e.code==='auth/requires-recent-login'){await(NATIVE?FB.U.reauthenticateWithCredential(FB.user,await nativeGoogle(FB.U)):FB.U.reauthenticateWithPopup(FB.user,new FB.U.GoogleAuthProvider()));await FB.user.delete()}else throw e}
@@ -1236,7 +1243,55 @@ async function showRouteLanding(id){
   $('#rtPlay').onclick=go;go();
   try{await FB.F.updateDoc(FB.F.doc(FB.db,'routes',id),{views:FB.F.increment(1)})}catch(e){}
 }
+
+/* ---------- 게시판: 공지사항 · 자주 하는 질문 · 문의하기(비밀글) ---------- */
+const FAQ=[
+ ['영상은 얼마 동안 보관되나요?','올린 영상과 위치, 보낸 링크는 최대 1개월 동안 보관된 뒤 자동으로 삭제돼요. 서버 용량에 따라 보관 기간이 더 짧아질 수 있어요.'],
+ ['360° 영상은 어떻게 찍나요?','촬영 버튼을 누르고 화면의 안내 원을 따라 제자리에서 천천히 한 바퀴 돌면 돼요. 너무 빨리 돌면 안내가 속도를 알려 줘요.'],
+ ['누가 내 영상을 볼 수 있나요?','영상마다 공개 범위를 고를 수 있어요. 전체 공개는 지도에 보이고, 링크 공개는 링크를 받은 사람만, 나만 보기는 나만 볼 수 있어요. 내 촬영에서 언제든 바꿀 수 있어요.'],
+ ['링크를 받은 사람도 앱을 깔아야 하나요?','아니요. 카카오톡이나 문자로 받은 링크를 누르면 앱 없이 웹으로 지도와 영상을 볼 수 있어요.'],
+ ['계좌번호는 안전한가요?','계좌번호는 암호화해서 저장하고, 열쇠는 보낸 링크 안에만 들어 있어요. 링크를 받은 사람만 계좌번호를 볼 수 있어요. 송금은 각자 쓰는 은행 앱에서 해 주세요.'],
+ ['경로 이어보기는 유료인가요?','프리미엄 기능이지만 지금은 출시 기념으로 무료예요. 유료로 바뀌기 전에 공지사항으로 미리 알려 드려요.'],
+ ['누가 가입할 수 있나요?','만 14세 이상이면 구글 계정으로 가입할 수 있어요.'],
+ ['탈퇴하면 내 정보는 어떻게 되나요?','내 정보 > 회원 탈퇴를 누르면 영상, 보낸 링크, 문의 글, 회원 정보가 모두 바로 삭제돼요.']
+];
+let BTAB='notice';
+async function boardSheet(tab){
+  if(typeof tab==='string')BTAB=tab;
+  const T={notice:'공지사항',faq:'자주 하는 질문',ask:'문의하기'};
+  sheet(`<h2>게시판</h2><div class="btabs">${Object.keys(T).map(k=>`<button data-bt="${k}" class="${k===BTAB?'on':''}">${T[k]}</button>`).join('')}</div><div id="bBody"><p class="meta">불러오는 중…</p></div><div class="row"><button class="pri" id="cl">닫기</button></div>`);
+  $('#cl').onclick=closeSheet;
+  document.querySelectorAll('[data-bt]').forEach(b=>b.onclick=()=>boardSheet(b.dataset.bt));
+  const el=$('#bBody');
+  if(BTAB==='notice'){const l=(await loadNotices(true)).filter(noticeLive);if(el.isConnected)el.innerHTML=l.length?l.map(noticeCard).join(''):'<p class="meta">지금 게시 중인 공지가 없어요.</p>';return}
+  if(BTAB==='faq'){el.innerHTML=`<div class="faq">${FAQ.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div><p class="meta">찾는 답이 없으면 문의하기에 남겨 주세요.</p>`;return}
+  askTab(el);
+}
+const iqWhen=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+function iqCard(x,admin){return `<div class="iq"><span class="ist ${x.status==='done'?'done':''}">${x.status==='done'?'답변 완료':'답변 대기'}</span><b>${esc(x.title)}</b><small>${admin?esc(x.nick||'')+' · ':''}${esc(iqWhen(x.at))} · 비밀글</small><p>${esc(x.body)}</p>
+  ${x.answer?`<div class="ans"><small>답변 · ${esc(iqWhen(x.answeredAt||x.at))}</small><p>${esc(x.answer)}</p></div>`:''}
+  ${admin?`<label class="field">답변<textarea data-ans="${esc(x.id)}" maxlength="2000">${esc(x.answer||'')}</textarea></label><div class="row"><button class="pri" data-asave="${esc(x.id)}">답변 저장</button><button class="del" data-idel="${esc(x.id)}">삭제</button></div>`:`<div class="row"><button class="del" data-idel="${esc(x.id)}">삭제</button></div>`}</div>`}
+async function askTab(el){
+  if(!ready()){el.innerHTML=`<p class="meta">문의는 로그인한 회원만 남길 수 있어요. 남긴 글은 본인과 운영자만 볼 수 있는 비밀글이에요.</p><div class="row"><button class="pri" id="askLogin">로그인</button></div>`;$('#askLogin').onclick=()=>needLogin('문의를 남기려면 로그인해 주세요.');return}
+  const {F}=FB,admin=isAdmin();let list=[];
+  try{const q=admin?F.query(F.collection(FB.db,'inquiries'),F.limit(300)):F.query(F.collection(FB.db,'inquiries'),F.where('uid','==',FB.uid),F.limit(100));
+    list=(await F.getDocs(q)).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>admin&&(a.status==='done')!==(b.status==='done')?(a.status==='done'?1:-1):b.at-a.at)}
+  catch(e){if(!el.isConnected)return;el.innerHTML=`<p class="meta">문의 글을 불러오지 못했어요 (${esc(e.code||e.message)}).</p>`;return}
+  if(!el.isConnected)return;
+  const open=list.filter(x=>x.status!=='done').length;
+  el.innerHTML=`<p class="meta">남긴 글은 본인과 운영자만 볼 수 있는 비밀글이에요. 답변이 달리면 여기에서 확인할 수 있어요.</p>
+  ${admin?'':`<label class="field">제목<input type="text" id="iqT" maxlength="80"></label><label class="field">내용<textarea id="iqB" maxlength="2000"></textarea></label><div class="row"><button class="pri" id="iqGo">비밀글로 문의 남기기</button></div>`}
+  <h2 style="font-size:17px;margin-top:14px">${admin?`모든 문의 (${list.length}) · 답변 대기 ${open}`:`내 문의 (${list.length})`}</h2>
+  ${list.map(x=>iqCard(x,admin)).join('')||'<p class="meta">아직 남긴 문의가 없어요.</p>'}`;
+  if($('#iqGo'))$('#iqGo').onclick=async()=>{const b=$('#iqGo'),t=$('#iqT').value.trim(),body=$('#iqB').value.trim();if(!t||!body){b.textContent='제목과 내용을 써 주세요';return}
+    b.disabled=true;try{await F.addDoc(F.collection(FB.db,'inquiries'),{uid:FB.uid,nick:FB.profile.nick,title:t,body,at:Date.now(),status:'open'});status('문의를 남겼어요');askTab(el)}catch(e){b.disabled=false;b.textContent='실패: '+(e.code||e.message)}};
+  el.querySelectorAll('[data-asave]').forEach(b=>b.onclick=async()=>{const id=b.dataset.asave,a=el.querySelector(`[data-ans="${id}"]`).value.trim();if(!a){b.textContent='답변을 써 주세요';return}
+    b.disabled=true;try{await F.updateDoc(F.doc(FB.db,'inquiries',id),{answer:a,answeredAt:Date.now(),status:'done'});askTab(el)}catch(e){b.disabled=false;b.textContent='실패: '+(e.code||e.message)}});
+  el.querySelectorAll('[data-idel]').forEach(b=>b.onclick=async()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='한 번 더 누르면 삭제';return}
+    try{await F.deleteDoc(F.doc(FB.db,'inquiries',b.dataset.idel));askTab(el)}catch(e){b.textContent='실패: '+(e.code||e.message)}});
+}
 $('#listBtn').onclick=listSheet;
+$('#boardBtn').onclick=()=>boardSheet('notice');
 $('#acctBtn').onclick=()=>loggedIn()?acctSheet():needLogin();
 $('#setBtn').onclick=adminSheet;
 

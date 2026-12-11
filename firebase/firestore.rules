@@ -19,6 +19,20 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // 게시판 문의(비밀글): 쓴 사람과 관리자만 보고, 답변은 관리자만
+    match /inquiries/{id} {
+      allow read: if isOwner(resource.data.uid) || isAdmin();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'nick', 'title', 'body', 'at', 'status'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 80
+        && request.resource.data.body is string && request.resource.data.body.size() > 0 && request.resource.data.body.size() <= 2000
+        && request.resource.data.at is number
+        && request.resource.data.status == 'open';
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answer', 'answeredAt', 'status']);
+      allow delete: if isOwner(resource.data.uid) || isAdmin();
+    }
+
     // 회원 정보: 본인과 관리자만
     match /users/{uid} {
       allow read: if isOwner(uid) || isAdmin();
