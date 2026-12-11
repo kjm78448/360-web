@@ -990,7 +990,7 @@ function routeSheet(){
   const mine=myClips(),days=new Map();
   mine.forEach(c=>{const k=new Date(c.createdAt).toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});if(!days.has(k))days.set(k,[]);days.get(k).push(c)});
   const groups=[...days.entries()].reverse();
-  sheet(`<h2>경로 이어보기</h2><p class="meta">촬영한 순서대로 지도 위 경로를 따라 영상을 이어서 보여 줘요. 만든 경로는 카카오톡으로 보내 자랑할 수 있어요 <span class="prem">PREMIUM</span></p>
+  sheet(`<h2>경로 이어보기</h2><p class="meta">촬영한 순서대로 지도 위 경로를 따라 영상을 이어서 보여 줘요. 만든 경로는 카카오톡으로 보내 자랑할 수 있어요 <span class="prem">PREMIUM · 출시 기념 무료</span></p>
   <div class="rlist">${groups.length>1?`<button data-r="all">전체 영상 이어보기<small>영상 ${mine.length}개 · ${kmStr(routeLen(mine))}</small></button>`:''}
   ${groups.map(([k,l],i)=>`<button data-r="${i}">${esc(k)}<small>영상 ${l.length}개 · ${kmStr(routeLen(l))}</small></button>`).join('')}
   <button class="rbtn" data-r="box">루트 보관함 (${routeBox().length})<small style="color:#ffe1e3">직접 만든 경로 다시 보기·보내기</small></button>
@@ -1091,8 +1091,8 @@ $('#rPrev').onclick=()=>RT&&routeGo(RT.i-1,true);
 $('#rNext').onclick=()=>RT&&routeGo(RT.i+1,false);
 $('#rClose').onclick=()=>{if(H.pushed)history.back();else closeRoute()};
 /* ---------- 경로 보내기 (카카오톡) ---------- */
-// routes/{id}: 영상 주소·썸네일·위치를 복사해 두고 ?r=<id> 링크로 공유. 프리미엄 전용 예정(지금은 시험 기간이라 열어 둠)
-const PREMIUM_NOTE='<div class="pnote"><b>프리미엄 회원 전용 기능이에요.</b> 경로 보내기는 프리미엄(월 4,900원)에 가입하면 쓸 수 있어요. 지금은 시험 기간이라 무료로 써 볼 수 있어요.</div>';
+// routes/{id}: 영상 주소·썸네일·위치를 복사해 두고 ?r=<id> 링크로 공유. 프리미엄 전용 예정(출시 기념 무료로 열어 둠)
+const PREMIUM_NOTE='<div class="pnote"><b>출시 기념 무료!</b> 경로 보내기는 프리미엄(월 4,900원) 회원 전용 기능인데, 출시를 기념해 당분간 무료로 열어 두었어요. 유료로 바뀌기 전에 앱에서 미리 알려 드릴게요.</div>';
 function mySrv(c){if(c.server)return c;if(c.remoteId)return FB.mine.find(x=>x.id===c.remoteId)||null;return null}
 function myRoutes(){try{return JSON.parse(LS.get('routes')||'[]')}catch(e){return[]}}
 function routeShareSheet(){
@@ -1100,7 +1100,7 @@ function routeShareSheet(){
   const all=RT.list,ok=all.filter(c=>{const s=mySrv(c);return s&&okUrl(s.url)}).slice(0,30),skip=all.length-ok.length;
   const priv=ok.some(c=>mySrv(c).vis==='private');
   const def=(RT.opt.title||'나의 경로').slice(0,40);
-  sheet(`<h2>경로 보내기 <span class="prem">PREMIUM</span></h2>${PREMIUM_NOTE}
+  sheet(`<h2>경로 보내기 <span class="prem">PREMIUM · 출시 기념 무료</span></h2>${PREMIUM_NOTE}
   ${ok.length<2?`<p class="meta">등재된 영상이 2개 이상 있어야 경로를 보낼 수 있어요. 폰에만 있는 영상은 먼저 등재해 주세요.</p><div class="row"><button class="pri" id="cl">닫기</button></div>`:`
   <label class="field">경로 이름 (카톡 카드에 보여요)<input type="text" id="rtName" maxlength="40" value="${esc(def)}"></label>
   <p class="meta">영상 ${ok.length}개 · ${esc(kmStr(routeLen(ok)))}${skip?` · 폰에만 있는 영상 ${skip}개는 빠져요`:''}${priv?' · <b>나만 보기</b> 영상은 <b>링크 받은 사람만</b>으로 바뀌어요':''}</p>
