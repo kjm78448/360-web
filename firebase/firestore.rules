@@ -7,6 +7,12 @@ service cloud.firestore {
     function isAdmin() { return request.auth != null && request.auth.uid in ['K9X5y9uK3caDMdrUPwU7fsyzB6G3']; }
     function validUrl(u) { return u is string && u.matches('https://firebasestorage[.]googleapis[.]com/.*'); }
 
+    // 관리자가 '새 영상 등재 일시중지'를 켰는지 (config/app 의 uploadsPaused)
+    function uploadsPaused() {
+      let p = /databases/$(database)/documents/config/app;
+      return exists(p) && get(p).data.get('uploadsPaused', false) == true;
+    }
+
     // 앱 설정 (자동 삭제 기한 등): 누구나 읽고 관리자만 수정
     match /config/{doc} {
       allow read: if true;
@@ -26,6 +32,7 @@ service cloud.firestore {
     match /clips/{id} {
       allow read: if resource.data.vis == 'public' || isOwner(resource.data.uid) || isAdmin();
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && (isAdmin() || !uploadsPaused())
         && id.matches(request.auth.uid[0:10] + '_.*')
         && request.resource.data.vis in ['public', 'link', 'private']
         && request.resource.data.expireAt is number
