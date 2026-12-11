@@ -18,9 +18,12 @@ function fonts() {
   return '<style>' + ff(400) + ff(600) + ff(800) + '</style>';
 }
 const svg = inner => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="100%" height="100%">${inner}</svg>`;
-const G = `<g transform="translate(54 54) scale(.86) translate(-50 -50)">${symbol({ r: 34, sw: 7, guideR: 8, guideW: 3, dotR: 3.8 })}</g>`;
+const sym34 = symbol({ r: 34, sw: 7, guideR: 8, guideW: 3, dotR: 3.8 });
+const G = `<g transform="translate(54 54) scale(.86) translate(-50 -50)">${sym34}</g>`;
+// 안드로이드 적응형 아이콘은 런처가 가운데 72/108만 보여 주므로 심볼을 더 작게(2026-12-11 지민: 여백 보통 A안)
+const GFG = `<g transform="translate(54 54) scale(.64) translate(-50 -50)">${sym34}</g>`;
 const K = {
-  fg: svg(G),
+  fg: svg(GFG),
   sq: svg(`<rect width="108" height="108" rx="22" fill="${C.navy}"/>${G}`),
   round: svg(`<circle cx="54" cy="54" r="54" fill="${C.navy}"/>${G}`),
   full: svg(`<rect width="108" height="108" fill="${C.navy}"/>${G}`),
