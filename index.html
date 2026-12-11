@@ -96,6 +96,15 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 .rlist button{display:block;width:100%;text-align:left;background:#f1f5f8;color:#13202b;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px}
 .rlist button small{display:block;color:#5a6a76;font-size:12px;margin-top:2px}
 .rlist button.demo{background:#fff4dc}
+.rlist button.pick{background:#13202b;color:#fff;font-weight:700}.rlist button.pick small{color:#c9d3da}
+.rbtn{background:#e62429!important;color:#fff!important;font-weight:800!important}
+.prem{display:inline-block;background:#13202b;color:#ffd54a;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;vertical-align:middle;margin-left:4px}
+.pnote{background:#fff4dc;color:#5a4300;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45;margin:10px 0}
+.psel{position:relative}.psel img{opacity:.55}
+.psel .pno{position:absolute;left:6px;top:6px;width:28px;height:28px;border-radius:50%;background:#e62429;color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px;box-shadow:0 1px 4px #0008}
+.list button .pwrap{position:relative;display:block}
+#route .rtitle{position:absolute;left:10px;top:calc(var(--sat) + 12px);z-index:5;background:#0c1e2ce6;color:#fff;font-size:13px;font-weight:700;border-radius:10px;padding:5px 10px;max-width:70%}
+#rShare{background:#fee500;color:#191919}
 #vmodal{position:fixed;inset:0;background:#000;z-index:3000;display:none;align-items:center;justify-content:center}
 #docOv{position:fixed;inset:0;z-index:3500;background:#fff;display:none;flex-direction:column}#docOv.on{display:flex}.docBar{display:flex;align-items:center;gap:8px;padding:calc(var(--sat) + 8px) 12px 8px 16px;background:#0C1E2C;color:#fff}.docBar b{flex:1;font-size:16px}.docBar button{background:#2DE3A3;color:#0C1E2C;font-weight:700}#docF{flex:1;width:100%;border:0}
 #vmodal.on{display:flex}#vmodal video{width:100%;height:100%;object-fit:contain}
@@ -213,9 +222,9 @@ input[type=date],input[type=tel]{font-size:16px;width:100%;min-height:44px;borde
 
 <div class="ov" id="guide"><div class="scrim"></div><div class="sheet" id="gsheet"></div></div>
 <div id="land"><div class="lw" id="lw"></div></div>
-<div id="route"><div id="rmap"></div><span class="rdemo" id="rDemo" hidden>가상 루트 (테스트)</span><button id="rClose">닫기</button>
+<div id="route"><div id="rmap"></div><span class="rdemo" id="rDemo" hidden>가상 경로 (테스트)</span><span class="rtitle" id="rTitle" hidden></span><button id="rClose">닫기</button>
  <div class="rbot"><div id="rwrap"><div class="rtrack" id="rtrack"></div></div>
-  <div class="rbar"><button class="sec" id="rPrev" aria-label="이전 영상">◀</button><div class="ri" id="rInfo"></div><button class="sec" id="rNext" aria-label="다음 영상">▶</button></div></div></div>
+  <div class="rbar"><button class="sec" id="rPrev" aria-label="이전 영상">◀</button><div class="ri" id="rInfo"></div><button class="sec" id="rNext" aria-label="다음 영상">▶</button><button id="rShare">카톡<br>보내기</button></div></div></div>
 <div id="vmodal"><button id="vClose">닫기</button><video id="vv" controls playsinline></video></div>
 <!-- player / list / settings -->
 <div id="docOv" role="dialog" aria-modal="true" aria-labelledby="docT"><div class="docBar"><b id="docT">개인정보처리방침</b><button id="docClose">닫기</button></div></div>
@@ -540,11 +549,15 @@ async function sweep(){ // 기한이 지난 영상 완전 삭제 (본인 것 + �
     const keep=mySends().filter(x=>!x.expireAt||x.expireAt>now);
     for(const x of mySends().filter(x=>x.expireAt&&x.expireAt<=now))await F.deleteDoc(F.doc(FB.db,'sends',x.id)).catch(()=>{});
     LS.set('sends',JSON.stringify(keep));
+    for(const x of myRoutes().filter(x=>x.expireAt&&x.expireAt<=now))await F.deleteDoc(F.doc(FB.db,'routes',x.id)).catch(()=>{});
+    LS.set('routes',JSON.stringify(myRoutes().filter(x=>!x.expireAt||x.expireAt>now)));
     if(isAdmin()){
       const q=await F.getDocs(F.query(F.collection(FB.db,'clips'),F.where('expireAt','<',now),F.limit(200)));
       for(const d of q.docs){await delClip(normDoc(d)).catch(()=>{});n++}
       const q2=await F.getDocs(F.query(F.collection(FB.db,'sends'),F.where('expireAt','<',now),F.limit(200)));
       for(const d of q2.docs){await F.deleteDoc(d.ref).catch(()=>{});n++}
+      const q3=await F.getDocs(F.query(F.collection(FB.db,'routes'),F.where('expireAt','<',now),F.limit(200)));
+      for(const d of q3.docs){await F.deleteDoc(d.ref).catch(()=>{});n++}
     }
     if(n)await loadClips();
   }catch(e){console.warn('sweep',e)}
@@ -888,21 +901,21 @@ function closeGuide(){
 
 /* ---------- 시트 · 뒤로 가기 ---------- */
 const sheet=(html)=>{$('#sheet').style.minHeight='';$('#sheet').innerHTML=html;$('#sheet').scrollTop=0;$('#sheetOv').classList.add('on');syncHist()};
-const closeSheet=()=>{const v=$('#sheet video');if(v)v.pause();$('#sheetOv').classList.remove('on');syncHist()};
+const closeSheet=()=>{const v=$('#sheet video');if(v)v.pause();$('#sheetOv').classList.remove('on');$('#sheetOv').style.zIndex='';syncHist()};
 const H={pushed:false,skip:false,t:0};
 const isOn=id=>$(id).classList.contains('on');
 const anyOpen=()=>isOn('#docOv')||isOn('#grp')||isOn('#sheetOv')||isOn('#cam')||isOn('#vmodal')||isOn('#guide')||isOn('#route');
 function syncHist(){clearTimeout(H.t);H.t=setTimeout(()=>{
   if(anyOpen()&&!H.pushed){history.pushState({ov:1},'');H.pushed=true}
   else if(!anyOpen()&&H.pushed){H.pushed=false;H.skip=true;history.back()}},0)}
-window.__appBack=()=>{if(anyOpen()||$('#results').style.display==='block'){if(H.pushed)history.back();else{if(isOn('#docOv'))closeDoc();else if(isOn('#vmodal'))$('#vClose').click();else if(isOn('#route'))closeRoute();else if(isOn('#sheetOv'))closeSheet();else if(isOn('#grp'))closeGroup();else if(isOn('#guide'))closeGuide();else if(isOn('#cam'))closeCapture();else $('#results').style.display='none'}return true}return false};
+window.__appBack=()=>{if(anyOpen()||$('#results').style.display==='block'){if(H.pushed)history.back();else{if(isOn('#docOv'))closeDoc();else if(isOn('#vmodal'))$('#vClose').click();else if(isOn('#sheetOv'))closeSheet();else if(isOn('#route'))closeRoute();else if(isOn('#grp'))closeGroup();else if(isOn('#guide'))closeGuide();else if(isOn('#cam'))closeCapture();else $('#results').style.display='none'}return true}return false};
 addEventListener('popstate',()=>{
   if(H.skip){H.skip=false;return}
   H.pushed=false;
   if(isOn('#docOv')){closeDoc();if(anyOpen()){history.pushState({ov:1},'');H.pushed=true}return}
   if(isOn('#vmodal'))$('#vClose').click();
-  else if(isOn('#route'))closeRoute();
   else if(isOn('#sheetOv'))closeSheet();
+  else if(isOn('#route'))closeRoute();
   else if(isOn('#grp'))closeGroup();
   else if(isOn('#guide'))closeGuide();
   else if(isOn('#cam'))closeCapture();
@@ -947,14 +960,14 @@ function listSheet(){
   if(!loggedIn())return needLogin('내 촬영 목록은 로그인하면 볼 수 있어요.');
   const mine=[...FB.mine.filter(alive),...clips.filter(c=>!c.remoteId)].sort((a,b)=>b.createdAt-a.createdAt);
   sheet(`<h2>내 촬영 (${mine.length})</h2>${mine.length?'<p class="meta">눌러서 보고, 공개 범위를 바꾸거나 링크를 보낼 수 있어요.</p>':'<p class="meta">아직 촬영한 영상이 없어요.</p>'}<div class="list">${mine.map(tile).join('')}</div>
-  <div class="row">${mine.length?'<button class="sec" id="rtBtn">이어보기 루트</button>':''}<button class="pri" id="cl">닫기</button></div>`);
+  <div class="row">${mine.length?'<button class="rbtn" id="rtBtn">경로 이어보기</button>':''}<button class="pri" id="cl">닫기</button></div>`);
   $('#cl').onclick=closeSheet;if($('#rtBtn'))$('#rtBtn').onclick=routeSheet;
   document.querySelectorAll('.list button').forEach(b=>b.onclick=()=>{const c=b.dataset.s==='1'?FB.mine.find(x=>x.id===b.dataset.id):clips.find(x=>x.id===b.dataset.id);if(!c)return;mapApi&&mapApi.go(c);play(c)});
 }
-/* ---------- 이어보기 루트 ---------- */
+/* ---------- 경로 이어보기 ---------- */
 // 내 촬영을 시간 순으로 이어서, 위는 지도 위 이동경로, 아래는 영상 연속 재생
 const ROUTE_DEMO_PATH=[[37.57594,126.97688],[37.57196,126.97692],[37.56985,126.97800],[37.56910,126.98160],[37.56880,126.98580],[37.56870,126.99060],[37.57040,126.99230],[37.57120,126.99590]];
-const routeSrc=c=>{const loc=c.server?clips.find(l=>l.remoteId===c.id):c;return loc&&loc.blob?blobUrl(loc):c.server&&okUrl(c.url)?c.url:''};
+const routeSrc=c=>{if(c.shared)return okUrl(c.url)?c.url:'';const loc=c.server?clips.find(l=>l.remoteId===c.id):c;return loc&&loc.blob?blobUrl(loc):c.server&&okUrl(c.url)?c.url:''};
 const geoM=(a,b)=>{const R=6371000,r=Math.PI/180,dLa=(b.lat-a.lat)*r,dLo=(b.lng-a.lng)*r;const h=Math.sin(dLa/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 const routeLen=l=>l.reduce((s,c,i)=>i?s+geoM(l[i-1],c):0,0);
 const kmStr=m=>m<1000?Math.round(m)+'m':(m/1000).toFixed(1)+'km';
@@ -973,13 +986,24 @@ function routeSheet(){
   const mine=myClips(),days=new Map();
   mine.forEach(c=>{const k=new Date(c.createdAt).toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});if(!days.has(k))days.set(k,[]);days.get(k).push(c)});
   const groups=[...days.entries()].reverse();
-  sheet(`<h2>이어보기 루트</h2><p class="meta">촬영한 순서대로 지도 위 경로를 따라 영상을 이어서 보여 줘요.</p>
+  sheet(`<h2>경로 이어보기</h2><p class="meta">촬영한 순서대로 지도 위 경로를 따라 영상을 이어서 보여 줘요. 만든 경로는 카카오톡으로 보내 자랑할 수 있어요 <span class="prem">PREMIUM</span></p>
   <div class="rlist">${groups.length>1?`<button data-r="all">전체 영상 이어보기<small>영상 ${mine.length}개 · ${kmStr(routeLen(mine))}</small></button>`:''}
   ${groups.map(([k,l],i)=>`<button data-r="${i}">${esc(k)}<small>영상 ${l.length}개 · ${kmStr(routeLen(l))}</small></button>`).join('')}
-  ${mine.length?`<button class="demo" data-r="demo">가상 루트로 보기 (테스트)<small>내 영상을 서울 시내 가상 경로 ${ROUTE_DEMO_PATH.length}곳에 놓고 이어 봐요</small></button>`:'<p class="meta">아직 이어 볼 영상이 없어요.</p>'}</div>
+  ${mine.length>1?`<button class="pick" data-r="pick">직접 선택하기<small>보고 싶은 영상을 누른 순서대로 경로를 만들어요</small></button>`:''}
+  ${mine.length?`<button class="demo" data-r="demo">가상 경로로 보기 (테스트)<small>내 영상을 서울 시내 가상 경로 ${ROUTE_DEMO_PATH.length}곳에 놓고 이어 봐요</small></button>`:'<p class="meta">아직 이어 볼 영상이 없어요.</p>'}</div>
   <div class="row"><button class="sec" id="cl">닫기</button></div>`);
   $('#cl').onclick=closeSheet;
-  document.querySelectorAll('.rlist button').forEach(b=>b.onclick=()=>{const r=b.dataset.r;const list=r==='all'?mine:r==='demo'?demoRoute(mine):groups[+r][1];closeSheet();openRoute(list,r==='demo')});
+  document.querySelectorAll('.rlist button').forEach(b=>b.onclick=()=>{const r=b.dataset.r;if(r==='pick')return pickSheet(mine);const list=r==='all'?mine:r==='demo'?demoRoute(mine):groups[+r][1];closeSheet();openRoute(list,r==='demo',{title:r==='demo'?'가상 경로 (테스트)':r==='all'?'전체 경로':r==='pick'?'':groups[+r][0]+' 경로'})});
+}
+function pickSheet(mine,sel=[]){
+  const list=[...mine].reverse();
+  sheet(`<h2>직접 선택하기</h2><p class="meta">영상을 누른 순서대로 경로가 만들어져요. 다시 누르면 빠져요.</p>
+  <div class="list">${list.map(c=>{const k=sel.indexOf(c.id);return `<button data-id="${esc(c.id)}"><span class="pwrap${k>=0?' psel':''}"><img alt="" src="${esc(safeThumb(c.thumb))}">${k>=0?`<span class="pno">${k+1}</span>`:''}</span>${esc(new Date(c.createdAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</button>`}).join('')}</div>
+  <div class="row"><button class="sec" id="pBack">뒤로</button><button class="rbtn" id="pGo" ${sel.length<2?'disabled':''}>${sel.length<2?'2개 이상 골라 주세요':`${sel.length}개로 경로 보기`}</button></div>`);
+  const sc=$('#sheet').scrollTop;
+  document.querySelectorAll('.list button').forEach(b=>b.onclick=()=>{const id=b.dataset.id;const k=sel.indexOf(id);k>=0?sel.splice(k,1):sel.push(id);const t=$('#sheet').scrollTop;pickSheet(mine,sel);$('#sheet').scrollTop=t});
+  $('#pBack').onclick=routeSheet;
+  $('#pGo').onclick=()=>{if(sel.length<2)return;const l=sel.map(id=>mine.find(c=>c.id===id)).filter(Boolean);closeSheet();openRoute(l,false,{title:'내가 고른 경로'})};
 }
 let RT=null;
 async function routeMap(list){
@@ -1001,10 +1025,10 @@ async function routeMap(list){
   const dm=L.marker([list[0].lat,list[0].lng],{icon:L.divIcon({html:'',iconSize:[16,16],iconAnchor:[8,8],className:''}),zIndexOffset:1000}).addTo(m);dm.getElement().appendChild(dot);
   return{pins,dot:(lat,lng)=>dm.setLatLng([lat,lng]),pan:c=>m.panTo([c.lat,c.lng]),relayout:()=>m.invalidateSize()};
 }
-async function openRoute(list,demo){
+async function openRoute(list,demo,opt={}){
   if(!list.length)return;
-  RT={list,i:-1,demo,anim:0,map:null};
-  $('#rDemo').hidden=!demo;$('#route').classList.add('on');syncHist();
+  RT={list,i:-1,demo,anim:0,map:null,opt};
+  $('#rDemo').hidden=true;$('#rTitle').hidden=!(opt.label||opt.title);$('#rTitle').textContent=opt.label||opt.title||'';$('#rShare').hidden=!!opt.shared;$('#route').classList.add('on');syncHist();
   $('#rtrack').innerHTML=list.map((c,i)=>`<div class="rcard" data-i="${i}"><img alt="" src="${esc(safeThumb(c.thumb))}"><span class="rn">${i+1}</span><span class="rp"></span><span class="rpz">▶</span></div>`).join('');
   $('#rtrack').querySelectorAll('.rcard').forEach(el=>el.onclick=()=>{const k=+el.dataset.i;if(k!==RT.i)return routeGo(k,k!==RT.i+1);const v=$('#rv');if(!v)return;if(v.paused)v.play().catch(()=>{});else v.pause()});
   RT.map=await routeMap(list);if(!RT)return;RT.map.relayout();
@@ -1039,6 +1063,62 @@ addEventListener('resize',()=>{if(RT&&RT.i>=0){const c=$('#rtrack').children[RT.
 $('#rPrev').onclick=()=>RT&&routeGo(RT.i-1,true);
 $('#rNext').onclick=()=>RT&&routeGo(RT.i+1,false);
 $('#rClose').onclick=()=>{if(H.pushed)history.back();else closeRoute()};
+/* ---------- 경로 보내기 (카카오톡) ---------- */
+// routes/{id}: 영상 주소·썸네일·위치를 복사해 두고 ?r=<id> 링크로 공유. 프리미엄 전용 예정(지금은 시험 기간이라 열어 둠)
+const PREMIUM_NOTE='<div class="pnote"><b>프리미엄 회원 전용 기능이에요.</b> 경로 보내기는 프리미엄(월 4,900원)에 가입하면 쓸 수 있어요. 지금은 시험 기간이라 무료로 써 볼 수 있어요.</div>';
+function mySrv(c){if(c.server)return c;if(c.remoteId)return FB.mine.find(x=>x.id===c.remoteId)||null;return null}
+function myRoutes(){try{return JSON.parse(LS.get('routes')||'[]')}catch(e){return[]}}
+function routeShareSheet(){
+  if(!RT)return;$('#sheetOv').style.zIndex=2700;if(!ready())return needLogin('경로를 보내려면 로그인해 주세요.');
+  const all=RT.list,ok=all.filter(c=>{const s=mySrv(c);return s&&okUrl(s.url)}).slice(0,30),skip=all.length-ok.length;
+  const priv=ok.some(c=>mySrv(c).vis==='private');
+  const def=(RT.opt.title||'나의 경로').slice(0,40);
+  sheet(`<h2>경로 보내기 <span class="prem">PREMIUM</span></h2>${PREMIUM_NOTE}
+  ${ok.length<2?`<p class="meta">등재된 영상이 2개 이상 있어야 경로를 보낼 수 있어요. 폰에만 있는 영상은 먼저 등재해 주세요.</p><div class="row"><button class="pri" id="cl">닫기</button></div>`:`
+  <label class="field">경로 이름 (카톡 카드에 보여요)<input type="text" id="rtName" maxlength="40" value="${esc(def)}"></label>
+  <p class="meta">영상 ${ok.length}개 · ${esc(kmStr(routeLen(ok)))}${skip?` · 폰에만 있는 영상 ${skip}개는 빠져요`:''}${priv?' · <b>나만 보기</b> 영상은 <b>링크 받은 사람만</b>으로 바뀌어요':''}</p>
+  <p class="meta">링크는 가장 먼저 지워지는 영상과 같은 날 자동 삭제돼요.</p>
+  <div class="row"><button class="kakao" id="rtGo">카카오톡으로 보내기</button></div><div class="toast" id="toast"></div>
+  <div class="row"><button class="sec" id="cl">취소</button></div>`}`);
+  $('#cl').onclick=closeSheet;
+  if($('#rtGo'))$('#rtGo').onclick=()=>makeRouteSend(ok,$('#rtName').value.trim()||def,$('#rtGo'));
+}
+async function makeRouteSend(ok,title,btn){
+  const toast=t=>{$('#toast').textContent=t};
+  btn.disabled=true;btn.textContent='링크 만드는 중…';loadKakao();
+  try{
+    const {F}=FB;const srvs=[...new Set(ok.map(mySrv))];
+    for(const s of srvs)if(s.vis==='private'){await F.updateDoc(F.doc(FB.db,'clips',s.id),{vis:'link'});s.vis='link'}
+    const items=ok.map(c=>{const s=mySrv(c);return{url:s.url,thumb:safeThumb(c.thumb||s.thumb),lat:+c.lat,lng:+c.lng,at:+c.createdAt||Date.now()}});
+    const exp=Math.min(...srvs.map(s=>s.expireAt||expireFrom(Date.now())));
+    const id=rid();
+    await F.setDoc(F.doc(FB.db,'routes',id),{uid:FB.uid,nick:FB.profile.nick,title,items,dist:Math.round(routeLen(ok)),createdAt:Date.now(),expireAt:exp,views:0});
+    const link=`${APP_URL}?r=${id}`;const l=myRoutes();l.unshift({id,link,at:Date.now(),expireAt:exp,title});LS.set('routes',JSON.stringify(l.slice(0,50)));
+    const text=`[${BRAND.en}] ${FB.profile.nick}님의 경로 "${title}"`;
+    await copyText(text+'\n'+link);
+    const K=await loadKakao();
+    if(K){try{K.Share.sendDefault({objectType:'feed',content:{title:`${FB.profile.nick}님의 경로 이어보기`,description:`${title} · 영상 ${items.length}개 · ${kmStr(routeLen(ok))}`,imageUrl:'https://kjm78448.github.io/360-web/card2.png?v=4',imageWidth:1200,imageHeight:600,link:{mobileWebUrl:link,webUrl:link}},buttons:[{title:'경로 따라 보기',link:{mobileWebUrl:link,webUrl:link}}]});closeSheet();return}catch(e){toast('카카오톡 연결 실패: '+e.message)}}
+    btn.disabled=false;btn.textContent='카카오톡 열기';toast('링크가 복사됐어요. 카카오톡에 붙여 넣어 주세요');btn.onclick=()=>{location.href='kakaotalk://launch'};
+  }catch(e){btn.disabled=false;btn.textContent='실패: '+(e.code||e.message)}
+}
+$('#rShare').onclick=routeShareSheet;
+async function showRouteLanding(id){
+  $('#land').classList.add('on');const w=$('#lw');w.innerHTML=`<div class="brand">${LOGO}</div><p class="when" style="margin-top:30px">불러오는 중…</p>`;
+  await fbInit({landing:true});
+  let d=null;try{const snap=await FB.F.getDoc(FB.F.doc(FB.db,'routes',id));d=snap.exists()?snap.data():null}catch(e){}
+  if(d&&d.expireAt&&d.expireAt<Date.now())d=null;
+  const cta=`<a class="ctaBox" href="${esc(!NATIVE&&isAndroid?appIntent('',APP_URL):APP_URL)}">${LOGO}<div><strong>나도 경로 만들어 보기</strong>360° 영상으로 다닌 길을 이어 보여 줘요</div><em>›</em></a>`;
+  const items=d&&Array.isArray(d.items)?d.items.filter(x=>x&&okUrl(x.url)&&isFinite(x.lat)&&isFinite(x.lng)).slice(0,30).map(x=>({shared:1,url:x.url,thumb:x.thumb,lat:+x.lat,lng:+x.lng,createdAt:+x.at})):[];
+  if(items.length<1){w.innerHTML=`<div class="brand">${LOGO}</div><h2>경로를 찾을 수 없어요</h2><p class="when">보관 기간이 지나 삭제됐거나, 보낸 사람이 지웠어요.</p>${cta}`;return}
+  const nick=String(d.nick||'').slice(0,20),title=String(d.title||'').slice(0,40);
+  const th=safeThumb(items[0].thumb);
+  w.innerHTML=`<div class="brand">${LOGO}</div><h2>${esc(nick)}님의<br>경로 이어보기</h2><div class="when">${esc(title)} · 영상 ${items.length}개 · ${esc(kmStr(routeLen(items)))}</div>
+   ${th?`<img alt="" src="${th}" style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 4px 12px #0004;display:block;margin:18px auto">`:''}
+   <div class="row"><button class="rbtn" id="rtPlay" style="flex:1;min-height:52px;font-size:17px">경로 따라 보기</button></div>${cta}`;
+  const go=()=>openRoute(items,false,{shared:true,label:`${nick}님 · ${title}`});
+  $('#rtPlay').onclick=go;go();
+  try{await FB.F.updateDoc(FB.F.doc(FB.db,'routes',id),{views:FB.F.increment(1)})}catch(e){}
+}
 $('#listBtn').onclick=listSheet;
 $('#acctBtn').onclick=()=>loggedIn()?acctSheet():needLogin();
 $('#setBtn').onclick=adminSheet;
@@ -1092,7 +1172,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&run&&run.r
 if(!window.isSecureContext)status('HTTPS 주소로 열어야 카메라·위치가 동작해요');
 const QS=new URLSearchParams(location.search),[sid,skeyIn]=String(QS.get('s')||'').split('.'),skey=skeyIn||QS.get('k');
 RAWKEY=skey||'';
-if(sid&&/^[a-z0-9]{10,40}$/.test(sid))showLanding(sid,skey&&/^([0-9a-f]{32}|[A-Za-z0-9_-]{20,40})$/.test(skey)?skey:null);
+const rId=String(QS.get('r')||'');
+if(/^[a-z0-9]{10,40}$/.test(rId))showRouteLanding(rId);
+else if(sid&&/^[a-z0-9]{10,40}$/.test(sid))showLanding(sid,skey&&/^([0-9a-f]{32}|[A-Za-z0-9_-]{20,40})$/.test(skey)?skey:null);
 else{showGuide();initMap().catch(e=>status('지도 오류: '+e.message)).then(loadClips).then(()=>fbInit());watchPos();}
 }
 </script>
