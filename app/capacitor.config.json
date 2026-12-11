@@ -1,6 +1,6 @@
 {
   "appId": "kr.hereiam.app",
-  "appName": "Here, I am",
+  "appName": "나는여기",
   "webDir": "www",
   "server": {
     "url": "https://kjm78448.github.io/360-web/",
