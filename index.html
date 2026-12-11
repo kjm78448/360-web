@@ -146,7 +146,7 @@ input[type=date],input[type=tel]{font-size:16px;width:100%;min-height:44px;borde
 </head>
 <body>
 <div id="map"></div>
-<div class="top"><div class="r1"><h1><span class="ci"><svg class="ciS" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="#2DE3A3" stroke-opacity=".35" stroke-width="8" stroke-linecap="round" stroke-dasharray="212 39" transform="rotate(-60 50 50)"/><circle cx="50" cy="50" r="40" fill="none" stroke="#2DE3A3" stroke-width="8" stroke-linecap="round" stroke-dasharray="178 73.3" transform="rotate(-60 50 50)"/><polygon points="40.6,10.1 29.4,7.7 35.6,20.3" fill="#2DE3A3" stroke="#2DE3A3" stroke-width="3" stroke-linejoin="round"/><path d="M50 24 C40 24 33 31.5 33 41 C33 53 50 70 50 70 C50 70 67 53 67 41 C67 31.5 60 24 50 24 Z" fill="#FF5A64"/><polygon points="45.5,34.5 45.5,47.5 56.5,41" fill="#0C1E2C" stroke="#0C1E2C" stroke-width="1.5" stroke-linejoin="round"/><circle cx="11.4" cy="39.6" r="9.5" fill="#0C1E2C" stroke="#2DE3A3" stroke-width="3.5"/><circle cx="11.4" cy="39.6" r="4.5" fill="#2DE3A3"/></svg><span class="ciT"><b>나는여기</b><small>Here, I am</small></span></span></h1><button class="ib" id="listBtn">내 촬영 <b id="n"></b></button><button class="ib" id="acctBtn">로그인</button><button class="ib gear" id="setBtn" aria-label="관리자 설정" hidden>⚙</button></div>
+<div class="top"><div class="r1"><h1><!--BRAND-LOGO--><span class="ci"><svg class="ciS" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="#2DE3A3" stroke-opacity=".35" stroke-width="8" stroke-linecap="round" stroke-dasharray="212 39" transform="rotate(-60 50 50)"/><circle cx="50" cy="50" r="40" fill="none" stroke="#2DE3A3" stroke-width="8" stroke-linecap="round" stroke-dasharray="178 73.3" transform="rotate(-60 50 50)"/><polygon points="40.6,10.1 29.4,7.7 35.6,20.3" fill="#2DE3A3" stroke="#2DE3A3" stroke-width="3" stroke-linejoin="round"/><path d="M50 24 C40 24 33 31.5 33 41 C33 53 50 70 50 70 C50 70 67 53 67 41 C67 31.5 60 24 50 24 Z" fill="#FF5A64"/><polygon points="45.5,34.5 45.5,47.5 56.5,41" fill="#0C1E2C" stroke="#0C1E2C" stroke-width="1.5" stroke-linejoin="round"/><circle cx="11.4" cy="39.6" r="9.5" fill="#0C1E2C" stroke="#2DE3A3" stroke-width="3.5"/><circle cx="11.4" cy="39.6" r="4.5" fill="#2DE3A3"/></svg><span class="ciT"><b>나는여기</b><small>Here, I am</small></span></span><!--/BRAND-LOGO--></h1><button class="ib" id="listBtn">내 촬영 <b id="n"></b></button><button class="ib" id="acctBtn">로그인</button><button class="ib gear" id="setBtn" aria-label="관리자 설정" hidden>⚙</button></div>
 <form class="r2" id="sf"><div class="sbox"><input id="q" type="search" placeholder="지역·장소 검색" enterkeyhint="search" autocomplete="off"><button type="submit" class="mag" aria-label="검색"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></div><button class="ib" type="button" id="meBtn" aria-label="내 위치로">내 위치</button></form>
 <div id="results"></div></div>
 <div id="grp"></div>
@@ -190,6 +190,7 @@ input[type=date],input[type=tel]{font-size:16px;width:100%;min-height:44px;borde
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
+/*BRAND*/const BRAND={ko:'나는여기',en:'Here, I am'};const LOGO='<span class="ci"><svg class="ciS" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="#2DE3A3" stroke-opacity=".35" stroke-width="8" stroke-linecap="round" stroke-dasharray="212 39" transform="rotate(-60 50 50)"/><circle cx="50" cy="50" r="40" fill="none" stroke="#2DE3A3" stroke-width="8" stroke-linecap="round" stroke-dasharray="178 73.3" transform="rotate(-60 50 50)"/><polygon points="40.6,10.1 29.4,7.7 35.6,20.3" fill="#2DE3A3" stroke="#2DE3A3" stroke-width="3" stroke-linejoin="round"/><path d="M50 24 C40 24 33 31.5 33 41 C33 53 50 70 50 70 C50 70 67 53 67 41 C67 31.5 60 24 50 24 Z" fill="#FF5A64"/><polygon points="45.5,34.5 45.5,47.5 56.5,41" fill="#0C1E2C" stroke="#0C1E2C" stroke-width="1.5" stroke-linejoin="round"/><circle cx="11.4" cy="39.6" r="9.5" fill="#0C1E2C" stroke="#2DE3A3" stroke-width="3.5"/><circle cx="11.4" cy="39.6" r="4.5" fill="#2DE3A3"/></svg><span class="ciT"><b>나는여기</b><small>Here, I am</small></span></span>';/*/BRAND*/
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -532,7 +533,7 @@ function loginSheet(reason){
 }
 const JOBS=['학생','회사원','공무원','자영업','전문직','프리랜서','주부','무직','기타'];
 const POLICY={
- terms:()=>`<b>서비스 이용약관 (요약)</b><br>1. Here, I am은 내 위치와 360° 영상을 지도와 링크로 공유하는 서비스예요.<br>2. 다른 사람을 사칭하거나 속여 송금을 요구하는 등 불법적인 목적으로 쓰면 안 되며, 이 경우 영상과 계정이 삭제될 수 있어요.<br>3. Here, I am은 송금을 대신하거나 보증하지 않아요. 송금은 보내는 사람과 받는 사람 사이의 일이에요.<br>4. 올린 영상은 최대 1개월까지 보관한 뒤 자동으로 완전히 삭제돼요. 서버 용량에 따라 보관 기간이 더 짧아질 수 있어요.`,
+ terms:()=>`<b>서비스 이용약관 (요약)</b><br>1. ${BRAND.en}은 내 위치와 360° 영상을 지도와 링크로 공유하는 서비스예요.<br>2. 다른 사람을 사칭하거나 속여 송금을 요구하는 등 불법적인 목적으로 쓰면 안 되며, 이 경우 영상과 계정이 삭제될 수 있어요.<br>3. ${BRAND.en}은 송금을 대신하거나 보증하지 않아요. 송금은 보내는 사람과 받는 사람 사이의 일이에요.<br>4. 올린 영상은 최대 1개월까지 보관한 뒤 자동으로 완전히 삭제돼요. 서버 용량에 따라 보관 기간이 더 짧아질 수 있어요.`,
  privacy:()=>`<b>개인정보 수집·이용 동의</b><br>· 수집 항목: 구글 계정 이메일, 닉네임, 이름, 생년월일, 성별, 주소지(시/군/구), 직업${REQUIRE_PHONE?', 휴대폰 번호':''}, 촬영 영상과 촬영 위치<br>· 이용 목적: 본인 확인, 회원 관리, 영상·위치 공유 서비스 제공, 부정 이용 방지<br>· 보관 기간: 회원 탈퇴 시 즉시 삭제. 영상과 위치는 최대 1개월(현재 ${retentionText()}, 서버 용량에 따라 더 짧아질 수 있음)까지 보관한 뒤 자동 완전 삭제<br>· 계좌번호: 서버에는 암호화된 상태로만 저장되고, 푸는 열쇠는 보낸 링크 안에만 있어 운영자도 볼 수 없어요<br>· 동의를 거부할 수 있지만, 거부하면 영상 등재와 링크 보내기를 쓸 수 없어요.`,
  location:()=>`<b>위치정보 이용 동의</b><br>· 촬영할 때의 위치를 영상과 함께 저장해 지도와 링크에 표시해요.<br>· 공개 범위(모두 공개 / 링크 받은 사람만 / 나만 보기)는 영상마다 고르고 언제든 바꿀 수 있어요.<br>· 위치는 영상과 함께 보관 기간이 지나면 삭제돼요.`
 };
@@ -688,13 +689,13 @@ async function encAcct(obj){const raw=crypto.getRandomValues(new Uint8Array(16))
 let RAWKEY='';
 const keyBytes=k=>/^[0-9a-f]{32}$/.test(k)?Uint8Array.from(k.match(/../g),h=>parseInt(h,16)):b64u.dec(k);
 async function decAcct(d,k){const key=await crypto.subtle.importKey('raw',keyBytes(k),'AES-GCM',false,['decrypt']);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64u.dec(d.iv)},key,b64u.dec(d.enc));return JSON.parse(new TextDecoder().decode(pt))}
-const MSGS={hi:['Here, I am! 지금 저는 여기 있어요.\n걱정하지 마세요 :)','Here, I am! 지금 나는 여기 있단다.\n걱정말고 잘 있거라 :)'],
-  money:['Here, I am! 지금 저는 여기 있어요.\n용돈 좀 보내주세요 :)','Here, I am! 지금 저는 여기 있어요.\n송금을 좀 부탁드려요 :)','Here, I am! 지금 나는 여기 있단다.\n송금을 좀 부탁하마 :)']};
+const MSGS={hi:[`${BRAND.en}! 지금 저는 여기 있어요.\n걱정하지 마세요 :)`,`${BRAND.en}! 지금 나는 여기 있단다.\n걱정말고 잘 있거라 :)`],
+  money:[`${BRAND.en}! 지금 저는 여기 있어요.\n용돈 좀 보내주세요 :)`,`${BRAND.en}! 지금 저는 여기 있어요.\n송금을 좀 부탁드려요 :)`,`${BRAND.en}! 지금 나는 여기 있단다.\n송금을 좀 부탁하마 :)`]};
 function sendForm(srv){
   if(!ready())return needLogin();
   const b=JSON.parse(LS.get('bankInfo')||'{}');
   let kind=LS.get('sendKind')==='hi'?'hi':'money';
-  sheet(`<h2>Here, I am 보내기</h2><p class="meta">이 영상과 위치를 링크로 보내요.${srv.vis==='private'?' 지금 <b>나만 보기</b>인 영상이라, 보내면 <b>링크 받은 사람만</b>으로 바뀌어요.':''}</p>
+  sheet(`<h2>${BRAND.en} 보내기</h2><p class="meta">이 영상과 위치를 링크로 보내요.${srv.vis==='private'?' 지금 <b>나만 보기</b>인 영상이라, 보내면 <b>링크 받은 사람만</b>으로 바뀌어요.':''}</p>
   <div class="field">무엇을 보낼까요?<div class="seg" id="sKind"><button type="button" data-k="money">송금요청 (Send me)</button><button type="button" data-k="hi">안부인사</button></div></div>
   <div class="field">문구 고르기<div class="presets" id="sPre"></div></div>
   <label class="field">메시지 (고른 뒤 고쳐 쓸 수 있어요 · 카톡 카드에도 보여요)<textarea id="sMsg" maxlength="200" rows="2" style="min-height:0"></textarea></label>
@@ -742,7 +743,7 @@ function loadKakao(){if(!kakaoKey())return Promise.resolve(null);return kakaoP||
   sc.onload=()=>{try{if(!Kakao.isInitialized())Kakao.init(kakaoKey());res(Kakao)}catch(e){res(null)}};sc.onerror=()=>res(null);document.head.appendChild(sc)}))}
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function sendDone(o){
-  const text=`[Here, I am] ${o.nick}님이 지금 있는 곳을 보냈어요.`;loadKakao();
+  const text=`[${BRAND.en}] ${o.nick}님이 지금 있는 곳을 보냈어요.`;loadKakao();
   sheet(`<h2>누구에게 보낼까요?</h2><p class="meta">버튼을 누르면 링크가 자동으로 복사되고 바로 보내기 화면이 열려요.</p>
   <div class="row"><button class="kakao" id="kShare">카카오톡으로 보내기</button></div>
   <div class="row"><button class="sec" id="kSms">카카오톡이 없으면 문자로 보내기</button></div>
@@ -754,7 +755,7 @@ function sendDone(o){
     await copyText(text+'\n'+o.link);toast('링크가 복사됐어요');
     const K=await loadKakao();
     if(K){try{K.Share.sendDefault({objectType:'feed',content:{title:(o.msg||`${o.nick}님이 지금 여기 있어요`).slice(0,200),description:`${o.nick}님이 보냄`,imageUrl:'https://kjm78448.github.io/360-web/card2.png?v=3',imageWidth:1200,imageHeight:600,link:{mobileWebUrl:o.link,webUrl:o.link}},buttons:[{title:'위치·영상 보기',link:{mobileWebUrl:o.link,webUrl:o.link}}]});closeSheet();status('카카오톡에서 받을 사람을 골라 주세요');return}catch(e){toast('카카오톡 연결 실패: '+e.message)}}
-    if(navigator.share){try{await navigator.share({title:'Here, I am',text,url:o.link});closeSheet();return}catch(e){if(e.name==='AbortError')return}}
+    if(navigator.share){try{await navigator.share({title:BRAND.en,text,url:o.link});closeSheet();return}catch(e){if(e.name==='AbortError')return}}
     closeSheet();status('링크가 복사됐어요. 카카오톡에 붙여 넣어 주세요');location.href='kakaotalk://launch';
   };
   $('#kSms').onclick=async()=>{await copyText(text+'\n'+o.link);closeSheet();status('링크가 복사됐어요');location.href='sms:'+(isIOS?'&':'?')+'body='+encodeURIComponent(text+'\n'+o.link)};
@@ -764,7 +765,6 @@ async function copyText(t,btn){
   let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(_){}ta.remove()}
   if(btn){const o=btn.dataset.o||btn.textContent;btn.dataset.o=o;btn.textContent=ok?'복사했어요':'복사 실패, 길게 눌러 복사하세요';setTimeout(()=>btn.textContent=o,1800)}return ok;
 }
-const LOGO='<span class="ci"><svg class="ciS" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="#2DE3A3" stroke-opacity=".35" stroke-width="8" stroke-linecap="round" stroke-dasharray="212 39" transform="rotate(-60 50 50)"/><circle cx="50" cy="50" r="40" fill="none" stroke="#2DE3A3" stroke-width="8" stroke-linecap="round" stroke-dasharray="178 73.3" transform="rotate(-60 50 50)"/><polygon points="40.6,10.1 29.4,7.7 35.6,20.3" fill="#2DE3A3" stroke="#2DE3A3" stroke-width="3" stroke-linejoin="round"/><path d="M50 24 C40 24 33 31.5 33 41 C33 53 50 70 50 70 C50 70 67 53 67 41 C67 31.5 60 24 50 24 Z" fill="#FF5A64"/><polygon points="45.5,34.5 45.5,47.5 56.5,41" fill="#0C1E2C" stroke="#0C1E2C" stroke-width="1.5" stroke-linejoin="round"/><circle cx="11.4" cy="39.6" r="9.5" fill="#0C1E2C" stroke="#2DE3A3" stroke-width="3.5"/><circle cx="11.4" cy="39.6" r="4.5" fill="#2DE3A3"/></svg><span class="ciT"><b>나는여기</b><small>Here, I am</small></span></span>';
 async function showLanding(id,k){
   $('#land').classList.add('on');const w=$('#lw');w.innerHTML=`<div class="brand">${LOGO}</div><p class="when" style="margin-top:30px">불러오는 중…</p>`;
   await fbInit({landing:true});
@@ -783,7 +783,7 @@ async function showLanding(id,k){
    <div class="maplinks"><a target="_blank" rel="noopener" href="https://map.kakao.com/link/map/${encodeURIComponent(nick+'님 위치')},${lat},${lng}">카카오맵에서 보기</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${lat},${lng}">구글 지도에서 보기</a></div>
    ${d.msg?`<div class="bubble">${esc(String(d.msg).slice(0,200)).replace(/\n/g,'<br>')}</div>`:''}
    ${hi?'':a?`<div class="acct"><div class="bk">${esc(String(a.bank||''))} · 예금주 ${esc(String(a.holder||''))}</div><div class="no">${esc(String(a.acc||''))}</div><button id="cpAcc">계좌번호 복사</button></div>`:`<div class="acct"><div class="bk">계좌 정보를 열 수 없어요</div><div style="font-size:14px;opacity:.85">링크 주소가 잘렸을 수 있어요. 받은 링크 전체를 다시 눌러 주세요.</div><div style="font-size:11px;opacity:.6;margin-top:6px">(${esc(why)}${NATIVE?' · 앱':' · 웹'})</div></div>`}
-   ${hi?'':`<p class="warn">송금하기 전에 보낸 사람이 아는 사람이 맞는지 꼭 확인하세요. Here, I am은 송금을 대신하거나 보증하지 않아요.</p>`}
+   ${hi?'':`<p class="warn">송금하기 전에 보낸 사람이 아는 사람이 맞는지 꼭 확인하세요. ${BRAND.en}은 송금을 대신하거나 보증하지 않아요.</p>`}
    ${cta}`;
   if(a)$('#cpAcc').onclick=()=>copyText(`${a.bank} ${a.acc}`,$('#cpAcc'));
   const openV=()=>{if(!ok)return;const v=$('#vv');v.src=url;$('#vmodal').classList.add('on');syncHist();v.play().catch(()=>{})};
@@ -870,7 +870,7 @@ function play(c){
    ${srv&&srv.expireAt?`<div class="meta">${esc(new Date(srv.expireAt).toLocaleDateString('ko-KR'))}에 자동 삭제돼요</div>`:''}
    ${own&&srv?`<h2 style="font-size:16px;margin-top:12px">공개 범위</h2>${visPicker(srv.vis)}<div class="toast" id="visMsg"></div>`:''}
    ${own&&!srv?`<div class="note">아직 이 폰에만 있는 영상이에요. 등재하면 공개 범위를 고르고 링크도 보낼 수 있어요.</div><div class="row"><button class="pri" id="reg">등재하기</button></div>`:''}
-   ${own?`<div class="row"><button class="pri" id="hia" style="background:#e62429">Here, I am 링크 보내기</button></div>`:''}
+   ${own?`<div class="row"><button class="pri" id="hia" style="background:#e62429">${BRAND.en} 링크 보내기</button></div>`:''}
    <div class="row">${loc&&loc.blob?'<button class="sec" id="dl" style="line-height:1.25">기기에<br>내보내기</button>':''}${own||isAdmin()?`<button class="del" id="rm">${own?'삭제':'관리자 삭제'}</button>`:''}<button class="pri" id="cl">닫기</button></div>`);
   $('#cl').onclick=closeSheet;
   if(srv)hookCount(srv.id);
@@ -934,7 +934,7 @@ $('#meBtn').onclick=()=>{$('#results').style.display='none';if(pos&&mapApi)mapAp
 function appSheet(){
   if(isIOS){sheet(`<h2>아이폰 앱은 준비 중이에요</h2><p class="meta">곧 앱으로 촬영할 수 있게 할게요. 그때까지는 웹에서 촬영할 수 있어요.</p><div class="row"><button class="sec" id="cl">닫기</button><button class="pri" id="webRec">웹에서 촬영하기</button></div>`);
     $('#cl').onclick=closeSheet;$('#webRec').onclick=()=>{closeSheet();ready()?openCapture():needLogin('360° 촬영을 하려면 먼저 로그인해 주세요.')};return}
-  sheet(`<h2>360° 촬영은 앱에서 해요</h2><p class="meta">Here, I am 앱을 설치하면 1배율 렌즈와 회전 센서를 정확하게 써서 더 고르게 찍을 수 있어요. 받은 링크 보기는 지금처럼 웹에서도 돼요.</p>
+  sheet(`<h2>360° 촬영은 앱에서 해요</h2><p class="meta">${BRAND.en} 앱을 설치하면 1배율 렌즈와 회전 센서를 정확하게 써서 더 고르게 찍을 수 있어요. 받은 링크 보기는 지금처럼 웹에서도 돼요.</p>
   ${isAndroid?`<div class="row"><a class="pri btnA" href="${esc(appIntent('',APK_URL))}">앱으로 촬영하기</a></div><p class="meta">앱이 있으면 바로 열리고, 없으면 설치 파일을 내려받아요. 내려받은 파일을 눌러 설치해 주세요("출처를 알 수 없는 앱"은 허용).</p>`:`<p class="meta">안드로이드 휴대폰에서 이 페이지를 열어 앱을 설치해 주세요.</p>`}
   <div class="row"><button class="sec" id="cl">닫기</button></div>`);$('#cl').onclick=closeSheet;
 }
