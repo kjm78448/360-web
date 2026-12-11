@@ -79,5 +79,20 @@ service cloud.firestore {
         && request.resource.data.views == resource.data.views + 1;
       allow delete: if isOwner(resource.data.uid) || isAdmin();
     }
+
+    // 경로 이어보기 링크: 링크(문서 ID)를 아는 사람만 열람. 영상 주소·썸네일·위치를 복사해 둠
+    match /routes/{id} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 20
+        && request.resource.data.title is string && request.resource.data.title.size() <= 40
+        && request.resource.data.items is list && request.resource.data.items.size() >= 2 && request.resource.data.items.size() <= 30
+        && request.resource.data.expireAt is number
+        && request.resource.data.views == 0;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
+        && request.resource.data.views == resource.data.views + 1;
+      allow delete: if isOwner(resource.data.uid) || isAdmin();
+    }
   }
 }
