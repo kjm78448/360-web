@@ -3,6 +3,9 @@
 <title>Here, I am 계정 삭제 안내</title>
 <style>body{max-width:760px;margin:0 auto;padding:24px 18px 60px;font:16px/1.7 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#13202b}h1{font-size:24px}h2{font-size:18px;margin-top:28px}</style></head>
 <body>
+<div id="backBar" style="position:sticky;top:0;margin:-24px -18px 12px;padding:10px 18px;background:#0C1E2C;display:none;align-items:center;gap:10px"><button type="button" id="backBtn" style="font:inherit;font-weight:700;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:#2DE3A3;color:#0C1E2C;cursor:pointer">← 돌아가기</button></div>
+<script>if(window.top===window){var bb=document.getElementById("backBar");bb.style.display="flex";document.getElementById("backBtn").onclick=function(){if(history.length>1)history.back();else location.href="./"}}</script>
+
 <h1>Here, I am 계정 삭제 안내</h1>
 <h2>앱에서 바로 삭제하기</h2>
 <ol>
