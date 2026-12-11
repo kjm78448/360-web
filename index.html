@@ -66,6 +66,36 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 .tapHint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:#0b1d2ae6;color:#fff;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;white-space:nowrap;pointer-events:none}
 .ctaBox{display:flex;align-items:center;gap:12px;margin-top:20px;padding:16px 18px;border-radius:20px;background:#fff;color:#13202b;text-decoration:none;box-shadow:0 4px 16px #0001;border:2px solid #2DE3A3}
 .ctaBox .ci{box-shadow:none}.ctaBox div{flex:1;font-size:14px;line-height:1.35}.ctaBox strong{display:block;font-size:16px}.ctaBox em{font-style:normal;font-size:22px;color:#0C1E2C}
+#route{position:fixed;inset:0;z-index:2600;background:#0c1e2c;display:none;flex-direction:column;color:#fff}
+#route.on{display:flex}
+#rmap{flex:0 0 40%;min-height:0;position:relative;background:#cfd8dc}
+#route .rbot{flex:1 1 60%;min-height:0;display:flex;flex-direction:column;background:#000}
+#rwrap{flex:1;min-height:0;overflow:hidden;position:relative;touch-action:pan-y}
+.rtrack{display:flex;gap:10px;height:100%;align-items:center;transition:transform .35s ease;will-change:transform}
+.rcard{flex:0 0 auto;height:92%;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#222;position:relative;opacity:.45;transform:scale(.88);transition:opacity .35s,transform .35s;cursor:pointer}
+.rcard.on{opacity:1;transform:none;box-shadow:0 0 0 3px #e62429}
+.rcard img,.rcard video{width:100%;height:100%;object-fit:cover;display:block}
+.rcard video{position:absolute;inset:0;background:#000}
+.rcard .rn{position:absolute;left:8px;top:8px;background:#000a;color:#fff;font-size:12px;font-weight:700;border-radius:8px;padding:2px 7px;z-index:1}
+.rcard .rp{position:absolute;left:0;bottom:0;height:4px;background:#e62429;width:0;z-index:1}
+.rcard .rpz{position:absolute;inset:0;display:none;place-items:center;font-size:42px;color:#fff;text-shadow:0 2px 8px #000;z-index:1}
+.rcard.paused .rpz{display:grid}
+#route .rbar{display:flex;align-items:center;gap:8px;padding:8px 10px calc(var(--sab) + 8px);background:#0c1e2c}
+#route .rbar button{min-height:40px;padding:0 14px;border-radius:12px;font-weight:700}
+#route .rbar .ri{flex:1;font-size:13px;line-height:1.3;opacity:.9}
+#route .rbar .ri b{font-size:15px;color:#2DE3A3}
+#rClose{position:absolute;top:calc(var(--sat) + 10px);right:10px;z-index:5;background:#fffe;color:#13202b;font-weight:700;border-radius:12px;min-height:38px;padding:0 14px}
+#route .rdemo{position:absolute;top:calc(var(--sat) + 12px);left:10px;z-index:5;background:#ffb020;color:#13202b;font-size:12px;font-weight:700;border-radius:10px;padding:4px 8px}
+.rpin{width:40px;height:40px;border-radius:50%;border:3px solid #fff;background:#333;box-shadow:0 2px 8px #0008;position:relative;cursor:pointer;transition:transform .25s}
+.rpin img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+.rpin i{position:absolute;right:-2px;bottom:-2px;background:#13202b;color:#fff;font-style:normal;font-size:10px;font-weight:700;border-radius:8px;padding:0 4px}
+.rpin.done{opacity:.55}
+.rpin.on{transform:scale(1.45);border-color:#e62429;z-index:3;animation:rbl .6s ease-in-out infinite alternate}
+@keyframes rbl{from{box-shadow:0 0 0 0 #e62429cc}to{box-shadow:0 0 0 8px #e6242900}}
+.rdot{width:16px;height:16px;border-radius:50%;background:#e62429;border:3px solid #fff;box-shadow:0 1px 6px #000a}
+.rlist button{display:block;width:100%;text-align:left;background:#f1f5f8;color:#13202b;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px}
+.rlist button small{display:block;color:#5a6a76;font-size:12px;margin-top:2px}
+.rlist button.demo{background:#fff4dc}
 #vmodal{position:fixed;inset:0;background:#000;z-index:3000;display:none;align-items:center;justify-content:center}
 #docOv{position:fixed;inset:0;z-index:3500;background:#fff;display:none;flex-direction:column}#docOv.on{display:flex}.docBar{display:flex;align-items:center;gap:8px;padding:calc(var(--sat) + 8px) 12px 8px 16px;background:#0C1E2C;color:#fff}.docBar b{flex:1;font-size:16px}.docBar button{background:#2DE3A3;color:#0C1E2C;font-weight:700}#docF{flex:1;width:100%;border:0}
 #vmodal.on{display:flex}#vmodal video{width:100%;height:100%;object-fit:contain}
@@ -183,6 +213,9 @@ input[type=date],input[type=tel]{font-size:16px;width:100%;min-height:44px;borde
 
 <div class="ov" id="guide"><div class="scrim"></div><div class="sheet" id="gsheet"></div></div>
 <div id="land"><div class="lw" id="lw"></div></div>
+<div id="route"><div id="rmap"></div><span class="rdemo" id="rDemo" hidden>가상 루트 (테스트)</span><button id="rClose">닫기</button>
+ <div class="rbot"><div id="rwrap"><div class="rtrack" id="rtrack"></div></div>
+  <div class="rbar"><button class="sec" id="rPrev" aria-label="이전 영상">◀</button><div class="ri" id="rInfo"></div><button class="sec" id="rNext" aria-label="다음 영상">▶</button></div></div></div>
 <div id="vmodal"><button id="vClose">닫기</button><video id="vv" controls playsinline></video></div>
 <!-- player / list / settings -->
 <div id="docOv" role="dialog" aria-modal="true" aria-labelledby="docT"><div class="docBar"><b id="docT">개인정보처리방침</b><button id="docClose">닫기</button></div></div>
@@ -858,16 +891,17 @@ const sheet=(html)=>{$('#sheet').style.minHeight='';$('#sheet').innerHTML=html;$
 const closeSheet=()=>{const v=$('#sheet video');if(v)v.pause();$('#sheetOv').classList.remove('on');syncHist()};
 const H={pushed:false,skip:false,t:0};
 const isOn=id=>$(id).classList.contains('on');
-const anyOpen=()=>isOn('#docOv')||isOn('#grp')||isOn('#sheetOv')||isOn('#cam')||isOn('#vmodal')||isOn('#guide');
+const anyOpen=()=>isOn('#docOv')||isOn('#grp')||isOn('#sheetOv')||isOn('#cam')||isOn('#vmodal')||isOn('#guide')||isOn('#route');
 function syncHist(){clearTimeout(H.t);H.t=setTimeout(()=>{
   if(anyOpen()&&!H.pushed){history.pushState({ov:1},'');H.pushed=true}
   else if(!anyOpen()&&H.pushed){H.pushed=false;H.skip=true;history.back()}},0)}
-window.__appBack=()=>{if(anyOpen()||$('#results').style.display==='block'){if(H.pushed)history.back();else{if(isOn('#docOv'))closeDoc();else if(isOn('#vmodal'))$('#vClose').click();else if(isOn('#sheetOv'))closeSheet();else if(isOn('#grp'))closeGroup();else if(isOn('#guide'))closeGuide();else if(isOn('#cam'))closeCapture();else $('#results').style.display='none'}return true}return false};
+window.__appBack=()=>{if(anyOpen()||$('#results').style.display==='block'){if(H.pushed)history.back();else{if(isOn('#docOv'))closeDoc();else if(isOn('#vmodal'))$('#vClose').click();else if(isOn('#route'))closeRoute();else if(isOn('#sheetOv'))closeSheet();else if(isOn('#grp'))closeGroup();else if(isOn('#guide'))closeGuide();else if(isOn('#cam'))closeCapture();else $('#results').style.display='none'}return true}return false};
 addEventListener('popstate',()=>{
   if(H.skip){H.skip=false;return}
   H.pushed=false;
   if(isOn('#docOv')){closeDoc();if(anyOpen()){history.pushState({ov:1},'');H.pushed=true}return}
   if(isOn('#vmodal'))$('#vClose').click();
+  else if(isOn('#route'))closeRoute();
   else if(isOn('#sheetOv'))closeSheet();
   else if(isOn('#grp'))closeGroup();
   else if(isOn('#guide'))closeGuide();
@@ -913,10 +947,98 @@ function listSheet(){
   if(!loggedIn())return needLogin('내 촬영 목록은 로그인하면 볼 수 있어요.');
   const mine=[...FB.mine.filter(alive),...clips.filter(c=>!c.remoteId)].sort((a,b)=>b.createdAt-a.createdAt);
   sheet(`<h2>내 촬영 (${mine.length})</h2>${mine.length?'<p class="meta">눌러서 보고, 공개 범위를 바꾸거나 링크를 보낼 수 있어요.</p>':'<p class="meta">아직 촬영한 영상이 없어요.</p>'}<div class="list">${mine.map(tile).join('')}</div>
-  <div class="row"><button class="pri" id="cl">닫기</button></div>`);
-  $('#cl').onclick=closeSheet;
+  <div class="row">${mine.length?'<button class="sec" id="rtBtn">이어보기 루트</button>':''}<button class="pri" id="cl">닫기</button></div>`);
+  $('#cl').onclick=closeSheet;if($('#rtBtn'))$('#rtBtn').onclick=routeSheet;
   document.querySelectorAll('.list button').forEach(b=>b.onclick=()=>{const c=b.dataset.s==='1'?FB.mine.find(x=>x.id===b.dataset.id):clips.find(x=>x.id===b.dataset.id);if(!c)return;mapApi&&mapApi.go(c);play(c)});
 }
+/* ---------- 이어보기 루트 ---------- */
+// 내 촬영을 시간 순으로 이어서, 위는 지도 위 이동경로, 아래는 영상 연속 재생
+const ROUTE_DEMO_PATH=[[37.57594,126.97688],[37.57196,126.97692],[37.56985,126.97800],[37.56910,126.98160],[37.56880,126.98580],[37.56870,126.99060],[37.57040,126.99230],[37.57120,126.99590]];
+const routeSrc=c=>{const loc=c.server?clips.find(l=>l.remoteId===c.id):c;return loc&&loc.blob?blobUrl(loc):c.server&&okUrl(c.url)?c.url:''};
+const geoM=(a,b)=>{const R=6371000,r=Math.PI/180,dLa=(b.lat-a.lat)*r,dLo=(b.lng-a.lng)*r;const h=Math.sin(dLa/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const routeLen=l=>l.reduce((s,c,i)=>i?s+geoM(l[i-1],c):0,0);
+const kmStr=m=>m<1000?Math.round(m)+'m':(m/1000).toFixed(1)+'km';
+function myClips(){
+  const seen=new Set(),out=[];
+  [...FB.mine.filter(alive),...clips.filter(c=>!c.remoteId)].forEach(c=>{if(seen.has(c.id))return;seen.add(c.id);if(routeSrc(c)&&isFinite(c.lat)&&isFinite(c.lng))out.push(c)});
+  return out.sort((a,b)=>a.createdAt-b.createdAt);
+}
+function demoRoute(mine){
+  if(!mine.length)return[];
+  const n=ROUTE_DEMO_PATH.length,t0=Date.now()-n*600000;
+  return ROUTE_DEMO_PATH.map(([lat,lng],i)=>{const c=mine[i%mine.length];return Object.assign({},c,{lat,lng,createdAt:t0+i*600000,_demo:1})});
+}
+function routeSheet(){
+  if(!loggedIn())return needLogin('이어보기는 로그인하면 쓸 수 있어요.');
+  const mine=myClips(),days=new Map();
+  mine.forEach(c=>{const k=new Date(c.createdAt).toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});if(!days.has(k))days.set(k,[]);days.get(k).push(c)});
+  const groups=[...days.entries()].reverse();
+  sheet(`<h2>이어보기 루트</h2><p class="meta">촬영한 순서대로 지도 위 경로를 따라 영상을 이어서 보여 줘요.</p>
+  <div class="rlist">${groups.length>1?`<button data-r="all">전체 영상 이어보기<small>영상 ${mine.length}개 · ${kmStr(routeLen(mine))}</small></button>`:''}
+  ${groups.map(([k,l],i)=>`<button data-r="${i}">${esc(k)}<small>영상 ${l.length}개 · ${kmStr(routeLen(l))}</small></button>`).join('')}
+  ${mine.length?`<button class="demo" data-r="demo">가상 루트로 보기 (테스트)<small>내 영상을 서울 시내 가상 경로 ${ROUTE_DEMO_PATH.length}곳에 놓고 이어 봐요</small></button>`:'<p class="meta">아직 이어 볼 영상이 없어요.</p>'}</div>
+  <div class="row"><button class="sec" id="cl">닫기</button></div>`);
+  $('#cl').onclick=closeSheet;
+  document.querySelectorAll('.rlist button').forEach(b=>b.onclick=()=>{const r=b.dataset.r;const list=r==='all'?mine:r==='demo'?demoRoute(mine):groups[+r][1];closeSheet();openRoute(list,r==='demo')});
+}
+let RT=null;
+async function routeMap(list){
+  const el=$('#rmap');el.innerHTML='';
+  const pins=list.map((c,i)=>{const d=document.createElement('div');d.className='rpin';d.innerHTML=`<img alt="" src="${esc(safeThumb(c.thumb))}"><i>${i+1}</i>`;d.onclick=e=>{e.stopPropagation();routeGo(i,true)};return d});
+  const dot=document.createElement('div');dot.className='rdot';
+  try{const km=await loadKakaoMap();const LL=(c)=>new km.LatLng(c.lat,c.lng);
+    const m=new km.Map(el,{center:LL(list[0]),level:3});m.setZoomable(true);km.event.addListener(m,'zoom_changed',()=>{if(RT&&RT.i>=0)m.setCenter(LL(RT.list[RT.i]))});
+    new km.Polyline({map:m,path:list.map(LL),strokeWeight:5,strokeColor:'#e62429',strokeOpacity:.8,strokeStyle:'solid'});
+    pins.forEach((p,i)=>{const o=new km.CustomOverlay({map:m,position:LL(list[i]),content:p,xAnchor:.5,yAnchor:.5,clickable:true});o.setZIndex(2)});
+    const d=new km.CustomOverlay({map:m,position:LL(list[0]),content:dot,xAnchor:.5,yAnchor:.5});d.setZIndex(4);
+    return{pins,dot:(lat,lng)=>d.setPosition(new km.LatLng(lat,lng)),pan:c=>m.panTo(LL(c)),relayout:()=>m.relayout()};
+  }catch(e){console.warn('route kakao',e)}
+  if(!window.L){el.innerHTML='<p style="padding:16px;color:#13202b">지도를 불러오지 못했어요.</p>';return{pins,dot(){},pan(){},relayout(){}}}
+  const m=L.map(el,{zoomControl:false,attributionControl:true,touchZoom:'center',scrollWheelZoom:'center',doubleClickZoom:'center'}).setView([list[0].lat,list[0].lng],17);m.on('zoomend',()=>{if(RT&&RT.i>=0){const c=RT.list[RT.i];m.panTo([c.lat,c.lng],{animate:false})}});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
+  L.polyline(list.map(c=>[c.lat,c.lng]),{color:'#e62429',weight:5,opacity:.8}).addTo(m);
+  pins.forEach((p,i)=>{const x=L.marker([list[i].lat,list[i].lng],{icon:L.divIcon({html:'',iconSize:[40,40],iconAnchor:[20,20],className:''})}).addTo(m);x.getElement().appendChild(p)});
+  const dm=L.marker([list[0].lat,list[0].lng],{icon:L.divIcon({html:'',iconSize:[16,16],iconAnchor:[8,8],className:''}),zIndexOffset:1000}).addTo(m);dm.getElement().appendChild(dot);
+  return{pins,dot:(lat,lng)=>dm.setLatLng([lat,lng]),pan:c=>m.panTo([c.lat,c.lng]),relayout:()=>m.invalidateSize()};
+}
+async function openRoute(list,demo){
+  if(!list.length)return;
+  RT={list,i:-1,demo,anim:0,map:null};
+  $('#rDemo').hidden=!demo;$('#route').classList.add('on');syncHist();
+  $('#rtrack').innerHTML=list.map((c,i)=>`<div class="rcard" data-i="${i}"><img alt="" src="${esc(safeThumb(c.thumb))}"><span class="rn">${i+1}</span><span class="rp"></span><span class="rpz">▶</span></div>`).join('');
+  $('#rtrack').querySelectorAll('.rcard').forEach(el=>el.onclick=()=>{const k=+el.dataset.i;if(k!==RT.i)return routeGo(k,k!==RT.i+1);const v=$('#rv');if(!v)return;if(v.paused)v.play().catch(()=>{});else v.pause()});
+  RT.map=await routeMap(list);if(!RT)return;RT.map.relayout();
+  routeGo(0,false);
+}
+function routeGo(i,jump){
+  if(!RT||i<0||i>=RT.list.length)return;
+  const {list,map}=RT,prev=RT.i;RT.i=i;const c=list[i];
+  map.pins.forEach((p,k)=>{p.classList.toggle('on',k===i);p.classList.toggle('done',k<i)});
+  cancelAnimationFrame(RT.anim);
+  const a=prev>=0&&!jump?list[prev]:null;
+  if(a&&(a.lat!==c.lat||a.lng!==c.lng)){const t0=performance.now(),D=1000;const st=t=>{const k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-(-2*k+2)**2/2;map.dot(a.lat+(c.lat-a.lat)*e,a.lng+(c.lng-a.lng)*e);if(k<1&&RT)RT.anim=requestAnimationFrame(st)};RT.anim=requestAnimationFrame(st)}
+  else map.dot(c.lat,c.lng);
+  map.pan(c);
+  const total=routeLen(list.slice(0,i+1));
+  $('#rInfo').innerHTML=`<b>${i+1} / ${list.length}</b> · ${esc(new Date(c.createdAt).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}))}<br>이동 ${esc(kmStr(total))} / 전체 ${esc(kmStr(routeLen(list)))}`;
+  $('#rPrev').disabled=i===0;$('#rNext').disabled=i===list.length-1;
+  const tr=$('#rtrack'),cards=[...tr.children];const old=$('#rv');if(old){old.pause();old.remove()}
+  cards.forEach((el,k)=>{el.classList.toggle('on',k===i);el.classList.remove('paused');el.querySelector('.rp').style.width='0'});
+  const card=cards[i];tr.style.transform=`translateX(${$('#rwrap').clientWidth/2-(card.offsetLeft+card.offsetWidth/2)}px)`;
+  const v=document.createElement('video');v.id='rv';v.playsInline=true;v.setAttribute('playsinline','');v.src=routeSrc(c);card.appendChild(v);
+  const bar=card.querySelector('.rp');
+  v.ontimeupdate=()=>{if(v.duration)bar.style.width=(100*v.currentTime/v.duration)+'%'};
+  v.onpause=()=>card.classList.add('paused');v.onplay=()=>card.classList.remove('paused');
+  v.onended=()=>{card.classList.remove('paused');if(RT&&RT.i<RT.list.length-1)routeGo(RT.i+1,false)};
+  v.play().catch(()=>card.classList.add('paused'));
+}
+function closeRoute(){if(!RT)return;cancelAnimationFrame(RT.anim);RT=null;const v=$('#rv');if(v){v.pause();v.removeAttribute('src');v.load();v.remove()}$('#route').classList.remove('on');$('#rmap').innerHTML='';$('#rtrack').innerHTML='';syncHist()}
+{let sx=null,sy=0;const w=$('#rwrap');w.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+ w.addEventListener('touchend',e=>{if(sx==null||!RT)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))dx<0?routeGo(RT.i+1,false):routeGo(RT.i-1,true)})}
+addEventListener('resize',()=>{if(RT&&RT.i>=0){const c=$('#rtrack').children[RT.i];if(c)$('#rtrack').style.transform=`translateX(${$('#rwrap').clientWidth/2-(c.offsetLeft+c.offsetWidth/2)}px)`}});
+$('#rPrev').onclick=()=>RT&&routeGo(RT.i-1,true);
+$('#rNext').onclick=()=>RT&&routeGo(RT.i+1,false);
+$('#rClose').onclick=()=>{if(H.pushed)history.back();else closeRoute()};
 $('#listBtn').onclick=listSheet;
 $('#acctBtn').onclick=()=>loggedIn()?acctSheet():needLogin();
 $('#setBtn').onclick=adminSheet;
