@@ -25,7 +25,7 @@ const K = {
   round: svg(`<circle cx="54" cy="54" r="54" fill="${C.navy}"/>${G}`),
   full: svg(`<rect width="108" height="108" fill="${C.navy}"/>${G}`),
 };
-const logo100 = `<svg viewBox="0 0 100 100" width="100%" height="100%">${symbol({ sw: 6, guideR: 7.5, guideW: 2.6, dotR: 3.6 })}</svg>`;
+const logo100 = (bg = C.navy) => `<svg viewBox="0 0 100 100" width="100%" height="100%">${symbol({ sw: 6, guideR: 7.5, guideW: 2.6, dotR: 3.6, bg })}</svg>`;
 
 (async () => {
   const FONTS = fonts();
@@ -55,10 +55,13 @@ const logo100 = `<svg viewBox="0 0 100 100" width="100%" height="100%">${symbol(
   await shot(box('full', 180), 180, 180, path.join(root, 'apple-touch-icon.png'));
   await shot(box('full', 512), 512, 512, path.join(__dirname, 'store/icon-512.png'));
   // 4) 카톡 카드·링크 미리보기·스토어 대표 이미지 ('나는여기' 기준으로 아래 문구 가운데 정렬)
-  const card = (W, H) => { const S = Math.round(H * 0.6), F = Math.round(H * 0.19), T = Math.round(H * 0.052);
-    return `<div style="width:${W}px;height:${H}px;display:flex;align-items:center;justify-content:center;gap:${Math.round(H * 0.09)}px"><div style="width:${S}px;height:${S}px;flex:none">${logo100}</div><div style="display:flex;flex-direction:column;align-items:flex-start"><div style="display:inline-grid;justify-items:center"><div style="color:#fff;font-weight:800;font-size:${F}px;letter-spacing:-.02em;line-height:1">${B.ko}</div><div style="color:${C.mint};font-weight:600;font-size:${Math.round(F * .36)}px;letter-spacing:.14em;margin:${Math.round(F * .18)}px -.14em 0 0;line-height:1">${B.en}</div><div style="width:0;display:flex;justify-content:center;margin-top:${Math.round(H * 0.07)}px"><span style="white-space:nowrap;color:${C.sub};font-size:${T}px">${B.tagline}</span></div></div><!-- 글자 묶음의 폭(= '나는여기' 위치)을 예전 문구 기준으로 고정 --><div aria-hidden="true" style="visibility:hidden;height:0;overflow:hidden;white-space:nowrap;font-size:${T}px">${B.tagline.replace(/세요$/, '요')}</div></div></div>`; };
-  for (const [f, W, H] of [[path.join(root, 'card2.png'), 1200, 600], [path.join(root, 'og.png'), 1200, 630], [path.join(root, 'card.png'), 1200, 546], [path.join(__dirname, 'store/feature-1024x500.png'), 1024, 500]])
-    await shot(card(W, H), W, H, f);
+  // frame: 카톡 카드처럼 크게 보이는 이미지는 둥근 사각형 판 안에 담아 빈 공간이 덜 보이게 해요.
+  const card = (W, H, frame) => { const S = Math.round(H * 0.6), F = Math.round(H * 0.19), T = Math.round(H * 0.052);
+    const PANEL = C.panel || '#132B3D';
+    const fr = frame ? `<div style="position:absolute;inset:${Math.round(H * 0.07)}px ${Math.round(W * 0.045)}px;border-radius:${Math.round(H * 0.09)}px;background:${PANEL};border:${Math.max(3, Math.round(H * 0.006))}px solid ${C.mint}55"></div>` : '';
+    return `<div style="position:relative;width:${W}px;height:${H}px">${fr}<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:${Math.round(H * 0.09)}px"><div style="width:${S}px;height:${S}px;flex:none">${logo100(frame ? PANEL : C.navy)}</div><div style="display:flex;flex-direction:column;align-items:flex-start"><div style="display:inline-grid;justify-items:center"><div style="color:#fff;font-weight:800;font-size:${F}px;letter-spacing:-.02em;line-height:1">${B.ko}</div><div style="color:${C.mint};font-weight:600;font-size:${Math.round(F * .36)}px;letter-spacing:.14em;margin:${Math.round(F * .18)}px -.14em 0 0;line-height:1">${B.en}</div><div style="width:0;display:flex;justify-content:center;margin-top:${Math.round(H * 0.07)}px"><span style="white-space:nowrap;color:${C.sub};font-size:${T}px">${B.tagline}</span></div></div><!-- 글자 묶음의 폭(= '나는여기' 위치)을 예전 문구 기준으로 고정 --><div aria-hidden="true" style="visibility:hidden;height:0;overflow:hidden;white-space:nowrap;font-size:${T}px">${B.tagline.replace(/세요$/, '요')}</div></div></div></div>`; };
+  for (const [f, W, H, frame] of [[path.join(root, 'card2.png'), 1200, 600, 1], [path.join(root, 'og.png'), 1200, 630, 1], [path.join(root, 'card.png'), 1200, 546], [path.join(__dirname, 'store/feature-1024x500.png'), 1024, 500]])
+    await shot(card(W, H, frame), W, H, f);
   await b.close();
   console.log('완료. 카톡이 예전 이미지를 기억하지 않도록 index.html 의 og.png?v= · card2.png?v= 숫자를 하나 올려 주세요.');
 })();
