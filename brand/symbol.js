@@ -18,8 +18,13 @@ function symbol({ r = 40, sw = 8, guideR = 9.5, guideW = 3.5, dotR = 4.5, bg = C
     + `<polygon points="${geo.tri}" fill="${bg}" stroke="${bg}" stroke-width="1.5" stroke-linejoin="round"/></g>`
     + `<circle cx="${gx}" cy="${gy}" r="${guideR}" fill="${bg}" stroke="${C.mint}" stroke-width="${guideW}"/><circle cx="${gx}" cy="${gy}" r="${dotR}" fill="${C.mint}"/>`;
 }
+// 영문 줄: 'Hello!'(코랄, 조금 굵게) + 'Here, I am'(민트). 2026-12-12 지민 B시안
+function enHTML(style = true) {
+  if (!B.greet) return B.en;
+  return style ? `<i style="font-style:normal;font-weight:600;color:${C.coral}">${B.greet}</i> ${B.en}` : `<i>${B.greet}</i> ${B.en}`;
+}
 // 웹 화면 왼쪽 위 등에 쓰는 가로형 로고 HTML (CSS 클래스 .ci 는 index.html 에 있어요)
 function logoHTML() {
-  return `<span class="ci"><svg class="ciS" viewBox="0 0 100 100" aria-hidden="true">${symbol()}</svg><span class="ciT"><b>${B.ko}</b><small>${B.en}</small></span></span>`;
+  return `<span class="ci"><svg class="ciS" viewBox="0 0 100 100" aria-hidden="true">${symbol()}</svg><span class="ciT"><b>${B.ko}</b><small>${enHTML(false)}</small></span></span>`;
 }
-module.exports = { B, C, symbol, logoHTML };
+module.exports = { B, C, symbol, logoHTML, enHTML };

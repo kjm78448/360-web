@@ -2,6 +2,7 @@
   "appName": "Here, I am",
   "ko": "나는여기",
   "en": "Here, I am",
+  "greet": "Hello!",
   "tagline": "지금 있는 곳을 360° 영상으로 보내세요",
   "colors": {
     "navy": "#0C1E2C",

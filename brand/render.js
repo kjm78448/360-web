@@ -2,7 +2,7 @@
 // 사용법: node brand/render.js   (Playwright 크로미움 필요, 한글 굵은 서체는 npm에서 자동으로 받아요)
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const { chromium } = require('playwright');
-const { B, C, symbol } = require('./symbol.js');
+const { B, C, symbol, enHTML } = require('./symbol.js');
 const root = path.join(__dirname, '..'), R = path.join(root, 'app/android/app/src/main/res') + '/';
 const cache = path.join(__dirname, '.cache');
 
@@ -50,7 +50,7 @@ const logo100 = (bg = C.navy) => `<svg viewBox="0 0 100 100" width="100%" height
   const sizeOf = f => { const x = fs.readFileSync(f); return { w: x.readUInt32BE(16), h: x.readUInt32BE(20) }; };
   for (const dir of fs.readdirSync(R).filter(x => x.startsWith('drawable') && fs.existsSync(R + x + '/splash.png'))) {
     const f = R + dir + '/splash.png', { w, h } = sizeOf(f), m = Math.min(w, h), F = Math.round(m * 0.075);
-    await shot(`<div style="width:${w}px;height:${h}px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${Math.round(m * 0.02)}px"><div style="width:${Math.round(m * 0.36)}px;height:${Math.round(m * 0.36)}px">${svg(G)}</div><div style="color:#fff;font-weight:800;font-size:${F}px;letter-spacing:-.02em;line-height:1">${B.ko}</div><div style="color:${C.mint};font-weight:600;font-size:${Math.round(F * 0.42)}px;letter-spacing:.14em;margin-top:${Math.round(F * 0.2)}px">${B.en}</div></div>`, w, h, f);
+    await shot(`<div style="width:${w}px;height:${h}px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${Math.round(m * 0.02)}px"><div style="width:${Math.round(m * 0.36)}px;height:${Math.round(m * 0.36)}px">${svg(G)}</div><div style="color:#fff;font-weight:800;font-size:${F}px;letter-spacing:-.02em;line-height:1">${B.ko}</div><div style="color:${C.mint};font-weight:400;font-size:${Math.round(F * 0.37)}px;letter-spacing:.06em;margin-top:${Math.round(F * 0.2)}px;white-space:nowrap">${enHTML()}</div></div>`, w, h, f);
   }
   // 3) 웹 아이콘, 스토어 아이콘
   fs.mkdirSync(path.join(__dirname, 'store'), { recursive: true });
@@ -62,7 +62,7 @@ const logo100 = (bg = C.navy) => `<svg viewBox="0 0 100 100" width="100%" height
   const card = (W, H, frame) => { const S = Math.round(H * 0.6), F = Math.round(H * 0.19), T = Math.round(H * 0.052);
     const PANEL = C.panel || '#132B3D';
     const fr = frame ? `<div style="position:absolute;inset:${Math.round(H * 0.07)}px ${Math.round(W * 0.045)}px;border-radius:${Math.round(H * 0.09)}px;background:${PANEL};border:${Math.max(3, Math.round(H * 0.006))}px solid ${C.mint}55"></div>` : '';
-    return `<div style="position:relative;width:${W}px;height:${H}px">${fr}<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:${Math.round(H * 0.09)}px"><div style="width:${S}px;height:${S}px;flex:none">${logo100(frame ? PANEL : C.navy)}</div><div style="display:flex;flex-direction:column;align-items:flex-start"><div style="display:inline-grid;justify-items:center"><div style="color:#fff;font-weight:800;font-size:${F}px;letter-spacing:-.02em;line-height:1">${B.ko}</div><div style="color:${C.mint};font-weight:600;font-size:${Math.round(F * .36)}px;letter-spacing:.14em;margin:${Math.round(F * .18)}px -.14em 0 0;line-height:1">${B.en}</div><div style="width:0;display:flex;justify-content:center;margin-top:${Math.round(H * 0.07)}px"><span style="white-space:nowrap;color:${C.sub};font-size:${T}px">${B.tagline}</span></div></div><!-- 글자 묶음의 폭(= '나는여기' 위치)을 예전 문구 기준으로 고정 --><div aria-hidden="true" style="visibility:hidden;height:0;overflow:hidden;white-space:nowrap;font-size:${T}px">${B.tagline.replace(/세요$/, '요')}</div></div></div></div>`; };
+    return `<div style="position:relative;width:${W}px;height:${H}px">${fr}<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:${Math.round(H * 0.09)}px"><div style="width:${S}px;height:${S}px;flex:none">${logo100(frame ? PANEL : C.navy)}</div><div style="display:flex;flex-direction:column;align-items:flex-start"><div style="display:inline-grid;justify-items:center"><div style="color:#fff;font-weight:800;font-size:${F}px;letter-spacing:-.02em;line-height:1">${B.ko}</div><div style="color:${C.mint};font-weight:400;font-size:${Math.round(F * .32)}px;letter-spacing:.06em;margin:${Math.round(F * .18)}px -.06em 0 0;line-height:1;white-space:nowrap">${enHTML()}</div><div style="width:0;display:flex;justify-content:center;margin-top:${Math.round(H * 0.07)}px"><span style="white-space:nowrap;color:${C.sub};font-size:${T}px">${B.tagline}</span></div></div><!-- 글자 묶음의 폭(= '나는여기' 위치)을 예전 문구 기준으로 고정 --><div aria-hidden="true" style="visibility:hidden;height:0;overflow:hidden;white-space:nowrap;font-size:${T}px">${B.tagline.replace(/세요$/, '요')}</div></div></div></div>`; };
   for (const [f, W, H, frame] of [[path.join(root, 'card2.png'), 1200, 600, 1], [path.join(root, 'og.png'), 1200, 630, 1], [path.join(root, 'card.png'), 1200, 546], [path.join(__dirname, 'store/feature-1024x500.png'), 1024, 500]])
     await shot(card(W, H, frame), W, H, f);
   await b.close();
