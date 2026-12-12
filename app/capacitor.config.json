@@ -3,9 +3,13 @@
   "appName": "나는여기",
   "webDir": "www",
   "server": {
-    "url": "https://kjm78448.github.io/360-web/",
+    "url": "https://hellohereiam.com/",
     "errorPath": "offline.html",
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "allowNavigation": [
+      "kjm78448.github.io",
+      "www.hellohereiam.com"
+    ]
   },
   "plugins": {
     "FirebaseAuthentication": {

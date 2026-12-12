@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="나는여기">
 <meta property="og:description" content="지금 여기 있어요. 링크를 열어 360° 영상과 위치를 확인해 보세요.">
-<meta property="og:image" content="https://kjm78448.github.io/360-web/og.png?v=5">
+<meta property="og:image" content="https://hellohereiam.com/og.png?v=5">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -767,7 +767,8 @@ async function register(c,vis,btn){
 
 /* ---------- Here, I am : 송금 요청 링크 (계좌는 암호화) ---------- */
 const BANKS=['KB국민은행','신한은행','우리은행','하나은행','NH농협은행','IBK기업은행','카카오뱅크','토스뱅크','케이뱅크','SC제일은행','한국씨티은행','iM뱅크','부산은행','경남은행','광주은행','전북은행','제주은행','새마을금고','신협','우체국','수협은행','KDB산업은행'];
-const WEB_URL='https://kjm78448.github.io/360-web/';
+// 서비스 주소: hellohereiam.com. 예전 github.io 주소로 열린 경우(도메인 연결 전·예전 앱)만 예전 주소를 씀
+const WEB_URL=location.hostname==='kjm78448.github.io'?'https://kjm78448.github.io/360-web/':'https://hellohereiam.com/';
 const APP_URL=NATIVE?WEB_URL:location.origin+location.pathname;
 const APK_URL='https://github.com/kjm78448/360-web/releases/download/android-test/HereIAm-test.apk';
 const isAndroid=/Android/i.test(navigator.userAgent);
@@ -846,7 +847,7 @@ function sendDone(o){
   $('#kShare').onclick=async()=>{
     await copyText(text+'\n'+o.link);toast('링크가 복사됐어요');
     const K=await loadKakao();
-    if(K){try{K.Share.sendDefault({objectType:'feed',content:{title:(o.msg||`${o.nick}님이 지금 여기 있어요`).slice(0,200),description:`${o.nick}님이 보냄`,imageUrl:'https://kjm78448.github.io/360-web/card2.png?v=5',imageWidth:1200,imageHeight:600,link:{mobileWebUrl:o.link,webUrl:o.link}},buttons:[{title:'위치·영상 보기',link:{mobileWebUrl:o.link,webUrl:o.link}}]});closeSheet();status('카카오톡에서 받을 사람을 골라 주세요');return}catch(e){toast('카카오톡 연결 실패: '+e.message)}}
+    if(K){try{K.Share.sendDefault({objectType:'feed',content:{title:(o.msg||`${o.nick}님이 지금 여기 있어요`).slice(0,200),description:`${o.nick}님이 보냄`,imageUrl:WEB_URL+'card2.png?v=5',imageWidth:1200,imageHeight:600,link:{mobileWebUrl:o.link,webUrl:o.link}},buttons:[{title:'위치·영상 보기',link:{mobileWebUrl:o.link,webUrl:o.link}}]});closeSheet();status('카카오톡에서 받을 사람을 골라 주세요');return}catch(e){toast('카카오톡 연결 실패: '+e.message)}}
     if(navigator.share){try{await navigator.share({title:BRAND.en,text,url:o.link});closeSheet();return}catch(e){if(e.name==='AbortError')return}}
     closeSheet();status('링크가 복사됐어요. 카카오톡에 붙여 넣어 주세요');location.href='kakaotalk://launch';
   };
@@ -1217,7 +1218,7 @@ async function makeRouteSend(ok,title,btn){
     const text=`[${BRAND.ko}] ${FB.profile.nick}님의 경로 "${title}"`;
     await copyText(text+'\n'+link);
     const K=await loadKakao();
-    if(K){try{K.Share.sendDefault({objectType:'feed',content:{title:`${FB.profile.nick}님의 경로 이어보기`,description:`${title} · 영상 ${items.length}개 · ${kmStr(routeLen(ok))}`,imageUrl:'https://kjm78448.github.io/360-web/card2.png?v=5',imageWidth:1200,imageHeight:600,link:{mobileWebUrl:link,webUrl:link}},buttons:[{title:'경로 따라 보기',link:{mobileWebUrl:link,webUrl:link}}]});closeSheet();return}catch(e){toast('카카오톡 연결 실패: '+e.message)}}
+    if(K){try{K.Share.sendDefault({objectType:'feed',content:{title:`${FB.profile.nick}님의 경로 이어보기`,description:`${title} · 영상 ${items.length}개 · ${kmStr(routeLen(ok))}`,imageUrl:WEB_URL+'card2.png?v=5',imageWidth:1200,imageHeight:600,link:{mobileWebUrl:link,webUrl:link}},buttons:[{title:'경로 따라 보기',link:{mobileWebUrl:link,webUrl:link}}]});closeSheet();return}catch(e){toast('카카오톡 연결 실패: '+e.message)}}
     btn.disabled=false;btn.textContent='카카오톡 열기';toast('링크가 복사됐어요. 카카오톡에 붙여 넣어 주세요');btn.onclick=()=>{location.href='kakaotalk://launch'};
   }catch(e){btn.disabled=false;btn.textContent='실패: '+(e.code||e.message)}
 }
