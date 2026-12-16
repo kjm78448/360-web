@@ -140,7 +140,8 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 .ib{background:#ffffffe8;color:#13202b;width:76px;height:44px;min-height:0;padding:0 6px;font-size:14px;font-weight:600;white-space:nowrap;flex:none;box-shadow:0 2px 8px #0004}
 .bottom{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(var(--sab) + 16px);z-index:500;display:flex;flex-direction:column;gap:8px;align-items:center}
 #status{font-size:13px;background:#0b1d2acc;padding:4px 10px;border-radius:10px;max-width:100%;text-align:center}
-#startBtn{width:100%;max-width:420px;min-height:60px;background:var(--acc);color:#04231a;font-size:18px;font-weight:800;box-shadow:0 6px 20px #0006}
+#shoot{display:flex;gap:10px;width:100%;max-width:420px}#shoot button{flex:1 1 0;min-width:0;min-height:60px;font-size:17px;font-weight:800;box-shadow:0 6px 20px #0006;padding:0 8px;line-height:1.15}
+#startBtn{background:var(--acc);color:#04231a}#freeBtn{background:#fff;color:#0C1E2C}#shoot small{display:block;font-size:11.5px;font-weight:600;opacity:.75;margin-top:2px}
 .thumbPin{width:54px;height:54px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 10px #0008;overflow:hidden;background:#333;position:relative}
 .thumbPin.shared{border-color:#2ee6a6}.thumbPin.linkv{border-color:#5aa9ff}.thumbPin.local{border-style:dashed}.thumbPin.other{border-color:#ffb020}
 .thumbPin img{width:100%;height:100%;object-fit:cover;display:block}
@@ -162,8 +163,16 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 #hint{position:absolute;left:12px;right:12px;bottom:calc(var(--sab) + 120px);text-align:center;font-size:20px;font-weight:700;text-shadow:0 2px 6px #000;min-height:30px}
 #hint.warn{color:var(--warn)}#hint.bad{color:var(--bad)}#hint.ok{color:var(--acc)}
 .camBar{position:absolute;left:0;right:0;bottom:0;padding:12px 16px calc(var(--sab) + 18px);display:flex;gap:10px;align-items:center;justify-content:center;background:linear-gradient(#0000,#000a)}
-#recBtn{width:76px;height:76px;border-radius:50%;background:#fff;border:5px solid #ffffff80;padding:0}
+#recBtn{width:76px;height:76px;border-radius:50%;background:#fff;border:5px solid #ffffff80;padding:0;position:relative;overflow:visible}
+#fring{position:absolute;left:-17px;top:-17px;width:100px;height:100px;pointer-events:none;display:none}#cam.free #recBtn.vid.rec{border-color:transparent}#cam.free #recBtn.vid.rec #fring{display:block}
 #recBtn.rec{background:var(--bad)}
+#recBtn.vid{background:radial-gradient(circle,#ff3b47 0 52%,#fff 54%)}#recBtn.vid.rec{background:radial-gradient(circle,#ff3b47 0 30%,#fff 32%)}
+#cam.free .ringWrap,#cam.free .o360{display:none!important}#cam:not(.free) .oFree{display:none!important}
+#fsw{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 112px);display:flex;background:#000a;border-radius:999px;padding:4px;gap:4px}
+#fsw button{min-height:36px;border-radius:999px;background:none;color:#fff;font-size:15px;font-weight:700;padding:0 18px}#fsw button.on{background:#fff;color:#0C1E2C}
+#cam.free #setup{bottom:calc(var(--sab) + 164px)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}#flash.on{opacity:.85;transition:none}
+#vmodal img{width:100%;height:100%;object-fit:contain}.sheet img.ph{width:100%;max-height:60vh;object-fit:contain;background:#000;border-radius:12px;display:block}
 .camBar .side{flex:1;display:flex;justify-content:center}
 .ghost{background:#ffffff26;color:#fff;font-size:14px}
 select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid #ccc;padding:0 10px;background:#fff;color:#13202b;max-width:100%}
@@ -205,7 +214,7 @@ input[type=date],input[type=tel]{font-size:16px;width:100%;min-height:44px;borde
 <form class="r2" id="sf"><div class="sbox"><input id="q" type="search" placeholder="지역·장소 검색" enterkeyhint="search" autocomplete="off"><button type="submit" class="mag" aria-label="검색"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></div><button class="ib bdb" type="button" id="boardBtn">게시판</button><button class="ib" type="button" id="meBtn" aria-label="내 위치로">내 위치</button></form>
 <div id="results"></div></div>
 <div id="grp"></div>
-<div class="bottom"><div class="legend" id="legend" style="display:none"><span><i style="background:#2ee6a6"></i>내 공개</span><span><i style="background:#5aa9ff"></i>링크 전용</span><span><i style="background:#fff"></i>나만/폰</span><span><i style="background:#ffb020"></i>다른 사람</span></div><div id="status">위치를 찾는 중…</div><button id="startBtn">360° 영상 촬영 시작</button></div>
+<div class="bottom"><div class="legend" id="legend" style="display:none"><span><i style="background:#2ee6a6"></i>내 공개</span><span><i style="background:#5aa9ff"></i>링크 전용</span><span><i style="background:#fff"></i>나만/폰</span><span><i style="background:#ffb020"></i>다른 사람</span></div><div id="status">위치를 찾는 중…</div><div id="shoot"><button id="startBtn">360° 촬영<small>제자리에서 한 바퀴</small></button><button id="freeBtn">일반 촬영<small>10초 영상 · 사진</small></button></div></div>
 
 <!-- camera -->
 <div class="ov" id="cam">
@@ -223,15 +232,18 @@ input[type=date],input[type=tel]{font-size:16px;width:100%;min-height:44px;borde
   <div id="hint"></div>
   <div id="count"></div>
   <div id="setup">
-    <label>한 바퀴 시간 <select id="dur"><option value="15">15초 (빠름)</option><option value="20" selected>20초 (권장)</option><option value="30">30초 (천천히)</option><option value="45">45초</option></select></label>
+    <label class="o360">한 바퀴 시간 <select id="dur"><option value="10">10초 (빠름)</option><option value="15" selected>15초 (기본)</option><option value="20">20초 (천천히)</option></select></label>
     <label>카메라 <select id="camSel"></select></label>
     <label>소리 녹음 <input type="checkbox" id="aud" style="width:24px;height:24px"></label>
-    <label>안내음 (90°마다) <input type="checkbox" id="beep" checked style="width:24px;height:24px"></label>
-    <div style="opacity:.8">휴대폰을 세로로 세워 눈높이에 들고, 몸 전체를 제자리에서 돌리세요. 바깥 원(흰 원)을 초록 점이 따라가면 됩니다.</div>
+    <label class="o360">안내음 (90°마다) <input type="checkbox" id="beep" checked style="width:24px;height:24px"></label>
+    <div class="o360" style="opacity:.8">휴대폰을 세로로 세워 눈높이에 들고, 몸 전체를 제자리에서 돌리세요. 바깥 원(흰 원)을 초록 점이 따라가면 됩니다.</div>
+    <div class="oFree" style="opacity:.8">영상은 버튼을 누르면 바로 찍히고 최대 10초에서 자동으로 멈춰요. 사진은 버튼을 한 번 누르면 찍혀요.</div>
   </div>
+  <div id="flash"></div>
+  <div id="fsw" class="oFree"><button type="button" data-f="video">영상</button><button type="button" data-f="photo">사진</button></div>
   <div class="camBar">
     <div class="side"><button class="ghost" id="closeCam">닫기</button></div>
-    <button id="recBtn" aria-label="촬영"></button>
+    <button id="recBtn" aria-label="촬영"><svg id="fring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#ffffff40" stroke-width="6"/><circle id="fprog" cx="50" cy="50" r="46" fill="none" stroke="#ff3b47" stroke-width="6" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="0 999"/></svg></button>
     <div class="side"><span id="tm" style="font-variant-numeric:tabular-nums">0.0초</span></div>
   </div>
 </div>
@@ -241,7 +253,7 @@ input[type=date],input[type=tel]{font-size:16px;width:100%;min-height:44px;borde
 <div id="route"><div id="rmap"></div><span class="rdemo" id="rDemo" hidden>가상 경로 (테스트)</span><span class="rtitle" id="rTitle" hidden></span><button id="rClose">닫기</button>
  <div class="rbot"><div id="rwrap"><div class="rtrack" id="rtrack"></div></div>
   <div class="rbar"><button class="sec" id="rPrev" aria-label="이전 영상">◀</button><div class="ri" id="rInfo"></div><button class="sec" id="rNext" aria-label="다음 영상">▶</button><button id="rShare">카톡<br>보내기</button></div></div></div>
-<div id="vmodal"><button id="vClose">닫기</button><video id="vv" controls playsinline></video></div>
+<div id="vmodal"><button id="vClose">닫기</button><video id="vv" controls playsinline></video><img id="vi" alt="" hidden></div>
 <!-- player / list / settings -->
 <div id="docOv" role="dialog" aria-modal="true" aria-labelledby="docT"><div class="docBar"><b id="docT">개인정보처리방침</b><button id="docClose">닫기</button></div></div>
 <div class="ov" id="sheetOv"><div class="scrim" id="scrim"></div><div class="sheet" id="sheet"></div></div>
@@ -356,8 +368,13 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
 /* ---------- Map (Google if key, else Kakao, else Leaflet/OSM) ---------- */
 let pos=null, mapApi=null, clips=[], kmapP=null;
 const urls=new Map(); const blobUrl=c=>{if(!urls.has(c.id))urls.set(c.id,URL.createObjectURL(c.blob));return urls.get(c.id)};
+// 촬영 종류: 360(360° 영상) · video(일반 영상, 10초 이내) · photo(사진). 예전 기록은 kind 없음 = 360
+const isPhoto=c=>!!c&&(c.kind==='photo'||/^image\//.test(c.mime||'')||/%2Fp_[^/?]*\.jpg\?/.test(c.url||''));
+const kindOf=c=>isPhoto(c)?'photo':c&&(c.kind==='video'||c.guide==='free')?'video':'360';
+const KLBL={'360':'360° 영상',video:'영상',photo:'사진'};
+const mediaHtml=(c,src,attrs)=>isPhoto(c)?`<img class="ph" alt="" src="${esc(src)}">`:`<video src="${esc(src)}" ${attrs}></video>`;
 const safeThumb=t=>typeof t==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(t)?t:'';
-function pinEl(c){const w=document.createElement('div');w.className='pinWrap';const d=document.createElement('div');d.className='thumbPin'+(c.other?' other':c.local?' local':c.vis==='public'?' shared':c.vis==='link'?' linkv':'');const i=document.createElement('img');i.alt='';i.src=safeThumb(c.thumb);const sp=document.createElement('span');sp.textContent='▶';d.append(i,sp);w.append(d);if(c.group&&c.group.length>1){const b=document.createElement('div');b.className='pinCnt';b.textContent=c.group.length;w.append(b)}if(c.other&&c.nick){const n=document.createElement('div');n.className='pinNick';n.textContent=c.nick;w.append(n)}return w}
+function pinEl(c){const w=document.createElement('div');w.className='pinWrap';const d=document.createElement('div');d.className='thumbPin'+(c.other?' other':c.local?' local':c.vis==='public'?' shared':c.vis==='link'?' linkv':'');const i=document.createElement('img');i.alt='';i.src=safeThumb(c.thumb);const sp=document.createElement('span');sp.textContent=isPhoto(c)?'':'▶';d.append(i,sp);w.append(d);if(c.group&&c.group.length>1){const b=document.createElement('div');b.className='pinCnt';b.textContent=c.group.length;w.append(b)}if(c.other&&c.nick){const n=document.createElement('div');n.className='pinNick';n.textContent=c.nick;w.append(n)}return w}
 function leafletMap(){
   const m=L.map('map',{zoomControl:false,attributionControl:true}).setView([37.5665,126.978],16);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
@@ -469,9 +486,9 @@ let run=null,raf=0,wake=null,actx=null;
 const C=2*Math.PI*96;
 function setRing(p,t){$('#prog').setAttribute('stroke-dasharray',`${Math.min(1,p)*C} 999`);$('#cur').setAttribute('transform',`rotate(${Math.min(1,p)*360})`);$('#tgt').setAttribute('transform',`rotate(${Math.min(1,t)*360})`)}
 function hint(t,c){const h=$('#hint');h.textContent=t;h.className=c||''}
-function beep(f=880){if(!$('#beep').checked)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g).connect(actx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.15);o.stop(actx.currentTime+.16)}catch(e){}}
+function beep(f=880){if(!$('#beep').checked||CAP.mode==='free')return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g).connect(actx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.15);o.stop(actx.currentTime+.16)}catch(e){}}
 function track(){ // called per orientation event
-  const r=run;if(!r||!r.recording)return;
+  const r=run;if(!r||!r.recording||r.free)return;
   if(ori.h<.35){r.flat=true;return}r.flat=false;r.pitch=ori.pitch;
   if(r.last==null){r.last=ori.yaw;return}
   let d=ori.yaw-r.last;d=((d+540)%360)-180;r.last=ori.yaw;
@@ -512,12 +529,18 @@ function loop(){
 function snapPoster(){const w=pv.videoWidth,h=pv.videoHeight;if(!w)return'';const k=Math.min(1,720/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(pv,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)}
 function snapThumb(){const w=pv.videoWidth,h=pv.videoHeight;if(!w)return'';const s=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=200;c.getContext('2d').drawImage(pv,(w-s)/2,(h-s)/2,s,s,0,0,200,200);return c.toDataURL('image/jpeg',.75)}
 
-async function openCapture(){
-  setTimeout(syncHist,0);
-  $('#cam').classList.add('on');$('#setup').style.display='grid';$('#recBtn').classList.remove('rec');
+const FREE_MAX=10; // 일반 촬영 영상 최대 길이(초)
+let CAP={mode:'360',f:'video'};
+function setFree(k){CAP.f=k==='photo'?'photo':'video';LS.set('freeKind',CAP.f);
+  document.querySelectorAll('#fsw button').forEach(b=>b.classList.toggle('on',b.dataset.f===CAP.f));
+  $('#recBtn').classList.toggle('vid',CAP.f==='video');$('#recBtn').setAttribute('aria-label',CAP.f==='photo'?'사진 찍기':'영상 촬영');
+  $('#tm').textContent=CAP.f==='photo'?'':`0.0 / ${FREE_MAX}초`}
+async function openCapture(mode){
+  setTimeout(syncHist,0);CAP.mode=mode==='free'?'free':'360';const free=CAP.mode==='free';
+  $('#cam').classList.add('on');$('#cam').classList.toggle('free',free);$('#setup').style.display='grid';$('#fsw').style.visibility='';$('#recBtn').classList.remove('rec','vid');
   setRing(0,0);$('#deg').textContent='0°';$('#sub').textContent='준비';$('#tm').textContent='0.0초';
-  hint('');
-  const motionOk=await askMotion();
+  hint('');if(free)setFree(LS.get('freeKind'));
+  const motionOk=free?true:await askMotion();
   try{
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('이 브라우저는 카메라를 지원하지 않아요 (HTTPS 필요)');
     await openCam(null);
@@ -525,7 +548,7 @@ async function openCapture(){
     if(main&&main!==cur)await openCam(main);
   }catch(e){hint('카메라를 열 수 없어요: '+(e.message||e.name),'bad');return}
   try{wake=await navigator.wakeLock.request('screen')}catch(e){}
-  setTimeout(()=>{if(!oriSeen)hint(motionOk?'회전 센서 신호가 없어 시간 가이드로 진행합니다':'센서 권한이 없어 시간 가이드로 진행합니다','warn')},800);
+  if(!free)setTimeout(()=>{if(!oriSeen)hint(motionOk?'회전 센서 신호가 없어 시간 가이드로 진행합니다':'센서 권한이 없어 시간 가이드로 진행합니다','warn')},800);
 }
 async function startRec(){
   if(!stream)return;
@@ -550,11 +573,42 @@ function stopRec(done){
     const blob=new Blob(chunks,{type:(r.mime||'video/webm').split(';')[0]});
     const p=r.pos||pos;
     if(!p){hint('위치가 없어 지도에 표시할 수 없어요. 위치 권한을 확인하세요.','bad');}
-    const clip={id:Date.now().toString(36),createdAt:Date.now(),lat:p?p.lat:37.5665,lng:p?p.lng:126.978,acc:p?p.acc:null,durationMs:Math.round(el),degrees:r.gyro?Math.round(Math.abs(r.acc)):null,guide:r.gyro?'gyro':'time',target:r.dur,mime:blob.type,size:blob.size,thumb:r.thumb||snapThumb(),poster:r.poster||'',blob,ua:navigator.userAgent,cam:(stream&&stream.getVideoTracks()[0].label)||''};
+    const clip={id:Date.now().toString(36),createdAt:Date.now(),lat:p?p.lat:37.5665,lng:p?p.lng:126.978,acc:p?p.acc:null,kind:r.free?'video':'360',durationMs:Math.round(el),degrees:r.free?null:r.gyro?Math.round(Math.abs(r.acc)):null,guide:r.free?'free':r.gyro?'gyro':'time',target:r.dur,mime:blob.type,size:blob.size,thumb:r.thumb||snapThumb(),poster:r.poster||'',blob,ua:navigator.userAgent,cam:(stream&&stream.getVideoTracks()[0].label)||''};
     try{await DB.put(clip)}catch(e){hint('저장 실패: '+e.message,'bad');return}
     run=null;closeCapture();await loadClips();mapApi&&mapApi.go(clip);registerSheet(clip);
   };
   rec.stop();
+}
+async function startFree(){
+  if(!stream||run)return;
+  if(!window.MediaRecorder){hint('이 브라우저는 영상 녹화를 지원하지 않아요','bad');return}
+  $('#setup').style.display='none';$('#fsw').style.visibility='hidden';
+  const m=mime();chunks=[];
+  rec=new MediaRecorder(stream,m?{mimeType:m,videoBitsPerSecond:5e6}:{});
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  run={recording:true,free:true,t0:performance.now(),dur:FREE_MAX,gyro:false,acc:0,thumb:'',pos:pos?{...pos}:null,mime:rec.mimeType||m};
+  rec.start(1000);$('#recBtn').classList.add('rec');if(navigator.vibrate)navigator.vibrate(40);
+  hint('녹화 중 · 버튼을 다시 누르면 멈춰요','ok');
+  setTimeout(()=>{if(run&&run.free){run.thumb=snapThumb();run.poster=snapPoster()}},300);
+  cancelAnimationFrame(raf);
+  $('#fprog').setAttribute('stroke-dasharray','0 999');
+  const tick=()=>{const r=run;if(!r||!r.recording)return;const el=(performance.now()-r.t0)/1000;$('#tm').textContent=`${Math.min(el,FREE_MAX).toFixed(1)} / ${FREE_MAX}초`;$('#fprog').setAttribute('stroke-dasharray',`${(Math.min(1,el/FREE_MAX)*289).toFixed(1)} 999`);
+    if(el>=FREE_MAX){stopRec(true);return}raf=requestAnimationFrame(tick)};
+  tick();
+}
+async function takePhoto(){
+  if(!stream||run)return;const w=pv.videoWidth,h=pv.videoHeight;if(!w){hint('카메라를 준비하고 있어요. 잠시 후 다시 눌러 주세요','warn');return}
+  run={photo:true};const fl=$('#flash');fl.classList.add('on');setTimeout(()=>fl.classList.remove('on'),60);if(navigator.vibrate)navigator.vibrate(40);
+  // 사진은 긴 변 2048px JPEG (서버 사진 한도 2MB 안으로)
+  const k=Math.min(1,2048/Math.max(w,h)),cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);cv.getContext('2d').drawImage(pv,0,0,cv.width,cv.height);
+  const thumb=snapThumb();let q=.9,blob=null;
+  do{blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',q));q-=.12}while(blob&&blob.size>1.8*1048576&&q>.3);
+  if(!blob){run=null;hint('사진을 만들지 못했어요','bad');return}
+  hint('사진을 찍었어요! 저장 중…','ok');
+  const p=pos;if(!p)hint('위치가 없어 지도에 표시할 수 없어요. 위치 권한을 확인하세요.','bad');
+  const clip={id:Date.now().toString(36),createdAt:Date.now(),lat:p?p.lat:37.5665,lng:p?p.lng:126.978,acc:p?p.acc:null,kind:'photo',durationMs:0,degrees:null,guide:'photo',mime:'image/jpeg',size:blob.size,thumb,poster:'',blob,ua:navigator.userAgent,cam:(stream&&stream.getVideoTracks()[0].label)||''};
+  try{await DB.put(clip)}catch(e){run=null;hint('저장 실패: '+e.message,'bad');return}
+  run=null;closeCapture();await loadClips();mapApi&&mapApi.go(clip);registerSheet(clip);
 }
 function closeCapture(){
   if(run&&run.recording){run.recording=false;try{rec.onstop=null;rec.stop()}catch(e){}}run=null;cancelAnimationFrame(raf);
@@ -586,7 +640,7 @@ const alive=c=>!c.expireAt||c.expireAt>Date.now();
 const VIS={public:'모두에게 공개',link:'링크 받은 사람만',private:'나만 보기'};
 const VIS_DESC={public:'지도에 썸네일이 보이고 누구나 볼 수 있어요',link:'지도에는 안 보이고, 링크를 받은 사람만 볼 수 있어요',private:'나만 볼 수 있어요'};
 const extOf=m=>String(m).includes('mp4')?'mp4':'webm';
-function normDoc(d){const x=d.data();return{id:d.id,server:true,uid:x.uid,nick:String(x.nick||'익명').slice(0,20),vis:VIS[x.vis]?x.vis:'public',lat:+x.lat,lng:+x.lng,createdAt:+x.createdAt,expireAt:+x.expireAt||0,durationMs:+x.durationMs||0,degrees:x.degrees==null?null:+x.degrees,mime:String(x.mime||''),size:+x.size||0,thumb:x.thumb,url:String(x.url||''),path:String(x.path||''),sharedAt:+x.sharedAt||+x.createdAt,plays:+x.plays||0,viewers:+x.viewers||0}}
+function normDoc(d){const x=d.data();return{id:d.id,server:true,uid:x.uid,nick:String(x.nick||'익명').slice(0,20),vis:VIS[x.vis]?x.vis:'public',kind:['360','video','photo'].includes(x.kind)?x.kind:'',lat:+x.lat,lng:+x.lng,createdAt:+x.createdAt,expireAt:+x.expireAt||0,durationMs:+x.durationMs||0,degrees:x.degrees==null?null:+x.degrees,mime:String(x.mime||''),size:+x.size||0,thumb:x.thumb,url:String(x.url||''),path:String(x.path||''),sharedAt:+x.sharedAt||+x.createdAt,plays:+x.plays||0,viewers:+x.viewers||0}}
 function pins(){
   const m=new Map();
   for(const c of FB.pub)if(alive(c)&&okUrl(c.url))m.set(c.id,{...c,other:c.uid!==FB.uid});
@@ -836,25 +890,26 @@ function visPicker(cur){return`<div class="vis">${Object.keys(VIS).map(k=>`<labe
 const visVal=()=>{const r=document.querySelector('input[name=vis]:checked');return r?r.value:'public'};
 function registerSheet(c,then,defVis){
   if(!ready())return needLogin('찍은 영상은 이 폰에 임시로 저장돼 있어요. 로그인하면 지도에 등재할 수 있어요.');
-  sheet(`<h2>영상 등재</h2><video src="${blobUrl(c)}" controls playsinline autoplay muted></video>
-  <p class="meta">공개 범위를 골라 주세요. 나중에 '내 촬영'에서 바꿀 수 있어요. 등재한 영상은 ${retentionText()} 뒤 자동으로 완전히 삭제돼요.</p>
+  const kl=KLBL[kindOf(c)];
+  sheet(`<h2>${kl} 등재</h2>${mediaHtml(c,blobUrl(c),'controls playsinline autoplay muted')}
+  <p class="meta">공개 범위를 골라 주세요. 나중에 '내 촬영'에서 바꿀 수 있어요. 등재한 ${kl}은 ${retentionText()} 뒤 자동으로 완전히 삭제돼요.</p>
   ${visPicker(defVis||'public')}
-  <p style="font-size:12px;opacity:.5;margin:6px 2px 0">이 영상 ${(c.size/1048576).toFixed(1)}MB · 영상 1개는 최대 40MB까지 올릴 수 있어요</p>
+  <p style="font-size:12px;opacity:.5;margin:6px 2px 0">이 ${kl} ${(c.size/1048576).toFixed(1)}MB${isPhoto(c)?'':' · 영상 1개는 최대 40MB까지 올릴 수 있어요'}</p>
   <div class="row"><button class="sec" id="rLater">폰에만 두기</button><button class="pri" id="rGo">등재하기</button></div>`);
   $('#rLater').onclick=()=>{closeSheet();render()};
   $('#rGo').onclick=async()=>{const s=await register(c,visVal(),$('#rGo'));if(s){if(then)then(s);else{mapApi&&mapApi.go(s);play(s)}}};
 }
-// 비용 안전장치: 영상 1개 최대 크기(45초 권장 촬영 약 28MB 기준 여유), 관리자 '새 업로드 일시중지'
+// 비용 안전장치: 영상 1개 최대 크기(20초 360° 촬영 약 13MB 기준 여유), 관리자 '새 업로드 일시중지'
 const MAX_UP=40*1024*1024;
 async function register(c,vis,btn){
   if(c.size>MAX_UP){btn.textContent=`영상이 너무 커요 (${(c.size/1048576).toFixed(0)}MB, 최대 40MB). 한 바퀴 시간을 짧게 해서 다시 찍어 주세요.`;btn.disabled=true;return null}
   await loadConfig();if(FB.paused&&!isAdmin()){btn.textContent='지금은 새 영상 등재를 잠시 멈췄어요. 잠시 후 다시 시도해 주세요.';btn.disabled=true;return null}
-  const {S,F}=FB;const path=`videos/${FB.uid}/${c.id}.${extOf(c.mime)}`;const id=FB.uid.slice(0,10)+'_'+c.id;
+  const {S,F}=FB;const path=isPhoto(c)?`thumbs/${FB.uid}/p_${c.id}.jpg`:`videos/${FB.uid}/${c.id}.${extOf(c.mime)}`; // 사진은 이미지 저장 폴더(thumbs, 2MB 한도)에const id=FB.uid.slice(0,10)+'_'+c.id;
   try{
     btn.disabled=true;const r=S.ref(FB.st,path);const task=S.uploadBytesResumable(r,c.blob,{contentType:c.mime.split(';')[0]});
     await new Promise((res,rej)=>task.on('state_changed',t=>{btn.textContent=`올리는 중 ${Math.round(t.bytesTransferred/t.totalBytes*100)}%`},rej,res));
     const url=await S.getDownloadURL(r);const now=Date.now(),expireAt=expireFrom(now);
-    const d={uid:FB.uid,nick:FB.profile.nick,vis,lat:c.lat,lng:c.lng,createdAt:c.createdAt,expireAt,sharedAt:now,plays:0,viewers:0,durationMs:c.durationMs,degrees:c.degrees,mime:c.mime,size:c.size,thumb:safeThumb(c.thumb),path,url};
+    const d={uid:FB.uid,nick:FB.profile.nick,vis,lat:c.lat,lng:c.lng,createdAt:c.createdAt,expireAt,sharedAt:now,plays:0,viewers:0,kind:kindOf(c),durationMs:c.durationMs,degrees:c.degrees,mime:c.mime,size:c.size,thumb:safeThumb(c.thumb),path,url};
     await F.setDoc(F.doc(FB.db,'clips',id),d);
     c.remoteId=id;c.expireAt=expireAt;await DB.put(c);await loadClips();
     const s={id,server:true,...d};if(!FB.mine.some(x=>x.id===id))FB.mine.push(s);render();return s;
@@ -884,7 +939,7 @@ function sendForm(srv){
   if(!ready())return needLogin();
   const b=JSON.parse(LS.get('bankInfo')||'{}');
   let kind=LS.get('sendKind')==='hi'?'hi':'money';
-  sheet(`<h2>${BRAND.ko} 보내기</h2><p class="meta">이 영상과 위치를 링크로 보내요.${srv.vis==='private'?' 지금 <b>나만 보기</b>인 영상이라, 보내면 <b>링크 받은 사람만</b>으로 바뀌어요.':''}</p>
+  sheet(`<h2>${BRAND.ko} 보내기</h2><p class="meta">이 ${KLBL[kindOf(srv)]}과 위치를 링크로 보내요.${srv.vis==='private'?' 지금 <b>나만 보기</b>인 영상이라, 보내면 <b>링크 받은 사람만</b>으로 바뀌어요.':''}</p>
   <div class="field">무엇을 보낼까요?<div class="seg" id="sKind"><button type="button" data-k="money">송금요청 (Send me)</button><button type="button" data-k="hi">안부인사</button></div></div>
   <div class="field">문구 고르기<div class="presets" id="sPre"></div></div>
   <label class="field">메시지 (고른 뒤 고쳐 쓸 수 있어요 · 카톡 카드에도 보여요)<textarea id="sMsg" maxlength="200" rows="2" style="min-height:0"></textarea></label>
@@ -921,7 +976,7 @@ async function makeSend(srv,btn,kind){
     const {F}=FB;
     if(srv.vis==='private'){await F.updateDoc(F.doc(FB.db,'clips',srv.id),{vis:'link'});srv.vis='link'}
     const e=await encAcct(money?{bank,acc,holder}:{});const id=rid();const exp=srv.expireAt||expireFrom(Date.now());
-    await F.setDoc(F.doc(FB.db,'sends',id),{uid:FB.uid,clipId:srv.id,nick:FB.profile.nick,kind,msg,enc:e.enc,iv:e.iv,lat:srv.lat,lng:srv.lng,url:srv.url,thumb:safeThumb(srv.thumb),createdAt:Date.now(),expireAt:exp,views:0});
+    await F.setDoc(F.doc(FB.db,'sends',id),{uid:FB.uid,clipId:srv.id,nick:FB.profile.nick,kind,msg,enc:e.enc,iv:e.iv,lat:srv.lat,lng:srv.lng,url:srv.url,ck:kindOf(srv),thumb:safeThumb(srv.thumb),createdAt:Date.now(),expireAt:exp,views:0});
     const link=money?`${APP_URL}?s=${id}.${e.k}`:`${APP_URL}?s=${id}`;const list=mySends();list.unshift({id,link,at:Date.now(),clip:srv.id,expireAt:exp,kind});LS.set('sends',JSON.stringify(list.slice(0,50)));
     sendDone({link,nick:FB.profile.nick,msg});
   }catch(e){btn.disabled=false;btn.textContent='실패: '+(e.code||e.message)}
@@ -963,22 +1018,22 @@ async function showLanding(id,k){
   if(!d)INTRO.fail();
   if(!d){w.innerHTML=`<div class="brand">${LOGO}</div><h2>링크를 찾을 수 없어요</h2><p class="when">보관 기간이 지나 삭제됐거나, 보낸 사람이 링크를 지웠어요.</p>${cta}`;return}
   const hi=d.kind==='hi';let a=null,why='';if(hi){}else if(d.enc&&k){try{a=await decAcct(d,k)}catch(e){why='열쇠 불일치'}}else if(d.acc)a={bank:d.bank,acc:d.acc,holder:d.holder};else why=d.enc?(RAWKEY?'열쇠 형식 오류':'링크에 열쇠 없음'):'계좌 암호문 없음';
-  const url=String(d.url||''),ok=okUrl(url);
+  const url=String(d.url||''),ok=okUrl(url),dk=kindOf({kind:d.ck,url});
   const lat=+d.lat,lng=+d.lng,nick=String(d.nick||'').slice(0,20);INTRO.target(lat,lng,false);
   const when=new Date(+d.createdAt).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
   const openApp=!NATIVE&&isAndroid?`<a class="openApp" href="intent://open${esc(location.search)}#Intent;scheme=hereiam;package=kr.hereiam.app;S.browser_fallback_url=${encodeURIComponent(location.href)};end">앱이 있으면 <b>앱으로 보기</b> ›</a>`:'';
   w.innerHTML=`<div class="brand">${LOGO}</div>${openApp}
    <h2>${esc(nick)}님이<br>지금 여기 있어요</h2><div class="when">${esc(when)}에 보냄</div>
-   <div class="mapCard"><div id="lmap"></div>${ok?'<div class="tapHint">사진을 눌러 360° 영상 보기</div>':''}</div>
+   <div class="mapCard"><div id="lmap"></div>${ok?`<div class="tapHint">${dk==='photo'?'눌러서 사진 크게 보기':dk==='video'?'사진을 눌러 영상 보기':'사진을 눌러 360° 영상 보기'}</div>`:''}</div>
    <div class="maplinks"><a target="_blank" rel="noopener" href="https://map.kakao.com/link/map/${encodeURIComponent(nick+'님 위치')},${lat},${lng}">카카오맵에서 보기</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${lat},${lng}">구글 지도에서 보기</a></div>
    ${d.msg?`<div class="bubble">${esc(String(d.msg).slice(0,200)).replace(/\n/g,'<br>')}</div>`:''}
    ${hi?'':a?`<div class="acct"><div class="bk">${esc(String(a.bank||''))} · 예금주 ${esc(String(a.holder||''))}</div><div class="no">${esc(String(a.acc||''))}</div><button id="cpAcc">계좌번호 복사</button></div>`:`<div class="acct"><div class="bk">계좌 정보를 열 수 없어요</div><div style="font-size:14px;opacity:.85">링크 주소가 잘렸을 수 있어요. 받은 링크 전체를 다시 눌러 주세요.</div><div style="font-size:11px;opacity:.6;margin-top:6px">(${esc(why)}${NATIVE?' · 앱':' · 웹'})</div></div>`}
    ${hi?'':`<p class="warn">송금하기 전에 보낸 사람이 아는 사람이 맞는지 꼭 확인하세요. ${BRAND.ko}는 송금을 대신하거나 보증하지 않아요.</p>`}
    ${cta}`;
   if(a)$('#cpAcc').onclick=()=>copyText(`${a.bank} ${a.acc}`,$('#cpAcc'));
-  const openV=()=>{if(!ok)return;const v=$('#vv');v.src=url;$('#vmodal').classList.add('on');syncHist();v.play().catch(()=>{})};
+  const openV=()=>{if(!ok)return;const v=$('#vv'),im=$('#vi'),ph=dk==='photo';v.hidden=ph;im.hidden=!ph;if(ph)im.src=url;else v.src=url;$('#vmodal').classList.add('on');syncHist();if(!ph)v.play().catch(()=>{})};
   $('#vClose').onclick=()=>{const v=$('#vv');v.pause();$('#vmodal').classList.remove('on');syncHist()};
-  const th=safeThumb(d.thumb);const pulse=`<div class="pulse">${th?`<img alt="" src="${th}">`:''}<span>▶</span></div>`;
+  const th=safeThumb(d.thumb);const pulse=`<div class="pulse">${th?`<img alt="" src="${th}">`:''}<span>${dk==='photo'?'':'▶'}</span></div>`;
   let kOk=false;
   if(isFinite(lat)&&isFinite(lng)){try{const km=await loadKakaoMap();const ll=new km.LatLng(lat,lng);
     const m=new km.Map($('#lmap'),{center:ll,level:3,draggable:false,scrollwheel:false,disableDoubleClickZoom:true});
@@ -1000,7 +1055,7 @@ async function countPlay(id){
       if(!v.exists())t.set(vr,{at:Date.now()});t.update(ref,{plays:p,viewers:n});return{p,n}});
     if(res&&$('#sp')){$('#sp').textContent=res.p;$('#sv').textContent=res.n}}catch(e){console.warn('count',e)}
 }
-function hookCount(id){const v=$('#sheet video');if(!v||!id)return;v.addEventListener('playing',()=>countPlay(id),{once:true})}
+function hookCount(id){if(!id)return;if($('#sheet img.ph'))return countPlay(id);const v=$('#sheet video');if(!v)return;v.addEventListener('playing',()=>countPlay(id),{once:true})}
 
 /* ---------- 사용 안내 팝업 ---------- */
 function showGuide(force){
@@ -1054,7 +1109,7 @@ function openDoc(url,title){$('#docT').textContent=title||'안내';const o=$('#d
 function closeDoc(){$('#docOv').classList.remove('on');const f=$('#docF');if(f)f.remove();syncHist()}
 $('#docClose').onclick=()=>{if(H.pushed)history.back();else closeDoc()};
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-pdoc]');if(!a)return;e.preventDefault();openDoc(a.href,'개인정보처리방침')});
-function fmt(c){return `${dstr(c.createdAt)} · ${(c.durationMs/1000).toFixed(1)}초 · ${c.degrees!=null?c.degrees+'°':'시간 가이드'} · ${(c.size/1048576).toFixed(1)}MB`}
+function fmt(c){const k=kindOf(c);return `${dstr(c.createdAt)} · ${k==='photo'?'사진':`${(c.durationMs/1000).toFixed(1)}초 · ${k==='video'?'일반 영상':c.degrees!=null?c.degrees+'°':'시간 가이드'}`} · ${(c.size/1048576).toFixed(1)}MB`}
 
 /* ---------- 재생 화면 ---------- */
 function play(c){
@@ -1062,12 +1117,13 @@ function play(c){
   const loc=srv?clips.find(l=>l.remoteId===srv.id):c;
   const own=srv?srv.uid===FB.uid:true;
   const src=loc&&loc.blob?blobUrl(loc):srv&&okUrl(srv.url)?srv.url:'';
-  sheet(`<h2>${own?'내 360° 영상':esc(srv.nick)+'님의 360° 영상'}</h2><video src="${esc(src)}" controls playsinline autoplay></video>
+  const kl=KLBL[kindOf(srv||c)];
+  sheet(`<h2>${own?'내 '+kl:esc(srv.nick)+'님의 '+kl}</h2>${mediaHtml(srv||c,src,'controls playsinline autoplay')}
    ${srv?statsHtml(srv):''}
    <div class="meta">${srv&&!own?'올린 사람 <b>'+esc(srv.nick)+'</b> · ':''}${esc(fmt(srv||c))}</div>
    ${srv&&srv.expireAt?`<div class="meta">${esc(new Date(srv.expireAt).toLocaleDateString('ko-KR'))}에 자동 삭제돼요</div>`:''}
    ${own&&srv?`<h2 style="font-size:16px;margin-top:12px">공개 범위</h2>${visPicker(srv.vis)}<div class="toast" id="visMsg"></div>`:''}
-   ${own&&!srv?`<div class="note">아직 이 폰에만 있는 영상이에요. 등재하면 공개 범위를 고르고 링크도 보낼 수 있어요.</div><div class="row"><button class="pri" id="reg">등재하기</button></div>`:''}
+   ${own&&!srv?`<div class="note">아직 이 폰에만 있는 ${kl}이에요. 등재하면 공개 범위를 고르고 링크도 보낼 수 있어요.</div><div class="row"><button class="pri" id="reg">등재하기</button></div>`:''}
    ${own?`<div class="row"><button class="pri" id="hia" style="background:#e62429">${BRAND.ko} 링크 보내기</button></div>`:''}
    <div class="row">${loc&&loc.blob?'<button class="sec" id="dl" style="line-height:1.25">기기에<br>내보내기</button>':''}${own||isAdmin()?`<button class="del" id="rm">${own?'삭제':'관리자 삭제'}</button>`:''}<button class="pri" id="cl">닫기</button></div>`);
   $('#cl').onclick=closeSheet;
@@ -1078,15 +1134,15 @@ function play(c){
   if($('#rm'))$('#rm').onclick=async()=>{const b=$('#rm');if(!b.dataset.c){b.dataset.c=1;b.textContent='한 번 더 누르면 완전 삭제';return}
     b.disabled=true;try{if(srv)await delClip(srv);if(loc){await DB.del(loc.id);if(urls.has(loc.id)){URL.revokeObjectURL(urls.get(loc.id));urls.delete(loc.id)}}
       if(srv){FB.mine=FB.mine.filter(x=>x.id!==srv.id);FB.all=FB.all.filter(x=>x.id!==srv.id)}closeSheet();await loadClips()}catch(e){b.disabled=false;b.textContent='삭제 실패: '+(e.code||e.message)}};
-  if($('#dl'))$('#dl').onclick=async()=>{const f=new File([loc.blob],`360_${loc.id}.${extOf(loc.mime)}`,{type:loc.mime});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'360° 영상'});return}catch(e){if(e.name==='AbortError')return}}
+  if($('#dl'))$('#dl').onclick=async()=>{const f=new File([loc.blob],isPhoto(loc)?`hereiam_${loc.id}.jpg`:`${kindOf(loc)==='video'?'hereiam':'360'}_${loc.id}.${extOf(loc.mime)}`,{type:loc.mime});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:kl});return}catch(e){if(e.name==='AbortError')return}}
     const a=document.createElement('a');a.href=blobUrl(loc);a.download=f.name;document.body.appendChild(a);a.click();a.remove()};
 }
-const tile=c=>`<button data-id="${esc(c.id)}" data-s="${c.server?1:0}"><img alt="" src="${esc(safeThumb(c.thumb))}">${esc(new Date(c.createdAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}<br><span class="vbadge v-${c.server?c.vis:'local'}">${c.server?VIS[c.vis]:'폰에만 있음'}</span></button>`;
+const tile=c=>`<button data-id="${esc(c.id)}" data-s="${c.server?1:0}"><img alt="" src="${esc(safeThumb(c.thumb))}">${esc(new Date(c.createdAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}${kindOf(c)==='360'?'':' · '+KLBL[kindOf(c)]}<br><span class="vbadge v-${c.server?c.vis:'local'}">${c.server?VIS[c.vis]:'폰에만 있음'}</span></button>`;
 function listSheet(){
   if(!loggedIn())return needLogin('내 촬영 목록은 로그인하면 볼 수 있어요.');
   const mine=[...FB.mine.filter(alive),...clips.filter(c=>!c.remoteId)].sort((a,b)=>b.createdAt-a.createdAt);
-  sheet(`<h2>내 촬영 (${mine.length})</h2>${mine.length?'<p class="meta">눌러서 보고, 공개 범위를 바꾸거나 링크를 보낼 수 있어요.</p>':'<p class="meta">아직 촬영한 영상이 없어요.</p>'}<div class="list">${mine.map(tile).join('')}</div>
+  sheet(`<h2>내 촬영 (${mine.length})</h2>${mine.length?'<p class="meta">눌러서 보고, 공개 범위를 바꾸거나 링크를 보낼 수 있어요.</p>':'<p class="meta">아직 촬영한 영상·사진이 없어요.</p>'}<div class="list">${mine.map(tile).join('')}</div>
   <div class="row">${mine.length?'<button class="rbtn" id="rtBtn">경로 이어보기</button>':''}<button class="pri" id="cl">닫기</button></div>`);
   $('#cl').onclick=closeSheet;if($('#rtBtn'))$('#rtBtn').onclick=routeSheet;
   document.querySelectorAll('.list button').forEach(b=>b.onclick=()=>{const c=b.dataset.s==='1'?FB.mine.find(x=>x.id===b.dataset.id):clips.find(x=>x.id===b.dataset.id);if(!c)return;mapApi&&mapApi.go(c);play(c)});
@@ -1248,7 +1304,7 @@ async function openRoute(list,demo,opt={}){
   RT={list,i:-1,demo,anim:0,map:null,opt};
   $('#rDemo').hidden=true;$('#rTitle').hidden=!(opt.label||opt.title);$('#rTitle').textContent=opt.label||opt.title||'';$('#rShare').hidden=!!opt.shared;$('#route').classList.add('on');syncHist();
   $('#rtrack').innerHTML=list.map((c,i)=>`<div class="rcard" data-i="${i}"><img alt="" src="${esc(safeThumb(c.thumb))}"><span class="rn">${i+1}</span><span class="rp"></span><span class="rpz">▶</span></div>`).join('');
-  $('#rtrack').querySelectorAll('.rcard').forEach(el=>el.onclick=()=>{const k=+el.dataset.i;if(k!==RT.i)return routeGo(k,k!==RT.i+1);const v=$('#rv');if(!v)return;if(v.paused)v.play().catch(()=>{});else v.pause()});
+  $('#rtrack').querySelectorAll('.rcard').forEach(el=>el.onclick=()=>{const k=+el.dataset.i;if(k!==RT.i)return routeGo(k,k!==RT.i+1);const v=$('#rv');if(!v||v.tagName!=='VIDEO')return;if(v.paused)v.play().catch(()=>{});else v.pause()});
   RT.map=await routeMap(list);if(!RT)return;RT.map.relayout();
   routeGo(0,false);
 }
@@ -1267,14 +1323,19 @@ function routeGo(i,jump){
   const tr=$('#rtrack'),cards=[...tr.children];const old=$('#rv');if(old){old.pause();old.remove()}
   cards.forEach((el,k)=>{el.classList.toggle('on',k===i);el.classList.remove('paused');el.querySelector('.rp').style.width='0'});
   const card=cards[i];tr.style.transform=`translateX(${$('#rwrap').clientWidth/2-(card.offsetLeft+card.offsetWidth/2)}px)`;
-  const v=document.createElement('video');v.id='rv';v.playsInline=true;v.setAttribute('playsinline','');v.src=routeSrc(c);card.appendChild(v);
   const bar=card.querySelector('.rp');
+  if(isPhoto(c)){ // 사진은 4초 보여 주고 다음으로
+    const im=document.createElement('img');im.id='rv';im.src=routeSrc(c);im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover';card.appendChild(im);
+    const t0=performance.now(),D=4000;im.pause=()=>{};
+    const st=t=>{if(!RT||RT.i!==i||!im.isConnected)return;const k=Math.min(1,(t-t0)/D);bar.style.width=(100*k)+'%';if(k<1)requestAnimationFrame(st);else if(RT.i<RT.list.length-1)routeGo(RT.i+1,false)};
+    requestAnimationFrame(st);return}
+  const v=document.createElement('video');v.id='rv';v.playsInline=true;v.setAttribute('playsinline','');v.src=routeSrc(c);card.appendChild(v);
   v.ontimeupdate=()=>{if(v.duration)bar.style.width=(100*v.currentTime/v.duration)+'%'};
   v.onpause=()=>card.classList.add('paused');v.onplay=()=>card.classList.remove('paused');
   v.onended=()=>{card.classList.remove('paused');if(RT&&RT.i<RT.list.length-1)routeGo(RT.i+1,false)};
   v.play().catch(()=>card.classList.add('paused'));
 }
-function closeRoute(){if(!RT)return;cancelAnimationFrame(RT.anim);try{RT.map&&RT.map.destroy&&RT.map.destroy()}catch(e){}RT=null;const v=$('#rv');if(v){v.pause();v.removeAttribute('src');v.load();v.remove()}$('#route').classList.remove('on');$('#rmap').innerHTML='';$('#rtrack').innerHTML='';syncHist()}
+function closeRoute(){if(!RT)return;cancelAnimationFrame(RT.anim);try{RT.map&&RT.map.destroy&&RT.map.destroy()}catch(e){}RT=null;const v=$('#rv');if(v){if(v.tagName==='VIDEO'){v.pause();v.removeAttribute('src');v.load()}v.remove()}$('#route').classList.remove('on');$('#rmap').innerHTML='';$('#rtrack').innerHTML='';syncHist()}
 {let sx=null,sy=0;const w=$('#rwrap');w.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
  w.addEventListener('touchend',e=>{if(sx==null||!RT)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))dx<0?routeGo(RT.i+1,false):routeGo(RT.i-1,true)})}
 addEventListener('resize',()=>{if(RT&&RT.i>=0){const c=$('#rtrack').children[RT.i];if(c)$('#rtrack').style.transform=`translateX(${$('#rwrap').clientWidth/2-(c.offsetLeft+c.offsetWidth/2)}px)`}});
@@ -1307,7 +1368,7 @@ async function makeRouteSend(ok,title,btn){
   try{
     const {F}=FB;const srvs=[...new Set(ok.map(mySrv))];
     for(const s of srvs)if(s.vis==='private'){await F.updateDoc(F.doc(FB.db,'clips',s.id),{vis:'link'});s.vis='link'}
-    const items=ok.map(c=>{const s=mySrv(c);return{url:s.url,thumb:safeThumb(c.thumb||s.thumb),lat:+c.lat,lng:+c.lng,at:+c.createdAt||Date.now()}});
+    const items=ok.map(c=>{const s=mySrv(c);return{url:s.url,k:kindOf(s),thumb:safeThumb(c.thumb||s.thumb),lat:+c.lat,lng:+c.lng,at:+c.createdAt||Date.now()}});
     const exp=Math.min(...srvs.map(s=>s.expireAt||expireFrom(Date.now())));
     const id=rid();
     await F.setDoc(F.doc(FB.db,'routes',id),{uid:FB.uid,nick:FB.profile.nick,title,items,dist:Math.round(routeLen(ok)),createdAt:Date.now(),expireAt:exp,views:0});
@@ -1326,7 +1387,7 @@ async function showRouteLanding(id){
   let d=null;try{const snap=await FB.F.getDoc(FB.F.doc(FB.db,'routes',id));d=snap.exists()?snap.data():null}catch(e){}
   if(d&&d.expireAt&&d.expireAt<Date.now())d=null;
   const cta=`<a class="ctaBox" href="${esc(!NATIVE&&isAndroid?appIntent('',APP_URL):APP_URL)}">${LOGO}<div><strong>나도 경로 만들어 보기</strong>360° 영상으로 다닌 길을 이어 보여 줘요</div><em>›</em></a>`;
-  const items=d&&Array.isArray(d.items)?d.items.filter(x=>x&&okUrl(x.url)&&isFinite(x.lat)&&isFinite(x.lng)).slice(0,30).map(x=>({shared:1,url:x.url,thumb:x.thumb,lat:+x.lat,lng:+x.lng,createdAt:+x.at})):[];
+  const items=d&&Array.isArray(d.items)?d.items.filter(x=>x&&okUrl(x.url)&&isFinite(x.lat)&&isFinite(x.lng)).slice(0,30).map(x=>({shared:1,url:x.url,kind:['360','video','photo'].includes(x.k)?x.k:'',thumb:x.thumb,lat:+x.lat,lng:+x.lng,createdAt:+x.at})):[];
   if(items.length<1){w.innerHTML=`<div class="brand">${LOGO}</div><h2>경로를 찾을 수 없어요</h2><p class="when">보관 기간이 지나 삭제됐거나, 보낸 사람이 지웠어요.</p>${cta}`;return}
   const nick=String(d.nick||'').slice(0,20),title=String(d.title||'').slice(0,40);
   const th=safeThumb(items[0].thumb);
@@ -1401,14 +1462,17 @@ $('#meBtn').onclick=()=>{$('#results').style.display='none';if(pos&&mapApi)mapAp
 /* ---------- wire ---------- */
 function appSheet(){
   if(isIOS){sheet(`<h2>아이폰 앱은 준비 중이에요</h2><p class="meta">곧 앱으로 촬영할 수 있게 할게요. 그때까지는 웹에서 촬영할 수 있어요.</p><div class="row"><button class="sec" id="cl">닫기</button><button class="pri" id="webRec">웹에서 촬영하기</button></div>`);
-    $('#cl').onclick=closeSheet;$('#webRec').onclick=()=>{closeSheet();ready()?openCapture():needLogin('360° 촬영을 하려면 먼저 로그인해 주세요.')};return}
+    $('#cl').onclick=closeSheet;$('#webRec').onclick=()=>{closeSheet();ready()?openCapture('360'):needLogin('360° 촬영을 하려면 먼저 로그인해 주세요.')};return}
   sheet(`<h2>360° 촬영은 앱에서 해요</h2><p class="meta">${BRAND.ko} 앱을 설치하면 1배율 렌즈와 회전 센서를 정확하게 써서 더 고르게 찍을 수 있어요. 받은 링크 보기는 지금처럼 웹에서도 돼요.</p>
   ${isAndroid?`<div class="row"><a class="pri btnA" href="${esc(appIntent('',APK_URL))}">앱으로 촬영하기</a></div><p class="meta">앱이 있으면 바로 열리고, 없으면 설치 파일을 내려받아요. 내려받은 파일을 눌러 설치해 주세요("출처를 알 수 없는 앱"은 허용).</p>`:`<p class="meta">안드로이드 휴대폰에서 이 페이지를 열어 앱을 설치해 주세요.</p>`}
   <div class="row"><button class="sec" id="cl">닫기</button></div>`);$('#cl').onclick=closeSheet;
 }
-$('#startBtn').onclick=()=>!NATIVE?appSheet():ready()?openCapture():needLogin('360° 촬영을 하려면 먼저 로그인해 주세요.');
+$('#startBtn').onclick=()=>!NATIVE?appSheet():ready()?openCapture('360'):needLogin('360° 촬영을 하려면 먼저 로그인해 주세요.');
+$('#freeBtn').onclick=()=>ready()?openCapture('free'):needLogin('촬영을 하려면 먼저 로그인해 주세요.');
+document.querySelectorAll('#fsw button').forEach(b=>b.onclick=()=>{if(!run)setFree(b.dataset.f)});
 $('#closeCam').onclick=closeCapture;
-$('#recBtn').onclick=()=>{if(run&&run.recording)stopRec(false);else if(!run)startRec()};
+$('#recBtn').onclick=()=>{if(CAP.mode==='free'){if(run&&run.recording){if(performance.now()-run.t0>800)stopRec(false)}else if(!run)CAP.f==='photo'?takePhoto():startFree();return}
+  if(run&&run.recording)stopRec(false);else if(!run)startRec()};
 $('#camSel').onchange=async e=>{LS.set('camId',e.target.value);try{await openCam(e.target.value)}catch(err){hint('카메라 전환 실패','bad')}};
 $('#aud').onchange=async()=>{if(stream){const id=stream.getVideoTracks()[0].getSettings().deviceId;try{await openCam(id)}catch(e){hint('마이크를 열 수 없어요','bad')}}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run&&run.recording)stopRec(false)});
