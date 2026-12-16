@@ -49,7 +49,7 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 .linkBox{font-size:14px;word-break:break-all;background:#f2f5f7;border-radius:12px;padding:10px 12px;margin:8px 0}
 .openApp{display:block;margin:10px 0 0;padding:10px 14px;border-radius:14px;background:#13202b;color:#fff;text-decoration:none;font-size:14px;text-align:center}.openApp b{color:#ffcf4a}
 .btnA{display:block;text-align:center;text-decoration:none;padding:14px;border-radius:14px;flex:1}
-#intro{position:fixed;inset:0;z-index:5000;background:#e9ece6;transition:opacity .45s}#intro.end{opacity:0;pointer-events:none}#imap,#icv{position:absolute!important;inset:0;width:100%;height:100%}#imap{z-index:0;isolation:isolate}#icv{z-index:1}#iskip{position:absolute;top:calc(var(--sat) + 12px);right:12px;z-index:3;background:#0c1e2c73;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-size:13px;min-height:0}
+#intro{position:fixed;inset:0;z-index:5000;background:radial-gradient(circle at 50% 50%,#B7DCF7,#8AC4F1 75%);transition:opacity .45s}#intro.end{opacity:0;pointer-events:none}#imap,#icv{position:absolute!important;inset:0;width:100%;height:100%}#imap{z-index:0;isolation:isolate}#icv{z-index:1}#iskip{position:absolute;top:calc(var(--sat) + 12px);right:12px;z-index:3;background:#0c1e2c73;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-size:13px;min-height:0}
 #land{position:fixed;inset:0;z-index:2000;background:#f4f1ea;color:#13202b;overflow:auto;display:none}
 #land.on{display:block}
 .lw{max-width:520px;margin:0 auto;padding:calc(var(--sat) + 18px) 16px calc(var(--sab) + 28px)}
@@ -198,6 +198,8 @@ input[type=date],input[type=tel]{font-size:16px;width:100%;min-height:44px;borde
 </style>
 </head>
 <body>
+<div id="intro"><div id="imap"></div><canvas id="icv"></canvas><button id="iskip">건너뛰기</button></div>
+<script>{const e=document.getElementById('intro');if(/[?&](r|nointro)\b/.test(location.search))e.remove();else setTimeout(()=>{if(!e.dataset.on)e.remove()},5000)}</script>
 <div id="map"></div>
 <div class="top"><div class="r1"><h1><!--BRAND-LOGO--><span class="ci"><svg class="ciS" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="#2DE3A3" stroke-opacity=".35" stroke-width="8" stroke-linecap="round" stroke-dasharray="212 39" transform="rotate(-60 50 50)"/><circle cx="50" cy="50" r="40" fill="none" stroke="#2DE3A3" stroke-width="8" stroke-linecap="round" stroke-dasharray="178 73.3" transform="rotate(-60 50 50)"/><polygon points="40.6,10.1 29.4,7.7 35.6,20.3" fill="#2DE3A3" stroke="#2DE3A3" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 3)"><path d="M50 24 C40 24 33 31.5 33 41 C33 53 50 70 50 70 C50 70 67 53 67 41 C67 31.5 60 24 50 24 Z" fill="#FF5A64"/><polygon points="45.5,34.5 45.5,47.5 56.5,41" fill="#0C1E2C" stroke="#0C1E2C" stroke-width="1.5" stroke-linejoin="round"/></g><circle cx="11.4" cy="39.6" r="9.5" fill="#0C1E2C" stroke="#2DE3A3" stroke-width="3.5"/><circle cx="11.4" cy="39.6" r="4.5" fill="#2DE3A3"/></svg><span class="ciT"><b>나는여기</b><small><i>Hello!</i> Here, I am</small></span></span><!--/BRAND-LOGO--></h1><button class="ib" id="listBtn">내 촬영 <b id="n"></b></button><button class="ib" id="acctBtn">로그인</button><button class="ib gear" id="setBtn" aria-label="관리자 설정" hidden>⚙</button></div>
 <form class="r2" id="sf"><div class="sbox"><input id="q" type="search" placeholder="지역·장소 검색" enterkeyhint="search" autocomplete="off"><button type="submit" class="mag" aria-label="검색"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></div><button class="ib bdb" type="button" id="boardBtn">게시판</button><button class="ib" type="button" id="meBtn" aria-label="내 위치로">내 위치</button></form>
@@ -236,7 +238,6 @@ input[type=date],input[type=tel]{font-size:16px;width:100%;min-height:44px;borde
 
 <div class="ov" id="guide"><div class="scrim"></div><div class="sheet" id="gsheet"></div></div>
 <div id="land"><div class="lw" id="lw"></div></div>
-<div id="intro" hidden><div id="imap"></div><canvas id="icv"></canvas><button id="iskip">건너뛰기</button></div>
 <div id="route"><div id="rmap"></div><span class="rdemo" id="rDemo" hidden>가상 경로 (테스트)</span><span class="rtitle" id="rTitle" hidden></span><button id="rClose">닫기</button>
  <div class="rbot"><div id="rwrap"><div class="rtrack" id="rtrack"></div></div>
   <div class="rbar"><button class="sec" id="rPrev" aria-label="이전 영상">◀</button><div class="ri" id="rInfo"></div><button class="sec" id="rNext" aria-label="다음 영상">▶</button><button id="rShare">카톡<br>보내기</button></div></div></div>
@@ -281,18 +282,18 @@ function bank(W,H){const r=rng(71),p=[],cx=W/2,cy=H/2,k=W/360;for(let j=0;j<7;j+
 function wcloud(ctx,x,y,s,a,t,ph){if(a<=0)return;ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);ctx.scale(s,s);
  for(const[oy,c]of[[10,'rgba(170,196,226,.4)'],[0,'#fff']]){ctx.fillStyle=c;ctx.beginPath();PUFFS.forEach(([px,py,pr],i)=>{const r=pr*(1+.09*Math.sin(t*2.6+ph+i*1.7)),qx=px+2.5*Math.sin(t*1.9+ph+i);ctx.moveTo(qx+r,py+oy);ctx.arc(qx,py+oy,r,0,7)});ctx.fill()}
  ctx.restore()}
-const FLY=Array.from({length:16},(_,i)=>{const r=rng(200+i),a=r()*6.28,d=60+r()*220;return{ox:Math.cos(a)*d,oy:Math.sin(a)*d*1.5,z0:.4+i*.17,s:.9+r()*.7}});
-const COVER=2.3;
+const FLY=Array.from({length:36},(_,i)=>{const r=rng(200+i),a=r()*6.28,d=50+r()*230,u=i/36;return{ox:Math.cos(a)*d,oy:Math.sin(a)*d*1.5,z0:.4+5*Math.sqrt(u),s:.8+r()*.6+u*.9}});
+const COVER=2.6;
 /* cv: canvas. o.under(ctx,W,H): draws the map under the clouds when there is no real map behind (preview).
    o.wait: text while waiting for the location. o.onEnd(): fade-out begins. o.onDone(): finished. */
 function create(cv,o={}){
  const ctx=cv.getContext('2d');let W=0,H=0,L=null,R=null,E=null,pinOn=false,t0=null,raf=0,ft=null,done=false;
  const size=()=>{const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth||360;H=cv.clientHeight||740;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);L=bank(W,H)};
- if(!MAP)MAP=makeMap();size();
+ if(!MAP)MAP=makeMap();size();addEventListener('resize',()=>{if(!done)size()});
  function drawCover(t){const cx=W/2,cy=H/2,D=Math.max(W,H),out=R!=null&&t>=R;
-  const fa=out?1-seg(t,R+.05,R+.4):seg(t,1.95,COVER);
+  const fa=out?1-seg(t,R+.05,R+.4):seg(t,2.2,COVER);
   if(fa>0){const g=ctx.createRadialGradient(cx,cy,30,cx,cy,D*.7);g.addColorStop(0,'#FFFFFF');g.addColorStop(1,'#DDE8F3');ctx.save();ctx.globalAlpha=fa;ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore()}
-  for(const c of L){const ki=eo(seg(t,1.25+c.d,1.95+c.d)),dx=Math.cos(c.a),dy=Math.sin(c.a);if(ki<=0)continue;
+  for(const c of L){const ki=eo(seg(t,.5+c.d*2.2,1.4+c.d*2.2)),dx=Math.cos(c.a),dy=Math.sin(c.a);if(ki<=0)continue;
    const ko=out?eio(seg(t,R+c.d*.35,R+c.d*.35+.9)):0;if(ko>=1)continue;
    const dist=(1-ki)*140+ko*D*.95,wx=4*Math.sin(t*1.3+c.ph),wy=3*Math.cos(t*1.1+c.ph);
    wcloud(ctx,c.x+dx*dist+wx,c.y+dy*dist+wy,c.s*lerp(.4,1,ki)*(1+ko*.6),ki*(1-seg(ko,.55,1)),t,c.ph)}}
@@ -300,7 +301,7 @@ function create(cv,o={}){
   ctx.clearRect(0,0,W,H);const cx=W/2,cy=H/2;
   const covered=t>=COVER&&(R==null||t<R+.05);
   if(t<COVER+.05){ // descent
-   const zp=eio(seg(t,0,2.8)),sc=.16*Math.pow(1/.16,zp*.85);
+   const zp=eio(seg(t,0,3.1)),sc=.16*Math.pow(1/.16,zp*.85);
    ctx.save();ctx.translate(cx,cy);ctx.rotate((1-zp)*.9);ctx.scale(sc,sc);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)ctx.drawImage(MAP,-800+i*1600,-800+j*1600);ctx.restore();
    const hz=Math.pow(1-zp,1.3),g=ctx.createRadialGradient(cx,cy,40,cx,cy,Math.max(W,H)*.75);
    g.addColorStop(0,`rgba(170,215,248,${hz*.55+.1})`);g.addColorStop(1,`rgba(120,190,245,${Math.min(1,hz*1.05+.15)})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
@@ -1418,7 +1419,7 @@ RAWKEY=skey||'';
 /* ---------- 인트로: 구름 타고 내 위치로 (앱 첫 화면·받은 링크) ---------- */
 const INTRO=(()=>{let fx=null,set=false;
  function begin(mode){try{if(QS.has('nointro')||!$('#intro'))return;
-  const el=$('#intro');el.hidden=false;const sat=parseFloat(getComputedStyle($('#iskip')).top)||12;
+  const el=$('#intro');el.dataset.on=1;const sat=parseFloat(getComputedStyle($('#iskip')).top)||12;
   fx=IntroFX.create($('#icv'),{wait:mode==='app'?'내 위치를 찾고 있어요…':'위치를 불러오는 중…',top:sat-12,onEnd:()=>el.classList.add('end'),onDone:()=>{el.remove();fx=null}});
   $('#iskip').onclick=()=>fx&&fx.skip();fx.start()}catch(e){console.warn('intro',e);fx=null;const el=$('#intro');if(el)el.remove()}}
  function fail(){if(fx&&!set){set=true;fx.ready(false)}}
