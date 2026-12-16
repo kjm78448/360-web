@@ -108,7 +108,11 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 .ntc{background:#f1f5f8;border-radius:12px;padding:12px;margin:8px 0}.ntc b{display:block;font-size:15px;color:#13202b}.ntc small{color:#5a6a76;font-size:12px}.ntc p{margin:6px 0 0;font-size:14px;color:#13202b;line-height:1.5;word-break:keep-all}
 .nk{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;margin-bottom:4px;background:#13202b;color:#fff}.nk-event{background:#12a37a}
 .shp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.shp button{background:#f1f5f8;border-radius:12px;padding:8px;font-size:14px;font-weight:700;color:#13202b}.shp svg{display:block;width:100%;height:auto}
-.ib.bdb{width:64px}
+.tl{background:none;box-shadow:none;color:#fff;font-size:15px;font-weight:700;min-height:44px;height:44px;padding:0 7px;border-radius:10px;white-space:nowrap;flex:none;text-shadow:0 1px 4px #000c}.tl:active{background:#ffffff26}
+.ib.me3d{width:auto;display:inline-flex;align-items:center;gap:4px;padding:0 12px 0 10px;font-weight:700;background:linear-gradient(#ffffff,#e4ebf0);border:1px solid #c7d2da;box-shadow:inset 0 1px 0 #fff,0 3px 0 #a9b7c2,0 6px 12px #0005;transition:transform .08s,box-shadow .08s}.ib.me3d svg{color:#1a73e8}.ib.me3d:active{transform:translateY(3px);box-shadow:inset 0 1px 0 #fff,0 0 0 #a9b7c2,0 2px 5px #0005}
+.tabSheet{display:flex;flex-direction:column;max-height:calc(88vh - 32px - var(--sab));min-height:calc(66vh - 32px - var(--sab))}.tabSheet .tbody{flex:1;min-height:0;overflow:auto;margin:0 -16px;padding:0 16px}.tabSheet .tfoot{flex:none;padding-top:2px}
+.list button.sel img{outline:3px solid #e62429;outline-offset:-3px;opacity:.7}.list button .ck{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#0006;display:none;place-items:center;color:transparent;font-weight:800;font-size:14px;box-shadow:0 1px 4px #0008}
+.selMode .list button .ck{display:grid}.list button.sel .ck{background:#e62429;color:#fff}.recList button{position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.recList img{pointer-events:none;-webkit-user-drag:none}
 .btabs{display:flex;gap:6px;margin:4px 0 10px}.btabs button{flex:1;background:#f1f5f8;color:#13202b;border-radius:10px;padding:9px 4px;font-size:14px;font-weight:700;min-height:0}.btabs button.on{background:#13202b;color:#fff}
 .faq details{background:#f1f5f8;border-radius:12px;margin:8px 0;padding:0 12px}.faq summary{padding:12px 0;font-weight:700;font-size:14px;color:#13202b;cursor:pointer}.faq details p{margin:0 0 12px;font-size:14px;line-height:1.55;color:#33434f;word-break:keep-all}
 .rbtn{background:#e62429!important;color:#fff!important;font-weight:800!important}
@@ -141,7 +145,7 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 .bottom{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(var(--sab) + 16px);z-index:500;display:flex;flex-direction:column;gap:8px;align-items:center}
 #status{font-size:13px;background:#0b1d2acc;padding:4px 10px;border-radius:10px;max-width:100%;text-align:center}
 #shoot{display:flex;gap:10px;width:100%;max-width:420px}#shoot button{flex:1 1 0;min-width:0;min-height:60px;font-size:17px;font-weight:800;box-shadow:0 6px 20px #0006;padding:0 8px;line-height:1.15}
-#startBtn{background:var(--acc);color:#04231a}#freeBtn{background:#fff;color:#0C1E2C}#shoot small{display:block;font-size:11.5px;font-weight:600;opacity:.75;margin-top:2px}
+#startBtn{background:var(--acc);color:#04231a;box-shadow:inset 0 0 0 4px var(--acc),inset 0 0 0 5px #13a676,0 6px 20px #0006!important}#freeBtn{background:#fff;color:#0C1E2C;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 5px #b9c4cc,0 6px 20px #0006!important}#shoot small{display:block;font-size:11.5px;font-weight:600;opacity:.75;margin-top:2px}
 .thumbPin{width:54px;height:54px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 10px #0008;overflow:hidden;background:#333;position:relative}
 .thumbPin.shared{border-color:#2ee6a6}.thumbPin.linkv{border-color:#5aa9ff}.thumbPin.local{border-style:dashed}.thumbPin.other{border-color:#ffb020}
 .thumbPin img{width:100%;height:100%;object-fit:cover;display:block}
@@ -210,8 +214,8 @@ input[type=date],input[type=tel]{font-size:16px;width:100%;min-height:44px;borde
 <div id="intro"><div id="imap"></div><canvas id="icv"></canvas><button id="iskip">건너뛰기</button></div>
 <script>{const e=document.getElementById('intro');if(/[?&](r|nointro)\b/.test(location.search))e.remove();else setTimeout(()=>{if(!e.dataset.on)e.remove()},5000)}</script>
 <div id="map"></div>
-<div class="top"><div class="r1"><h1><!--BRAND-LOGO--><span class="ci"><svg class="ciS" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="#2DE3A3" stroke-opacity=".35" stroke-width="8" stroke-linecap="round" stroke-dasharray="212 39" transform="rotate(-60 50 50)"/><circle cx="50" cy="50" r="40" fill="none" stroke="#2DE3A3" stroke-width="8" stroke-linecap="round" stroke-dasharray="178 73.3" transform="rotate(-60 50 50)"/><polygon points="40.6,10.1 29.4,7.7 35.6,20.3" fill="#2DE3A3" stroke="#2DE3A3" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 3)"><path d="M50 24 C40 24 33 31.5 33 41 C33 53 50 70 50 70 C50 70 67 53 67 41 C67 31.5 60 24 50 24 Z" fill="#FF5A64"/><polygon points="45.5,34.5 45.5,47.5 56.5,41" fill="#0C1E2C" stroke="#0C1E2C" stroke-width="1.5" stroke-linejoin="round"/></g><circle cx="11.4" cy="39.6" r="9.5" fill="#0C1E2C" stroke="#2DE3A3" stroke-width="3.5"/><circle cx="11.4" cy="39.6" r="4.5" fill="#2DE3A3"/></svg><span class="ciT"><b>나는여기</b><small><i>Hello!</i> Here, I am</small></span></span><!--/BRAND-LOGO--></h1><button class="ib" id="listBtn">내 촬영 <b id="n"></b></button><button class="ib" id="acctBtn">로그인</button><button class="ib gear" id="setBtn" aria-label="관리자 설정" hidden>⚙</button></div>
-<form class="r2" id="sf"><div class="sbox"><input id="q" type="search" placeholder="지역·장소 검색" enterkeyhint="search" autocomplete="off"><button type="submit" class="mag" aria-label="검색"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></div><button class="ib bdb" type="button" id="boardBtn">게시판</button><button class="ib" type="button" id="meBtn" aria-label="내 위치로">내 위치</button></form>
+<div class="top"><div class="r1"><h1><!--BRAND-LOGO--><span class="ci"><svg class="ciS" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="#2DE3A3" stroke-opacity=".35" stroke-width="8" stroke-linecap="round" stroke-dasharray="212 39" transform="rotate(-60 50 50)"/><circle cx="50" cy="50" r="40" fill="none" stroke="#2DE3A3" stroke-width="8" stroke-linecap="round" stroke-dasharray="178 73.3" transform="rotate(-60 50 50)"/><polygon points="40.6,10.1 29.4,7.7 35.6,20.3" fill="#2DE3A3" stroke="#2DE3A3" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 3)"><path d="M50 24 C40 24 33 31.5 33 41 C33 53 50 70 50 70 C50 70 67 53 67 41 C67 31.5 60 24 50 24 Z" fill="#FF5A64"/><polygon points="45.5,34.5 45.5,47.5 56.5,41" fill="#0C1E2C" stroke="#0C1E2C" stroke-width="1.5" stroke-linejoin="round"/></g><circle cx="11.4" cy="39.6" r="9.5" fill="#0C1E2C" stroke="#2DE3A3" stroke-width="3.5"/><circle cx="11.4" cy="39.6" r="4.5" fill="#2DE3A3"/></svg><span class="ciT"><b>나는여기</b><small><i>Hello!</i> Here, I am</small></span></span><!--/BRAND-LOGO--></h1><button class="tl" type="button" id="boardBtn">공지</button><button class="tl" type="button" id="acctBtn">로그인</button></div>
+<form class="r2" id="sf"><div class="sbox"><input id="q" type="search" placeholder="지역·장소 검색" enterkeyhint="search" autocomplete="off"><button type="submit" class="mag" aria-label="검색"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></div><button class="ib me3d" type="button" id="meBtn" aria-label="내 위치로"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>내 위치</button></form>
 <div id="results"></div></div>
 <div id="grp"></div>
 <div class="bottom"><div class="legend" id="legend" style="display:none"><span><i style="background:#2ee6a6"></i>내 공개</span><span><i style="background:#5aa9ff"></i>링크 전용</span><span><i style="background:#fff"></i>나만/폰</span><span><i style="background:#ffb020"></i>다른 사람</span></div><div id="status">위치를 찾는 중…</div><div id="shoot"><button id="startBtn">360° 촬영<small>제자리에서 한 바퀴</small></button><button id="freeBtn">일반 촬영<small>10초 영상 · 사진</small></button></div></div>
@@ -651,9 +655,7 @@ function pins(){
   return[...m.values()];
 }
 function updTop(){
-  $('#acctBtn').textContent=loggedIn()?'내 정보':'로그인';
-  $('#setBtn').hidden=!isAdmin();
-  $('#n').textContent=loggedIn()?FB.mine.filter(alive).length+clips.filter(c=>!c.remoteId).length:'';
+  $('#acctBtn').textContent=loggedIn()?'내정보':'로그인';
 }
 // 30m 안의 영상은 한 핀으로 묶고, 누르면 옆에 목록 창
 function groups(list){
@@ -817,18 +819,25 @@ function signupSheet(){
     try{$('#pOk').disabled=true;await FB.F.setDoc(FB.F.doc(FB.db,'users',FB.uid),d,{merge:true});FB.profile={...(FB.profile||{}),...d};LS.set('nick',d.nick);closeSheet();render();status(`${d.nick}님, ${edit?'저장했어요':'가입을 환영해요'}`)}
     catch(e){$('#pOk').disabled=false;err('저장 실패: '+(e.code||e.message))}};
 }
-function acctSheet(){
+let ATAB='info';
+const tabBar=(T,cur,attr)=>`<div class="btabs">${Object.keys(T).map(k=>`<button data-${attr}="${k}" class="${k===cur?'on':''}">${T[k]}</button>`).join('')}</div>`;
+function acctSheet(tab){
   if(!loggedIn())return loginSheet();
   if(!ready())return signupSheet();
+  if(typeof tab==='string')ATAB=tab;
+  if(ATAB==='admin'&&!isAdmin())ATAB='info';
+  const tabs=tabBar(isAdmin()?{info:'가입정보',rec:'촬영기록',admin:'관리자정보'}:{info:'가입정보',rec:'촬영기록'},ATAB,'at');
+  if(ATAB==='rec')return recSheet(tabs);
+  if(ATAB==='admin')return adminSheet(tabs);
   const p=FB.profile,sends=mySends();
-  sheet(`<h2>내 정보</h2><div class="note"><b>${esc(p.nick)}</b> · ${esc(p.name)}<br>${esc(FB.user.email||'')} · ${esc((FB.user.phoneNumber||'').replace(/^\+82/,'0'))}<br>${esc(p.birth)} · ${esc(p.gender)} · ${esc(p.addr)} · ${esc(p.job)}<br><span style="font-size:12px">회원 번호 ${esc(FB.uid)}</span> <a href="#" id="cpUid">복사</a></div>
-  <div class="row"><button class="sec" id="aEdit">정보 수정</button><button class="sec" id="aGuide">사용 안내</button><button class="sec" id="aNotice">공지사항</button></div>
+  sheet(`<div class="tabSheet"><h2>내정보</h2>${tabs}<div class="tbody"><div class="note"><b>${esc(p.nick)}</b> · ${esc(p.name)}<br>${esc(FB.user.email||'')} · ${esc((FB.user.phoneNumber||'').replace(/^\+82/,'0'))}<br>${esc(p.birth)} · ${esc(p.gender)} · ${esc(p.addr)} · ${esc(p.job)}</div>
+  <div class="row"><button class="sec" id="aEdit">정보 수정</button></div>
   <label class="chk"><input type="checkbox" id="aAuto" ${LS.get('autoLogin')!=='0'?'checked':''}> 이 기기에서 자동 로그인</label>
   <h2 style="margin-top:16px">보낸 링크</h2>${sends.length?sends.map(x=>`<div class="row" style="align-items:center"><span class="meta" style="flex:2">${esc(dstr(x.at))}${x.expireAt?' · '+esc(new Date(x.expireAt).toLocaleDateString('ko-KR'))+' 만료':''}</span><button class="sec" data-cp="${esc(x.link)}">복사</button><button class="del" data-rm="${esc(x.id)}">삭제</button></div>`).join(''):'<p class="meta">아직 없어요.</p>'}
-  <div class="row" style="margin-top:16px"><button class="sec" id="aOut">로그아웃</button><button class="del" id="aDel">회원 탈퇴</button></div><p class="meta"><a href="${WEB_URL}privacy.html" data-pdoc>개인정보처리방침</a> · <a href="${WEB_URL}delete-account.html" target="_blank" rel="noopener">계정 삭제 안내</a></p>
-  <div class="row"><button class="pri" id="cl">닫기</button></div>`);
-  $('#cl').onclick=closeSheet;$('#aEdit').onclick=()=>{signupSheet();SHEET_BACK=acctSheet};$('#aNotice').onclick=()=>{boardSheet('notice');SHEET_BACK=acctSheet};$('#aGuide').onclick=()=>{closeSheet();showGuide(true)};
-  $('#cpUid').onclick=e=>{e.preventDefault();copyText(FB.uid,e.target)};
+  <div class="row" style="margin-top:16px"><button class="sec" id="aOut">로그아웃</button><button class="del" id="aDel">회원 탈퇴</button></div><p class="meta"><a href="${WEB_URL}privacy.html" data-pdoc>개인정보처리방침</a> · <a href="${WEB_URL}delete-account.html" target="_blank" rel="noopener">계정 삭제 안내</a></p></div>
+  <div class="tfoot row"><button class="pri" id="cl">닫기</button></div></div>`);
+  $('#cl').onclick=closeSheet;$('#aEdit').onclick=()=>{signupSheet();SHEET_BACK=()=>acctSheet('info')};
+  document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>acctSheet(b.dataset.at));
   $('#aAuto').onchange=async e=>{LS.set('autoLogin',e.target.checked?'1':'0');try{await FB.U.setPersistence(FB.auth,e.target.checked?FB.U.browserLocalPersistence:FB.U.browserSessionPersistence)}catch(_){}};
   document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copyText(b.dataset.cp,b));
   document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{try{await FB.F.deleteDoc(FB.F.doc(FB.db,'sends',b.dataset.rm));LS.set('sends',JSON.stringify(mySends().filter(x=>x.id!==b.dataset.rm)));b.parentElement.remove()}catch(e){b.textContent='실패'}});
@@ -844,16 +853,17 @@ function acctSheet(){
 }
 
 /* ---------- 관리자 설정 ---------- */
-function adminSheet(){
+function adminSheet(tabs){
   if(!isAdmin())return;
+  if(typeof tabs!=='string')return acctSheet('admin');
   const c=FB.cfg,opts=[['day',1],['day',3],['day',7],['day',14],['month',1]];
-  sheet(`<h2>관리자 설정</h2>
+  sheet(`<h2>내정보</h2>${tabs}
   <h2 style="font-size:17px">영상 자동 삭제 기한</h2><p class="meta">이 기간이 지나면 영상, 위치, 보낸 링크가 서버에서 완전히 삭제돼요. 최대 1개월까지 고를 수 있어요. 바꾼 기한은 새로 올리는 영상부터 적용돼요.</p>
   <div class="row"><select id="ret" style="flex:2">${opts.map(([u,n])=>`<option value="${u}:${n}" ${u===c.unit&&n===c.n?'selected':''}>${n}${u==='day'?'일':'개월'}</option>`).join('')}</select><button class="pri" id="retSave">저장</button></div>
   <div class="row"><button class="sec" id="sweepNow">기한 지난 영상 지금 정리</button></div>
   <h2 style="font-size:17px;margin-top:16px">비용 안전장치</h2><p class="meta">예산 알림 메일이 오면 여기서 새 영상 등재를 멈출 수 있어요. 이미 올라간 영상 보기와 링크 보내기는 그대로 돼요. 영상 1개는 최대 40MB까지만 올라가요.</p>
   <div class="row"><button class="${FB.paused?'pri':'del'}" id="pauseUp">${FB.paused?'새 영상 등재 다시 열기 (지금 멈춤 상태)':'새 영상 등재 일시중지'}</button></div>
-  <h2 style="font-size:17px;margin-top:16px">공지사항</h2><p class="meta">게시 기간 동안만 보이고, 회원이 로그인하면 팝업으로 떠요. 기간이 끝나면 자동으로 내려가요. 종류를 '이벤트'로 하면 미션/이벤트 화면에도 나와요.</p>
+  <h2 style="font-size:17px;margin-top:16px">공지사항</h2><p class="meta">게시 기간 동안만 보이고, 회원이 로그인하면 팝업으로 떠요. 기간이 끝나면 자동으로 내려가요. 공지·이벤트 모두 '공지 > 공지사항' 탭에 함께 나오고, '이벤트'는 미션/이벤트 화면에도 나와요.</p>
   <div id="nAdm"><p class="meta">불러오는 중…</p></div>
   <label class="field">종류<select id="nKind"><option value="notice">공지</option><option value="event">이벤트</option></select></label>
   <label class="field">제목<input type="text" id="nTitle" maxlength="60"></label>
@@ -870,7 +880,7 @@ function adminSheet(){
   <div class="note" style="margin-top:14px"><b>웹 버전의 제약</b><ul style="padding-left:18px;margin:6px 0"><li>1배율은 줌 제어를 허용하는 브라우저(주로 Android Chrome)에서만 고정돼요.</li><li>기기의 HDR, 손떨림 보정은 웹에서 끌 수 없어요.</li><li>센서가 없으면 시간 기준 가이드로 바뀌어요.</li></ul></div>
   <div class="row"><button class="del" id="wipe">이 폰에 임시 저장된 영상 모두 삭제</button></div>
   <div class="row"><button class="pri" id="cl">닫기</button></div>`);
-  $('#cl').onclick=closeSheet;
+  $('#cl').onclick=closeSheet;document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>acctSheet(b.dataset.at));
   $('#retSave').onclick=async()=>{const [u,n]=$('#ret').value.split(':');try{await FB.F.setDoc(FB.F.doc(FB.db,'config','app'),{unit:u,n:+n,updatedAt:Date.now()},{merge:true});FB.cfg={unit:u,n:+n};$('#retSave').textContent='저장됨'}catch(e){$('#retSave').textContent='실패: '+(e.code||e.message)}};
   $('#pauseUp').onclick=async()=>{const b=$('#pauseUp'),v=!FB.paused;b.disabled=true;try{await FB.F.setDoc(FB.F.doc(FB.db,'config','app'),{uploadsPaused:v,updatedAt:Date.now()},{merge:true});FB.paused=v;b.className=v?'pri':'del';b.textContent=v?'새 영상 등재 다시 열기 (지금 멈춤 상태)':'새 영상 등재 일시중지'}catch(e){b.textContent='실패: '+(e.code||e.message)}b.disabled=false};
   noticeAdmin();
@@ -881,8 +891,8 @@ function adminSheet(){
       $('#nTitle').value='';$('#nBody').value='';b.textContent='올렸어요';await noticeAdmin()}catch(e){b.textContent='실패: '+(e.code||e.message)}b.disabled=false};
   $('#sweepNow').onclick=async()=>{$('#sweepNow').textContent='정리 중…';const n=await sweep();$('#sweepNow').textContent=`${n}건 정리했어요`};
   $('#users').onclick=async()=>{try{const q=await FB.F.getDocs(FB.F.query(FB.F.collection(FB.db,'users'),FB.F.limit(300)));
-    $('#ulist').innerHTML=`<p class="meta">총 ${q.size}명</p>`+q.docs.map(d=>{const x=d.data();return`<div class="note" style="margin:4px 0">${esc(x.nick||'')} · ${esc(x.name||'')} · ${esc(x.gender||'')} · ${esc(x.birth||'')}<br>${esc(x.email||'')} · ${esc(String(x.phone||'').replace(/^\+82/,'0'))} · ${esc(x.addr||'')} · ${esc(x.job||'')}</div>`}).join('')}catch(e){$('#ulist').textContent='불러오기 실패: '+(e.code||e.message)}};
-  document.querySelectorAll('[data-aid]').forEach(b=>b.onclick=()=>{const x=FB.all.find(y=>y.id===b.dataset.aid);if(x){mapApi&&mapApi.go(x);play(x)}});
+    $('#ulist').innerHTML=`<p class="meta">총 ${q.size}명</p>`+q.docs.map(d=>{const x=d.data();return`<div class="note" style="margin:4px 0">${esc(x.nick||'')} · ${esc(x.name||'')} · ${esc(x.gender||'')} · ${esc(x.birth||'')}<br>${esc(x.email||'')} · ${esc(String(x.phone||'').replace(/^\+82/,'0'))} · ${esc(x.addr||'')} · ${esc(x.job||'')}<br><span style="font-size:12px;color:#5a6a76">회원번호 ${esc(d.id)}</span></div>`}).join('')}catch(e){$('#ulist').textContent='불러오기 실패: '+(e.code||e.message)}};
+  document.querySelectorAll('[data-aid]').forEach(b=>b.onclick=()=>{const x=FB.all.find(y=>y.id===b.dataset.aid);if(x){mapApi&&mapApi.go(x);play(x);SHEET_BACK=()=>acctSheet('admin')}});
   $('#ksave').onclick=()=>{LS.set('gmKey',$('#key').value.trim());LS.set('kakaoKey',$('#kk').value.trim());location.reload()};
   $('#wipe').onclick=async()=>{const w=$('#wipe');if(!w.dataset.c){w.dataset.c=1;w.textContent='한 번 더 누르면 모두 삭제';return}for(const c of clips)await DB.del(c.id);closeSheet();loadClips()};
 }
@@ -894,7 +904,7 @@ function registerSheet(c,then,defVis){
   if(!ready())return needLogin('찍은 영상은 이 폰에 임시로 저장돼 있어요. 로그인하면 지도에 등재할 수 있어요.');
   const kl=KLBL[kindOf(c)];
   sheet(`<h2>${kl} 등재</h2>${mediaHtml(c,blobUrl(c),'controls playsinline autoplay muted')}
-  <p class="meta">공개 범위를 골라 주세요. 나중에 '내 촬영'에서 바꿀 수 있어요. 등재한 ${kl}은 ${retentionText()} 뒤 자동으로 완전히 삭제돼요.</p>
+  <p class="meta">공개 범위를 골라 주세요. 나중에 '내정보 > 촬영기록'에서 바꿀 수 있어요. 등재한 ${kl}은 ${retentionText()} 뒤 자동으로 완전히 삭제돼요.</p>
   ${visPicker(defVis||'public')}
   <p style="font-size:12px;opacity:.5;margin:6px 2px 0">이 ${kl} ${(c.size/1048576).toFixed(1)}MB${isPhoto(c)?'':' · 영상 1개는 최대 40MB까지 올릴 수 있어요'}</p>
   <div class="row"><button class="sec" id="rLater">폰에만 두기</button><button class="pri" id="rGo">등재하기</button></div>`);
@@ -1141,14 +1151,47 @@ function play(c){
     if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:kl});return}catch(e){if(e.name==='AbortError')return}}
     const a=document.createElement('a');a.href=blobUrl(loc);a.download=f.name;document.body.appendChild(a);a.click();a.remove()};
 }
-const tile=c=>`<button data-id="${esc(c.id)}" data-s="${c.server?1:0}"><img alt="" src="${esc(safeThumb(c.thumb))}">${esc(new Date(c.createdAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}${kindOf(c)==='360'?'':' · '+KLBL[kindOf(c)]}<br><span class="vbadge v-${c.server?c.vis:'local'}">${c.server?VIS[c.vis]:'폰에만 있음'}</span></button>`;
 function listSheet(){
-  if(!loggedIn())return needLogin('내 촬영 목록은 로그인하면 볼 수 있어요.');
+  if(!loggedIn())return needLogin('촬영기록은 로그인하면 볼 수 있어요.');
+  acctSheet('rec');
+}
+/* 내정보 > 촬영기록: 아래 버튼은 고정, 목록만 스크롤. 길게 누르면 선택 모드 → 여러 개 한 번에 삭제 */
+const recKey=c=>(c.server?'s:':'l:')+c.id;
+const recTile=c=>`<button data-k="${esc(recKey(c))}"><img alt="" src="${esc(safeThumb(c.thumb))}"><span class="ck">✓</span>${esc(new Date(c.createdAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}${kindOf(c)==='360'?'':' · '+KLBL[kindOf(c)]}<br><span class="vbadge v-${c.server?c.vis:'local'}">${c.server?VIS[c.vis]:'폰에만 있음'}</span></button>`;
+function recSheet(tabs){
   const mine=[...FB.mine.filter(alive),...clips.filter(c=>!c.remoteId)].sort((a,b)=>b.createdAt-a.createdAt);
-  sheet(`<h2>내 촬영 (${mine.length})</h2>${mine.length?'<p class="meta">눌러서 보고, 공개 범위를 바꾸거나 링크를 보낼 수 있어요.</p>':'<p class="meta">아직 촬영한 영상·사진이 없어요.</p>'}<div class="list">${mine.map(tile).join('')}</div>
-  <div class="row">${mine.length?'<button class="rbtn" id="rtBtn">경로 이어보기</button>':''}<button class="pri" id="cl">닫기</button></div>`);
-  $('#cl').onclick=closeSheet;if($('#rtBtn'))$('#rtBtn').onclick=routeSheet;
-  document.querySelectorAll('.list button').forEach(b=>b.onclick=()=>{const c=b.dataset.s==='1'?FB.mine.find(x=>x.id===b.dataset.id):clips.find(x=>x.id===b.dataset.id);if(!c)return;mapApi&&mapApi.go(c);play(c)});
+  const byKey=new Map(mine.map(c=>[recKey(c),c]));
+  sheet(`<div class="tabSheet" id="recWrap">${'<h2>내정보</h2>'+tabs}<div class="tbody"><p class="meta" id="recMsg"></p><div class="list recList">${mine.map(recTile).join('')}</div></div><div class="tfoot row" id="recFoot"></div></div>`);
+  document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>acctSheet(b.dataset.at));
+  const sel=new Set();let on=false;
+  const foot=()=>{
+    $('#recMsg').textContent=on?`${sel.size}개 선택됨 · 눌러서 고르거나 빼요`:mine.length?`${mine.length}개 · 눌러서 보고, 길게 누르면 여러 개를 골라 한 번에 지울 수 있어요.`:'아직 촬영한 영상·사진이 없어요.';
+    $('#recFoot').innerHTML=on?`<button class="del" id="selDel" ${sel.size?'':'disabled'}>선택한 ${sel.size}개 삭제</button><button class="sec" id="selX">취소</button>`
+      :`${mine.length?'<button class="rbtn" id="rtBtn">경로 이어보기</button>':''}<button class="pri" id="cl">닫기</button>`;
+    if(!on){$('#cl').onclick=closeSheet;if($('#rtBtn'))$('#rtBtn').onclick=routeSheet;SHEET_BACK=null;return}
+    SHEET_BACK=()=>setMode(false);$('#selX').onclick=()=>setMode(false);
+    $('#selDel').onclick=async()=>{const b=$('#selDel');if(!sel.size)return;if(!b.dataset.c){b.dataset.c=1;b.textContent=`한 번 더 누르면 ${sel.size}개 완전 삭제`;return}
+      b.disabled=true;$('#selX').disabled=true;let fail=0,n=0;
+      for(const k of sel){const c=byKey.get(k);if(!c)continue;b.textContent=`삭제 중… ${++n}/${sel.size}`;
+        try{const srv=c.server?c:null,locs=srv?clips.filter(l=>l.remoteId===srv.id):[c];
+          if(srv){await delClip(srv);FB.mine=FB.mine.filter(x=>x.id!==srv.id);FB.all=FB.all.filter(x=>x.id!==srv.id)}
+          for(const l of locs){await DB.del(l.id);if(urls.has(l.id)){URL.revokeObjectURL(urls.get(l.id));urls.delete(l.id)}}}catch(e){fail++;console.warn('del',e)}}
+      await loadClips();
+      const t=$('#sheet .tbody')?$('#sheet .tbody').scrollTop:0;
+      if(isOn('#sheetOv')&&$('#recWrap')){acctSheet('rec');const tb=$('#sheet .tbody');if(tb)tb.scrollTop=t}
+      status(fail?`${n-fail}개 지웠고 ${fail}개는 지우지 못했어요`:`${n}개를 지웠어요`)};
+  };
+  const setMode=v=>{on=v;if(!v){sel.clear();document.querySelectorAll('.recList button.sel').forEach(b=>b.classList.remove('sel'))}$('#recWrap').classList.toggle('selMode',v);foot()};
+  const toggle=b=>{const k=b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);b.classList.toggle('sel',sel.has(k));foot()};
+  document.querySelectorAll('.recList button').forEach(b=>{
+    let t=0,x=0,y=0,fired=false;const stop=()=>clearTimeout(t);
+    b.addEventListener('pointerdown',e=>{fired=false;x=e.clientX;y=e.clientY;stop();t=setTimeout(()=>{fired=true;try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}if(!on)setMode(true);toggle(b)},500)});
+    b.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-x)>10||Math.abs(e.clientY-y)>10)stop()});
+    ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,stop));
+    b.addEventListener('contextmenu',e=>e.preventDefault());
+    b.onclick=()=>{if(fired){fired=false;return}if(on)return toggle(b);const c=byKey.get(b.dataset.k);if(!c)return;mapApi&&mapApi.go(c);play(c);SHEET_BACK=()=>acctSheet('rec')};
+  });
+  foot();
 }
 /* ---------- 경로 이어보기 ---------- */
 // 내 촬영을 시간 순으로 이어서, 위는 지도 위 이동경로, 아래는 영상 연속 재생
@@ -1406,7 +1449,7 @@ async function showRouteLanding(id){
 const FAQ=[
  ['영상은 얼마 동안 보관되나요?','올린 영상과 위치, 보낸 링크는 최대 1개월 동안 보관된 뒤 자동으로 삭제돼요. 서버 용량에 따라 보관 기간이 더 짧아질 수 있어요.'],
  ['360° 영상은 어떻게 찍나요?','촬영 버튼을 누르고 화면의 안내 원을 따라 제자리에서 천천히 한 바퀴 돌면 돼요. 너무 빨리 돌면 안내가 속도를 알려 줘요.'],
- ['누가 내 영상을 볼 수 있나요?','영상마다 공개 범위를 고를 수 있어요. 전체 공개는 지도에 보이고, 링크 공개는 링크를 받은 사람만, 나만 보기는 나만 볼 수 있어요. 내 촬영에서 언제든 바꿀 수 있어요.'],
+ ['누가 내 영상을 볼 수 있나요?','영상마다 공개 범위를 고를 수 있어요. 전체 공개는 지도에 보이고, 링크 공개는 링크를 받은 사람만, 나만 보기는 나만 볼 수 있어요. 내정보 > 촬영기록에서 언제든 바꿀 수 있어요.'],
  ['링크를 받은 사람도 앱을 깔아야 하나요?','아니요. 카카오톡이나 문자로 받은 링크를 누르면 앱 없이 웹으로 지도와 영상을 볼 수 있어요.'],
  ['계좌번호는 안전한가요?','계좌번호는 암호화해서 저장하고, 열쇠는 보낸 링크 안에만 들어 있어요. 링크를 받은 사람만 계좌번호를 볼 수 있어요. 송금은 각자 쓰는 은행 앱에서 해 주세요.'],
  ['경로 이어보기는 유료인가요?','프리미엄 기능이지만 지금은 출시 기념으로 무료예요. 유료로 바뀌기 전에 공지사항으로 미리 알려 드려요.'],
@@ -1414,21 +1457,27 @@ const FAQ=[
  ['탈퇴하면 내 정보는 어떻게 되나요?','내 정보 > 회원 탈퇴를 누르면 영상, 보낸 링크, 회원 정보가 모두 바로 삭제돼요.']
 ];
 const CONTACT_EMAIL='kjm78448@gmail.com'; // 문의 받을 이메일 주소 (임시, 지민 지정)
-let BTAB='notice';
+let BTAB='guide';
+const guideTab=()=>`<ol class="steps"><li><b>로그인</b> 오른쪽 위 '로그인'을 눌러 구글 계정으로 간단히 가입해요.</li><li><b>360° 촬영</b> 아래 왼쪽 버튼을 누르고, 화면의 원을 따라 제자리에서 한 바퀴 천천히 돌아요.</li><li><b>일반 촬영</b> 아래 오른쪽 버튼으로 10초 영상이나 사진을 찍어요.</li><li><b>공개 범위 선택</b> 모두에게 공개, 링크 받은 사람만, 나만 보기 중에서 골라요.</li><li><b>링크 보내기</b> 계좌번호를 붙여 카카오톡이나 문자로 보내면, 받은 사람은 지도 위치와 영상을 보고 계좌번호를 복사할 수 있어요.</li><li><b>촬영기록</b> 내정보 > 촬영기록에서 다시 보고, 길게 눌러 여러 개를 골라 한 번에 지울 수 있어요. 경로 이어보기도 여기서 해요.</li></ol>
+  <div class="note"><b>개인정보는 이렇게 관리해요</b><ul style="padding-left:18px;margin:6px 0">
+   <li>올린 영상과 위치는 <b>최대 1개월</b>까지 보관한 뒤 서버에서 자동으로 완전히 삭제돼요. 서버 용량에 따라 보관 기간이 더 짧아질 수 있어요.</li>
+   <li>계좌번호는 <b>암호화</b>돼서 저장되고, 푸는 열쇠는 보낸 링크 안에만 있어요. 운영자도 볼 수 없어요.</li>
+   <li>공개 범위는 영상마다 언제든 바꿀 수 있어요. '나만 보기' 영상은 다른 사람에게 보이지 않아요.</li>
+   <li>회원 정보는 본인 확인과 서비스 운영에만 쓰고, 탈퇴하면 영상·링크와 함께 즉시 지워져요.</li></ul><a href="${WEB_URL}privacy.html" data-pdoc>개인정보처리방침 전체 보기</a></div>`;
 async function boardSheet(tab){
   if(typeof tab==='string')BTAB=tab;
-  const T={notice:'공지사항',faq:'자주 하는 질문'};
-  sheet(`<h2>게시판</h2><div class="btabs">${Object.keys(T).map(k=>`<button data-bt="${k}" class="${k===BTAB?'on':''}">${T[k]}</button>`).join('')}</div><div id="bBody"><p class="meta">불러오는 중…</p></div><div class="row"><button class="pri" id="cl">닫기</button></div>`);
+  const T={guide:'사용설명',notice:'공지사항',faq:'자주하는질문'};
+  sheet(`<div class="tabSheet"><h2>공지</h2>${tabBar(T,BTAB,'bt')}<div class="tbody" id="bBody"><p class="meta">불러오는 중…</p></div><div class="tfoot row"><button class="pri" id="cl">닫기</button></div></div>`);
   $('#cl').onclick=closeSheet;
   document.querySelectorAll('[data-bt]').forEach(b=>b.onclick=()=>boardSheet(b.dataset.bt));
   const el=$('#bBody');
-  if(BTAB==='notice'){const l=(await loadNotices(true)).filter(noticeLive);if(el.isConnected)el.innerHTML=l.length?l.map(noticeCard).join(''):'<p class="meta">지금 게시 중인 공지가 없어요.</p>';return}
+  if(BTAB==='guide'){el.innerHTML=guideTab();return}
+  // 공지사항 탭: 공지와 이벤트를 함께 (최근 시작한 것 먼저)
+  if(BTAB==='notice'){const l=(await loadNotices(true)).filter(noticeLive).sort((a,b)=>String(b.start).localeCompare(String(a.start)));if(el.isConnected)el.innerHTML=l.length?l.map(noticeCard).join(''):'<p class="meta">지금 게시 중인 공지·이벤트가 없어요.</p>';return}
   if(BTAB==='faq'){el.innerHTML=`<div class="faq">${FAQ.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div><div class="note" style="margin-top:12px">찾는 답이 없거나 더 궁금한 점이 있으면 ${CONTACT_EMAIL?`<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`:'Google Play 스토어 앱 페이지의 개발자 이메일'}로 문의해 주세요.</div>`}
 }
-$('#listBtn').onclick=listSheet;
-$('#boardBtn').onclick=()=>boardSheet('notice');
+$('#boardBtn').onclick=()=>boardSheet('guide');
 $('#acctBtn').onclick=()=>loggedIn()?acctSheet():needLogin();
-$('#setBtn').onclick=adminSheet;
 
 /* ---------- place search ---------- */
 function loadKakaoMap(){return kmapP||(kmapP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${kakaoKey()}&libraries=services&autoload=false`;
