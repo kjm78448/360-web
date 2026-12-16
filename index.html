@@ -1417,7 +1417,7 @@ RAWKEY=skey||'';
 
 /* ---------- 인트로: 구름 타고 내 위치로 (앱 첫 화면·받은 링크) ---------- */
 const INTRO=(()=>{let fx=null,set=false;
- function begin(mode){try{if(QS.has('nointro')||matchMedia('(prefers-reduced-motion: reduce)').matches||!$('#intro'))return;
+ function begin(mode){try{if(QS.has('nointro')||!$('#intro'))return;
   const el=$('#intro');el.hidden=false;const sat=parseFloat(getComputedStyle($('#iskip')).top)||12;
   fx=IntroFX.create($('#icv'),{wait:mode==='app'?'내 위치를 찾고 있어요…':'위치를 불러오는 중…',top:sat-12,onEnd:()=>el.classList.add('end'),onDone:()=>{el.remove();fx=null}});
   $('#iskip').onclick=()=>fx&&fx.skip();fx.start()}catch(e){console.warn('intro',e);fx=null;const el=$('#intro');if(el)el.remove()}}
@@ -1430,7 +1430,7 @@ const INTRO=(()=>{let fx=null,set=false;
 const rId=String(QS.get('r')||'');
 if(/^[a-z0-9]{10,40}$/.test(rId))showRouteLanding(rId);
 else if(sid&&/^[a-z0-9]{10,40}$/.test(sid)){INTRO.begin('link');showLanding(sid,skey&&/^([0-9a-f]{32}|[A-Za-z0-9_-]{20,40})$/.test(skey)?skey:null)}
-else{let seen=null;try{seen=sessionStorage.getItem('intro');sessionStorage.setItem('intro','1')}catch(e){}if(!seen)INTRO.begin('app');showGuide();initMap().catch(e=>status('지도 오류: '+e.message)).then(loadClips).then(()=>fbInit());watchPos();}
+else{INTRO.begin('app');showGuide();initMap().catch(e=>status('지도 오류: '+e.message)).then(loadClips).then(()=>fbInit());watchPos();}
 }
 </script>
 </body>
