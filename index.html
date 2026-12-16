@@ -234,7 +234,7 @@ input[type=date],input[type=tel]{font-size:16px;width:100%;min-height:44px;borde
   <div id="setup">
     <label class="o360">한 바퀴 시간 <select id="dur"><option value="10">10초 (빠름)</option><option value="15" selected>15초 (기본)</option><option value="20">20초 (천천히)</option></select></label>
     <label>카메라 <select id="camSel"></select></label>
-    <label>소리 녹음 <input type="checkbox" id="aud" style="width:24px;height:24px"></label>
+    <label>소리 녹음 <input type="checkbox" id="aud" checked style="width:24px;height:24px"></label>
     <label class="o360">안내음 (90°마다) <input type="checkbox" id="beep" checked style="width:24px;height:24px"></label>
     <div class="o360" style="opacity:.8">휴대폰을 세로로 세워 눈높이에 들고, 몸 전체를 제자리에서 돌리세요. 바깥 원(흰 원)을 초록 점이 따라가면 됩니다.</div>
     <div class="oFree" style="opacity:.8">영상은 버튼을 누르면 바로 찍히고 최대 10초에서 자동으로 멈춰요. 사진은 버튼을 한 번 누르면 찍혀요.</div>
@@ -448,7 +448,9 @@ async function openCam(deviceId){
   if(stream)stream.getTracks().forEach(t=>t.stop());
   const v={width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}};
   if(deviceId)v.deviceId={exact:deviceId};else v.facingMode={ideal:'environment'};
-  stream=await navigator.mediaDevices.getUserMedia({video:v,audio:$('#aud').checked});
+  const au=$('#aud').checked;
+  try{stream=await navigator.mediaDevices.getUserMedia({video:v,audio:au})}
+  catch(e){if(!au)throw e;stream=await navigator.mediaDevices.getUserMedia({video:v,audio:false});$('#aud').checked=false;setTimeout(()=>hint('마이크 권한이 없어 소리 없이 촬영해요','warn'),900)} // 마이크가 막혀도 카메라는 열리게
   pv.srcObject=stream;await pv.play().catch(()=>{});
   const tr=stream.getVideoTracks()[0];caps=tr.getCapabilities?tr.getCapabilities():{};
   const res=[];
