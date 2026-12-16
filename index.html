@@ -275,22 +275,27 @@ function bubble(ctx,x,y,s,a){if(s<=0||a<=0)return;ctx.save();ctx.globalAlpha=a;c
  const w=ctx.measureText('Hello!').width+30,h=40;ctx.shadowColor='rgba(0,0,0,.2)';ctx.shadowBlur=10;ctx.shadowOffsetY=3;ctx.fillStyle=CORAL;
  ctx.beginPath();ctx.roundRect(-10,-h,w,h,20);ctx.fill();ctx.beginPath();ctx.moveTo(4,-4);ctx.lineTo(-10,12);ctx.lineTo(20,-4);ctx.fill();
  ctx.shadowColor='transparent';ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText('Hello!',5,-h/2+1);ctx.restore()}
-// cloud banks that close over the screen and part again
-function bank(W,H,side){const r=rng(side>0?71:37),p=[];for(let y=-60;y<H+90;y+=70)for(let x=-30;x<W/2+30;x+=62){p.push({x:side<0?x:W-x,y:y+(r()-.5)*30,r:58+r()*34,ph:r()*6})}return p}
+// clouds that gather (wobbling) over the screen and burst outward
+function bank(W,H){const r=rng(71),p=[],cx=W/2,cy=H/2,k=W/360;for(let j=0;j<7;j++)for(let i=0;i<4;i++){const x=(i-.15+(j%2)*.45)*W/2.6+(r()-.5)*30,y=j*H/6-20+(r()-.5)*40;
+ p.push({x,y,s:k*(1.1+r()*.45),ph:r()*6,d:r()*.55,a:Math.atan2(y-cy,x-cx)+(r()-.5)*.6})}return p.sort((a,b)=>a.s-b.s)}
+function wcloud(ctx,x,y,s,a,t,ph){if(a<=0)return;ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);ctx.scale(s,s);
+ for(const[oy,c]of[[10,'rgba(170,196,226,.4)'],[0,'#fff']]){ctx.fillStyle=c;ctx.beginPath();PUFFS.forEach(([px,py,pr],i)=>{const r=pr*(1+.09*Math.sin(t*2.6+ph+i*1.7)),qx=px+2.5*Math.sin(t*1.9+ph+i);ctx.moveTo(qx+r,py+oy);ctx.arc(qx,py+oy,r,0,7)});ctx.fill()}
+ ctx.restore()}
 const FLY=Array.from({length:16},(_,i)=>{const r=rng(200+i),a=r()*6.28,d=60+r()*220;return{ox:Math.cos(a)*d,oy:Math.sin(a)*d*1.5,z0:.4+i*.17,s:.9+r()*.7}});
 const COVER=2.3;
 /* cv: canvas. o.under(ctx,W,H): draws the map under the clouds when there is no real map behind (preview).
    o.wait: text while waiting for the location. o.onEnd(): fade-out begins. o.onDone(): finished. */
 function create(cv,o={}){
  const ctx=cv.getContext('2d');let W=0,H=0,L=null,R=null,E=null,pinOn=false,t0=null,raf=0,ft=null,done=false;
- const size=()=>{const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth||360;H=cv.clientHeight||740;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);L=[bank(W,H,-1),bank(W,H,1)]};
+ const size=()=>{const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth||360;H=cv.clientHeight||740;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);L=bank(W,H)};
  if(!MAP)MAP=makeMap();size();
- function drawBanks(t,off,hold){for(let s=0;s<2;s++){const side=s?1:-1,dx=side*off;ctx.save();ctx.translate(dx,0);
-  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#EEF4FA');g.addColorStop(1,'#DCE7F2');ctx.fillStyle=g;
-  if(side<0)ctx.fillRect(-W,0,W+W/2-40,H);else ctx.fillRect(W/2+40,0,W,H);
-  const lay=[[14,1,'rgba(160,186,216,.6)'],[0,1,'#E6EEF7'],[-12,.8,'#FFFFFF']];
-  for(const[oy,f,c]of lay){ctx.fillStyle=c;ctx.beginPath();for(const p of L[s]){const r=p.r*f*(1+(hold?.05*Math.sin(t*1.6+p.ph):0));ctx.moveTo(p.x+r,p.y+oy);ctx.arc(p.x,p.y+oy,r,0,7)}ctx.fill()}
-  ctx.restore()}}
+ function drawCover(t){const cx=W/2,cy=H/2,D=Math.max(W,H),out=R!=null&&t>=R;
+  const fa=out?1-seg(t,R+.05,R+.4):seg(t,1.95,COVER);
+  if(fa>0){const g=ctx.createRadialGradient(cx,cy,30,cx,cy,D*.7);g.addColorStop(0,'#FFFFFF');g.addColorStop(1,'#DDE8F3');ctx.save();ctx.globalAlpha=fa;ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore()}
+  for(const c of L){const ki=eo(seg(t,1.25+c.d,1.95+c.d)),dx=Math.cos(c.a),dy=Math.sin(c.a);if(ki<=0)continue;
+   const ko=out?eio(seg(t,R+c.d*.35,R+c.d*.35+.9)):0;if(ko>=1)continue;
+   const dist=(1-ki)*140+ko*D*.95,wx=4*Math.sin(t*1.3+c.ph),wy=3*Math.cos(t*1.1+c.ph);
+   wcloud(ctx,c.x+dx*dist+wx,c.y+dy*dist+wy,c.s*lerp(.4,1,ki)*(1+ko*.6),ki*(1-seg(ko,.55,1)),t,c.ph)}}
  function draw(t){
   ctx.clearRect(0,0,W,H);const cx=W/2,cy=H/2;
   const covered=t>=COVER&&(R==null||t<R+.05);
@@ -308,9 +313,7 @@ function create(cv,o={}){
    const k=seg(t,R+.2,R+1.0);if(k<1){const sc=lerp(.74,.8,k);ctx.save();ctx.globalAlpha=1-eio(k);try{ctx.filter=`blur(${(k*16).toFixed(1)}px)`}catch(e){}
     ctx.translate(cx,cy);ctx.rotate(.02);ctx.scale(sc,sc);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)ctx.drawImage(MAP,-800+i*1600,-800+j*1600);ctx.restore();ctx.filter='none'}
   }
-  // banks: close in, hold, part
-  const off=t<COVER?(1-eio(seg(t,1.5,COVER)))*W*.95:R!=null&&t>=R?eio(seg(t,R,R+.8))*W*.95:0;
-  if(off<W*.94)drawBanks(t,off,covered);
+  drawCover(t);
   if(covered&&R==null&&t>COVER+.9&&o.wait){ctx.save();ctx.globalAlpha=seg(t,COVER+.9,COVER+1.3)*(.6+.4*Math.sin(t*3));ctx.fillStyle='#5d7a94';ctx.font=`600 14px ${FONT}`;ctx.textAlign='center';ctx.fillText(o.wait,cx,cy+60);ctx.restore()}
   if(R!=null&&pinOn&&t>R+.75){ // pin drop on the real map centre
    const P=R+.45,d=seg(t,P+.3,P+.9),y=lerp(-60,cy,bounce(d)),land=t>P+.66;
