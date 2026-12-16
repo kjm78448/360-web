@@ -45,7 +45,7 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.seg button,.presets button{background:#eef2f5;color:#13202b;border:2px solid transparent;border-radius:12px;padding:10px;font-size:15px}.presets button.on{border-color:#13202b;background:#fff;font-weight:700}
 .seg button{background:#fde8d4;color:#7a3d0c;font-weight:600}.seg button.on{background:#e8590c;color:#fff;font-weight:700}
 .presets{display:grid;gap:6px}.presets button{text-align:left;font-size:14px;line-height:1.4;padding:8px 12px}
-#sAcct.off{display:none}
+#sAcct.off{display:none}#sMsg{font-size:16px;line-height:1.45}#sMsg::placeholder{color:#a3adb5}#sMsg:focus::placeholder{color:transparent}
 .linkBox{font-size:14px;word-break:break-all;background:#f2f5f7;border-radius:12px;padding:10px 12px;margin:8px 0}
 .openApp{display:block;margin:10px 0 0;padding:10px 14px;border-radius:14px;background:#13202b;color:#fff;text-decoration:none;font-size:14px;text-align:center}.openApp b{color:#ffcf4a}
 .btnA{display:block;text-align:center;text-decoration:none;padding:14px;border-radius:14px;flex:1}
@@ -473,10 +473,18 @@ async function openCam(deviceId){
   $('#chips').innerHTML=res.join('');
   await fillCams(s.deviceId);
 }
+// 카메라 이름을 한글로: 안드로이드 "camera2 0, facing back" → "후면 카메라 0", 아이폰 "Back Ultra Wide Camera" → "후면 초광각 카메라"
+function camKo(l,i){
+  l=String(l||'');if(!l)return '카메라 '+(i+1);
+  const m=l.match(/camera\s*2?\s*(\d+)\s*,\s*facing\s*(front|back|external)/i);
+  if(m)return `${{front:'전면',back:'후면',external:'외부'}[m[2].toLowerCase()]} 카메라 ${m[1]}`;
+  let t=l.replace(/front/ig,'전면').replace(/back|rear/ig,'후면').replace(/ultra\s*wide/ig,'초광각').replace(/dual\s*wide/ig,'듀얼 광각').replace(/triple/ig,'트리플').replace(/dual/ig,'듀얼').replace(/telephoto|tele/ig,'망원').replace(/wide/ig,'광각').replace(/true\s*depth/ig,'트루뎁스').replace(/camera/ig,'카메라');
+  return t.replace(/\s+/g,' ').trim();
+}
 const badLens=/ultra|wide|광각|dual|triple|tele|망원|front|전면|user/i;
 async function fillCams(cur){
   const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
-  $('#camSel').innerHTML=ds.map((d,i)=>`<option value="${esc(d.deviceId)}" ${d.deviceId===cur?'selected':''}>${esc(d.label||('카메라 '+(i+1)))}</option>`).join('');
+  $('#camSel').innerHTML=ds.map((d,i)=>`<option value="${esc(d.deviceId)}" ${d.deviceId===cur?'selected':''}>${esc(camKo(d.label,i))}</option>`).join('');
   return ds;
 }
 async function pickMainBack(){
@@ -958,7 +966,7 @@ async function register(c,vis,btn){
 }
 
 /* ---------- Here, I am : 송금 요청 링크 (계좌는 암호화) ---------- */
-const BANKS=['KB국민은행','신한은행','우리은행','하나은행','NH농협은행','IBK기업은행','카카오뱅크','토스뱅크','케이뱅크','SC제일은행','한국씨티은행','iM뱅크','부산은행','경남은행','광주은행','전북은행','제주은행','새마을금고','신협','우체국','수협은행','KDB산업은행'];
+const BANKS=['KB국민은행','신한은행','우리은행','하나은행','NH농협은행','IBK기업은행','카카오뱅크','토스뱅크','케이뱅크','SC제일은행','한국씨티은행','부산은행','경남은행','iM뱅크','광주은행','전북은행','제주은행','새마을금고','신협','우체국','수협은행','KDB산업은행'];
 // 서비스 주소: hellohereiam.com. 예전 github.io 주소로 열린 경우(도메인 연결 전·예전 앱)만 예전 주소를 씀
 const WEB_URL=location.hostname==='kjm78448.github.io'?'https://kjm78448.github.io/360-web/':'https://hellohereiam.com/';
 const APP_URL=NATIVE?WEB_URL:location.origin+location.pathname;
@@ -981,11 +989,11 @@ function sendForm(srv){
   const b=JSON.parse(LS.get('bankInfo')||'{}');
   let kind=LS.get('sendKind')==='hi'?'hi':'money';
   sheet(`<h2>${BRAND.ko} 보내기</h2><p class="meta">이 ${KLBL[kindOf(srv)]}과 위치를 링크로 보내요.${srv.vis==='private'?' 지금 <b>나만 보기</b>인 영상이라, 보내면 <b>링크 받은 사람만</b>으로 바뀌어요.':''}</p>
-  <div class="field">무엇을 보낼까요?<div class="seg" id="sKind"><button type="button" data-k="money">송금요청 (Send me)</button><button type="button" data-k="hi">안부인사</button></div></div>
-  <div class="field">문구 고르기<div class="presets" id="sPre"></div></div>
-  <label class="field">메시지 (고른 뒤 고쳐 쓸 수 있어요 · 카톡 카드에도 보여요)<textarea id="sMsg" maxlength="200" rows="2" style="min-height:0"></textarea></label>
+  <div class="field">무엇을 보낼까요?<div class="seg" id="sKind"><button type="button" data-k="money">송금요청</button><button type="button" data-k="hi">안부인사</button></div></div>
+  <label class="field">보내는 문구 (카톡 카드에도 보여요)<textarea id="sMsg" maxlength="200" rows="3" placeholder="직접 입력하거나 아래 샘플문구를 선택하세요"></textarea></label>
+  <label class="field" style="margin-top:0"><select id="sPre"></select></label>
   <div id="sAcct">
-  <label class="field">은행<select id="sBank">${BANKS.map(x=>`<option ${x===b.bank?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
+  <label class="field">은행<select id="sBank">${BANKS.map(x=>`<option ${x===(b.bank||'부산은행')?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
   <label class="field">계좌번호<input type="text" id="sAcc" inputmode="numeric" maxlength="30" placeholder="숫자와 - 만" value="${esc(b.acc||'')}"></label>
   <label class="field">예금주<input type="text" id="sHolder" maxlength="20" value="${esc(b.holder||'')}"></label>
   <p class="meta">계좌 정보는 암호화돼서 서버에 저장되고, 푸는 열쇠는 링크 안에만 있어요. 운영자도 볼 수 없어요.</p>
@@ -993,14 +1001,15 @@ function sendForm(srv){
   <p class="meta">링크는 영상과 같은 날(${esc(new Date(srv.expireAt||expireFrom(Date.now())).toLocaleDateString('ko-KR'))}) 자동 삭제돼요.</p>
   <div class="row"><button class="sec" id="sBack">취소</button><button class="pri" id="sGo">링크 만들기</button></div>`);
   const all=q=>[...document.querySelectorAll(q)];
-  const pick=i=>{$('#sMsg').value=MSGS[kind][i];all('#sPre button').forEach((x,j)=>x.classList.toggle('on',j===i))};
+  // 문구: 위 입력칸(기본 비어 있음) + 아래 선택 목록(직접 입력하기 / 샘플문구1…). 샘플을 고르면 입력칸에 채워지고 고쳐 쓸 수 있어요
+  const isSample=v=>Object.values(MSGS).some(l=>l.includes(v));
   const setKind=k=>{kind=k;all('#sKind button').forEach(x=>x.classList.toggle('on',x.dataset.k===k));
-    $('#sPre').innerHTML=MSGS[k].map((m,i)=>`<button type="button" data-i="${i}">${esc(m).replace('\n','<br>')}</button>`).join('');
-    all('#sPre button').forEach(x=>x.onclick=()=>pick(+x.dataset.i));
-    const saved=(b.msgs||{})[k];const idx=MSGS[k].indexOf(saved);
-    if(saved&&idx<0){$('#sMsg').value=saved}else pick(idx<0?0:idx);
+    $('#sPre').innerHTML='<option value="">직접 입력하기</option>'+MSGS[k].map((m,i)=>`<option value="${i}">샘플문구${i+1} · ${esc(m.replace(BRAND.en+'! ','').replace('\n',' '))}</option>`).join('');
+    const v=$('#sMsg').value.trim();if(!v||isSample(v))$('#sMsg').value='';$('#sPre').value='';
     const on=k==='money';$('#sAcct').classList.toggle('off',!on);all('#sAcct select,#sAcct input').forEach(x=>x.disabled=!on)};
   all('#sKind button').forEach(x=>x.onclick=()=>setKind(x.dataset.k));
+  $('#sPre').onchange=()=>{const v=$('#sPre').value;if(v==='')$('#sMsg').value=isSample($('#sMsg').value.trim())?'':$('#sMsg').value;else $('#sMsg').value=MSGS[kind][+v]};
+  $('#sMsg').oninput=()=>{if($('#sPre').value!==''&&$('#sMsg').value!==MSGS[kind][+$('#sPre').value])$('#sPre').value=''};
   $('#sheet').style.minHeight='88vh'; // 송금·안부 어느 쪽이든 창 높이를 같게 해서 위치가 안 흔들리게
   setKind(kind);
   $('#sBack').onclick=()=>play(srv);
@@ -1009,6 +1018,7 @@ function sendForm(srv){
 async function makeSend(srv,btn,kind){
   const money=kind==='money';
   const msg=$('#sMsg').value.trim(),bank=$('#sBank').value,acc=$('#sAcc').value.replace(/[^0-9-]/g,''),holder=$('#sHolder').value.trim();
+  if(!msg){btn.textContent='보내는 문구를 입력하거나 샘플을 골라 주세요';$('#sMsg').focus();return}
   if(money&&(!acc||!holder)){btn.textContent='계좌번호와 예금주를 채워 주세요';return}
   const b=JSON.parse(LS.get('bankInfo')||'{}');const msgs=Object.assign({},b.msgs,{[kind]:msg});
   LS.set('bankInfo',JSON.stringify(money?{bank,acc,holder,msgs}:Object.assign({},b,{msgs})));LS.set('sendKind',kind);
@@ -1495,7 +1505,7 @@ const guideTab=()=>`<ol class="steps"><li><b>로그인</b> 오른쪽 위 '로그
 async function boardSheet(tab){
   if(typeof tab==='string')BTAB=tab;
   const T={guide:'사용설명',notice:'공지사항',faq:'자주하는질문'};
-  sheet(`<div class="tabSheet"><h2>공지</h2>${tabBar(T,BTAB,'bt')}<div class="tbody" id="bBody"><p class="meta">불러오는 중…</p></div><div class="tfoot row"><button class="pri" id="cl">닫기</button></div></div>`);
+  sheet(`<div class="tabSheet full"><h2>공지</h2>${tabBar(T,BTAB,'bt')}<div class="tbody" id="bBody"><p class="meta">불러오는 중…</p></div><div class="tfoot row"><button class="pri" id="cl">닫기</button></div></div>`);
   $('#cl').onclick=closeSheet;
   document.querySelectorAll('[data-bt]').forEach(b=>b.onclick=()=>boardSheet(b.dataset.bt));
   const el=$('#bBody');
