@@ -477,7 +477,10 @@ async function openCam(deviceId){
 function camKo(l,i){
   l=String(l||'');if(!l)return '카메라 '+(i+1);
   const m=l.match(/camera\s*2?\s*(\d+)\s*,\s*facing\s*(front|back|external)/i);
-  if(m)return `${{front:'전면',back:'후면',external:'외부'}[m[2].toLowerCase()]} 카메라 ${m[1]}`;
+  if(m){const f=m[2].toLowerCase(),n=+m[1],side={front:'전면',back:'후면',external:'외부'}[f];
+    // 안드로이드는 보통 0=후면 기본, 1=전면 기본. 나머지 번호는 지민 폰 기준(2=후면 광각, 3=전면 확대), 그 밖은 '보조'
+    const tag=({back:{0:'표준',2:'넓게'},front:{1:'표준',3:'확대'}}[f]||{})[n]||'보조 '+n;
+    return `${side} 카메라 (${tag})`}
   let t=l.replace(/front/ig,'전면').replace(/back|rear/ig,'후면').replace(/ultra\s*wide/ig,'초광각').replace(/dual\s*wide/ig,'듀얼 광각').replace(/triple/ig,'트리플').replace(/dual/ig,'듀얼').replace(/telephoto|tele/ig,'망원').replace(/wide/ig,'광각').replace(/true\s*depth/ig,'트루뎁스').replace(/camera/ig,'카메라');
   return t.replace(/\s+/g,' ').trim();
 }
@@ -990,7 +993,7 @@ function sendForm(srv){
   let kind=LS.get('sendKind')==='hi'?'hi':'money';
   sheet(`<h2>${BRAND.ko} 보내기</h2><p class="meta">이 ${KLBL[kindOf(srv)]}과 위치를 링크로 보내요.${srv.vis==='private'?' 지금 <b>나만 보기</b>인 영상이라, 보내면 <b>링크 받은 사람만</b>으로 바뀌어요.':''}</p>
   <div class="field">무엇을 보낼까요?<div class="seg" id="sKind"><button type="button" data-k="money">송금요청</button><button type="button" data-k="hi">안부인사</button></div></div>
-  <label class="field">보내는 문구 (카톡 카드에도 보여요)<textarea id="sMsg" maxlength="200" rows="3" placeholder="직접 입력하거나 아래 샘플문구를 선택하세요"></textarea></label>
+  <label class="field">보내는 문구 (카톡 카드에도 보여요)<textarea id="sMsg" maxlength="200" rows="2" style="min-height:0;height:72px" placeholder="직접 입력하거나 아래 샘플문구를 선택하세요"></textarea></label>
   <label class="field" style="margin-top:0"><select id="sPre"></select></label>
   <div id="sAcct">
   <label class="field">은행<select id="sBank">${BANKS.map(x=>`<option ${x===(b.bank||'부산은행')?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
