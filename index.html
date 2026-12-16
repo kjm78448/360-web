@@ -49,6 +49,7 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 .linkBox{font-size:14px;word-break:break-all;background:#f2f5f7;border-radius:12px;padding:10px 12px;margin:8px 0}
 .openApp{display:block;margin:10px 0 0;padding:10px 14px;border-radius:14px;background:#13202b;color:#fff;text-decoration:none;font-size:14px;text-align:center}.openApp b{color:#ffcf4a}
 .btnA{display:block;text-align:center;text-decoration:none;padding:14px;border-radius:14px;flex:1}
+#intro{position:fixed;inset:0;z-index:5000;background:#e9ece6;transition:opacity .45s}#intro.end{opacity:0;pointer-events:none}#imap,#icv{position:absolute;inset:0;width:100%;height:100%}#iskip{position:absolute;top:calc(var(--sat) + 12px);right:12px;z-index:2;background:#0c1e2c73;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-size:13px;min-height:0}
 #land{position:fixed;inset:0;z-index:2000;background:#f4f1ea;color:#13202b;overflow:auto;display:none}
 #land.on{display:block}
 .lw{max-width:520px;margin:0 auto;padding:calc(var(--sat) + 18px) 16px calc(var(--sab) + 28px)}
@@ -235,6 +236,7 @@ input[type=date],input[type=tel]{font-size:16px;width:100%;min-height:44px;borde
 
 <div class="ov" id="guide"><div class="scrim"></div><div class="sheet" id="gsheet"></div></div>
 <div id="land"><div class="lw" id="lw"></div></div>
+<div id="intro" hidden><div id="imap"></div><canvas id="icv"></canvas><button id="iskip">건너뛰기</button></div>
 <div id="route"><div id="rmap"></div><span class="rdemo" id="rDemo" hidden>가상 경로 (테스트)</span><span class="rtitle" id="rTitle" hidden></span><button id="rClose">닫기</button>
  <div class="rbot"><div id="rwrap"><div class="rtrack" id="rtrack"></div></div>
   <div class="rbar"><button class="sec" id="rPrev" aria-label="이전 영상">◀</button><div class="ri" id="rInfo"></div><button class="sec" id="rNext" aria-label="다음 영상">▶</button><button id="rShare">카톡<br>보내기</button></div></div></div>
@@ -244,6 +246,96 @@ input[type=date],input[type=tel]{font-size:16px;width:100%;min-height:44px;borde
 <div class="ov" id="sheetOv"><div class="scrim" id="scrim"></div><div class="sheet" id="sheet"></div></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/*INTRO*/const IntroFX=(()=>{
+const NAVY='#0C1E2C',CORAL='#FF5A64';
+const FONT='-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif';
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),seg=(t,a,b)=>clamp((t-a)/(b-a)),lerp=(a,b,x)=>a+(b-a)*x;
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eo=x=>1-Math.pow(1-x,3);
+const back=x=>{const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const bounce=x=>{if(x<.6){const k=x/.6;return k*k}const k=(x-.6)/.4;return 1-Math.sin(k*Math.PI)*.12*(1-k)};
+const rng=s=>{s=(s*2654435761%2147483646)+1;const f=()=>(s=(s*16807)%2147483647)/2147483647;f();f();f();return f};
+let MAP=null;
+function makeMap(){const S=1600,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),r=rng(3);
+ g.fillStyle='#EEF0EA';g.fillRect(0,0,S,S);g.save();g.translate(S/2,S/2);g.rotate(-.21);g.translate(-S,-S);const st=64;
+ for(let x=0;x<S*2;x+=st)for(let y=0;y<S*2;y+=st){const p=r();g.fillStyle=p<.12?'#CDEBC8':p<.55?'#E2E5DE':'#E8EAE3';g.fillRect(x+7,y+7,st-14,st-14)}
+ g.strokeStyle='#fff';g.lineWidth=6;for(let x=0;x<=S*2;x+=st){g.beginPath();g.moveTo(x,0);g.lineTo(x,S*2);g.stroke()}for(let y=0;y<=S*2;y+=st){g.beginPath();g.moveTo(0,y);g.lineTo(S*2,y);g.stroke()}g.restore();
+ g.strokeStyle='#AFD8F5';g.lineWidth=90;g.lineCap='round';g.beginPath();g.moveTo(-50,1180);g.bezierCurveTo(400,1020,700,1320,1050,1150);g.bezierCurveTo(1300,1030,1450,1120,1700,1000);g.stroke();
+ for(const[a,b]of[[[-50,520],[1650,330]],[[560,-50],[880,1650]],[[-50,980],[1650,860]],[[1180,-50],[1060,1650]],[[-50,120],[900,1650]]]){g.strokeStyle='#D9DDD6';g.lineWidth=26;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.strokeStyle='#fff';g.lineWidth=20;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()}
+ return c}
+const PUFFS=[[-52,8,30],[-22,-14,38],[20,-22,36],[52,2,30],[2,12,34],[-36,18,22],[36,18,24]];
+function cloud(ctx,x,y,s,a=1,col='#fff',sh='rgba(200,220,240,.8)'){if(a<=0)return;ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);ctx.scale(s,s);
+ ctx.fillStyle=sh;ctx.beginPath();for(const[px,py,pr]of PUFFS){ctx.moveTo(px+pr,py+7);ctx.arc(px,py+7,pr,0,7)}ctx.fill();
+ ctx.fillStyle=col;ctx.beginPath();for(const[px,py,pr]of PUFFS){ctx.moveTo(px+pr,py);ctx.arc(px,py,pr,0,7)}ctx.fill();ctx.restore()}
+function pin(ctx,x,y,r,sq=0){ctx.save();ctx.translate(x,y);ctx.scale(1+sq,1-sq);const hy=-r*1.75;
+ ctx.shadowColor='rgba(0,0,0,.25)';ctx.shadowBlur=8;ctx.shadowOffsetY=3;ctx.fillStyle=CORAL;ctx.beginPath();ctx.moveTo(0,0);
+ ctx.bezierCurveTo(-r*.45,-r*.55,-r,-r*1.05,-r,hy);ctx.arc(0,hy,r,Math.PI,0);ctx.bezierCurveTo(r,-r*1.05,r*.45,-r*.55,0,0);ctx.fill();
+ ctx.shadowColor='transparent';ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(-r*.28,hy-r*.4);ctx.lineTo(-r*.28,hy+r*.4);ctx.lineTo(r*.45,hy);ctx.closePath();ctx.fill();ctx.restore()}
+function bubble(ctx,x,y,s,a){if(s<=0||a<=0)return;ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);ctx.scale(s,s);ctx.font=`800 20px ${FONT}`;
+ const w=ctx.measureText('Hello!').width+30,h=40;ctx.shadowColor='rgba(0,0,0,.2)';ctx.shadowBlur=10;ctx.shadowOffsetY=3;ctx.fillStyle=CORAL;
+ ctx.beginPath();ctx.roundRect(-10,-h,w,h,20);ctx.fill();ctx.beginPath();ctx.moveTo(4,-4);ctx.lineTo(-10,12);ctx.lineTo(20,-4);ctx.fill();
+ ctx.shadowColor='transparent';ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText('Hello!',5,-h/2+1);ctx.restore()}
+// cloud banks that close over the screen and part again
+function bank(W,H,side){const r=rng(side>0?71:37),p=[];for(let y=-60;y<H+90;y+=70)for(let x=-30;x<W/2+30;x+=62){p.push({x:side<0?x:W-x,y:y+(r()-.5)*30,r:58+r()*34,ph:r()*6})}return p}
+const FLY=Array.from({length:16},(_,i)=>{const r=rng(200+i),a=r()*6.28,d=60+r()*220;return{ox:Math.cos(a)*d,oy:Math.sin(a)*d*1.5,z0:.4+i*.17,s:.9+r()*.7}});
+const COVER=2.3;
+/* cv: canvas. o.under(ctx,W,H): draws the map under the clouds when there is no real map behind (preview).
+   o.wait: text while waiting for the location. o.onEnd(): fade-out begins. o.onDone(): finished. */
+function create(cv,o={}){
+ const ctx=cv.getContext('2d');let W=0,H=0,L=null,R=null,E=null,pinOn=false,t0=null,raf=0,ft=null,done=false;
+ const size=()=>{const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth||360;H=cv.clientHeight||740;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);L=[bank(W,H,-1),bank(W,H,1)]};
+ if(!MAP)MAP=makeMap();size();
+ function drawBanks(t,off,hold){for(let s=0;s<2;s++){const side=s?1:-1,dx=side*off;ctx.save();ctx.translate(dx,0);
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#EEF4FA');g.addColorStop(1,'#DCE7F2');ctx.fillStyle=g;
+  if(side<0)ctx.fillRect(-W,0,W+W/2-40,H);else ctx.fillRect(W/2+40,0,W,H);
+  const lay=[[14,1,'rgba(160,186,216,.6)'],[0,1,'#E6EEF7'],[-12,.8,'#FFFFFF']];
+  for(const[oy,f,c]of lay){ctx.fillStyle=c;ctx.beginPath();for(const p of L[s]){const r=p.r*f*(1+(hold?.05*Math.sin(t*1.6+p.ph):0));ctx.moveTo(p.x+r,p.y+oy);ctx.arc(p.x,p.y+oy,r,0,7)}ctx.fill()}
+  ctx.restore()}}
+ function draw(t){
+  ctx.clearRect(0,0,W,H);const cx=W/2,cy=H/2;
+  const covered=t>=COVER&&(R==null||t<R+.05);
+  if(t<COVER+.05){ // descent
+   const zp=eio(seg(t,0,2.8)),sc=.16*Math.pow(1/.16,zp*.85);
+   ctx.save();ctx.translate(cx,cy);ctx.rotate((1-zp)*.9);ctx.scale(sc,sc);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)ctx.drawImage(MAP,-800+i*1600,-800+j*1600);ctx.restore();
+   const hz=Math.pow(1-zp,1.3),g=ctx.createRadialGradient(cx,cy,40,cx,cy,Math.max(W,H)*.75);
+   g.addColorStop(0,`rgba(170,215,248,${hz*.55+.1})`);g.addColorStop(1,`rgba(120,190,245,${Math.min(1,hz*1.05+.15)})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+   const ps=FLY.map(c=>({...c,z:c.z0-t*1.05})).filter(c=>c.z>.06&&c.z<3.6).sort((a,b)=>b.z-a.z);
+   for(const c of ps){const p=1/c.z,a=clamp((3.2-c.z)/1.2)*clamp((c.z-.12)/.35);cloud(ctx,cx+c.ox*p*.5*W/360,cy+c.oy*p*.5*H/740,c.s*p*.2*W/360,a*.95)}
+   const alt=Math.round(lerp(3000,300,zp)/10)*10;ctx.save();ctx.globalAlpha=seg(t,.2,.6)*(1-seg(t,1.7,2.1));ctx.fillStyle='rgba(12,30,44,.5)';
+   ctx.beginPath();ctx.roundRect(20,(o.top||0)+20,104,30,15);ctx.fill();ctx.fillStyle='#fff';ctx.font=`700 13px ${FONT}`;ctx.textBaseline='middle';ctx.fillText(`▼ ${alt.toLocaleString()} m`,34,(o.top||0)+36);ctx.restore();
+  }else if(!covered){ // reveal: illustrated map blurs away into the real map behind
+   if(o.under)o.under(ctx,W,H);
+   const k=seg(t,R+.2,R+1.0);if(k<1){const sc=lerp(.74,.8,k);ctx.save();ctx.globalAlpha=1-eio(k);try{ctx.filter=`blur(${(k*16).toFixed(1)}px)`}catch(e){}
+    ctx.translate(cx,cy);ctx.rotate(.02);ctx.scale(sc,sc);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)ctx.drawImage(MAP,-800+i*1600,-800+j*1600);ctx.restore();ctx.filter='none'}
+  }
+  // banks: close in, hold, part
+  const off=t<COVER?(1-eio(seg(t,1.5,COVER)))*W*.95:R!=null&&t>=R?eio(seg(t,R,R+.8))*W*.95:0;
+  if(off<W*.94)drawBanks(t,off,covered);
+  if(covered&&R==null&&t>COVER+.9&&o.wait){ctx.save();ctx.globalAlpha=seg(t,COVER+.9,COVER+1.3)*(.6+.4*Math.sin(t*3));ctx.fillStyle='#5d7a94';ctx.font=`600 14px ${FONT}`;ctx.textAlign='center';ctx.fillText(o.wait,cx,cy+60);ctx.restore()}
+  if(R!=null&&pinOn&&t>R+.75){ // pin drop on the real map centre
+   const P=R+.45,d=seg(t,P+.3,P+.9),y=lerp(-60,cy,bounce(d)),land=t>P+.66;
+   ctx.save();ctx.globalAlpha=.9;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(cx,cy,20*d,6.4*d,0,0,7);ctx.fill();ctx.restore();
+   if(land){const k=seg(t,P+.66,P+1.2);ctx.save();ctx.globalAlpha=(1-k)*.85;ctx.strokeStyle=CORAL;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(cx,cy,18+k*80,(18+k*80)*.38,0,0,7);ctx.stroke();ctx.restore()}
+   pin(ctx,cx,y,24,land?Math.sin(seg(t,P+.66,P+.95)*Math.PI)*.16:0);
+   const hs=back(seg(t,P+.95,P+1.2)),ha=1-seg(t,P+1.85,P+2.1);bubble(ctx,cx+14,cy-24*3.4,hs,ha);
+  }
+ }
+ function frame(now){
+  if(done)return;if(t0==null)t0=now;const t=ft!=null?ft:(now-t0)/1000;
+  if(R==null&&t>(o.maxWait||9))api.ready(false);
+  if(E==null&&R!=null)E=R+(pinOn?2.6:.9);
+  draw(t);
+  if(E!=null&&t>=E){if(!api._ended){api._ended=1;o.onEnd&&o.onEnd()}if(t>=E+.45){done=true;o.onDone&&o.onDone();return}}
+  if(ft==null)raf=requestAnimationFrame(frame)}
+ const api={
+  ready(hasPin){if(R!=null)return;pinOn=!!hasPin;R=Math.max(COVER+.15,t0==null?0:(performance.now()-t0)/1000)},
+  skip(){if(t0==null)t0=performance.now();const t=(performance.now()-t0)/1000;if(E==null||E>t){E=t;if(R==null)R=t+99}},
+  at(t){ft=t;draw(t)}, // still frame for tests
+  start(){size();raf=requestAnimationFrame(frame)},
+  stop(){done=true;cancelAnimationFrame(raf)},resize:size};
+ return api}
+return{create}})();/*/INTRO*/
+</script>
 <script>
 /*BRAND*/const BRAND={ko:'나는여기',en:'Here, I am'};const LOGO='<span class="ci"><svg class="ciS" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="#2DE3A3" stroke-opacity=".35" stroke-width="8" stroke-linecap="round" stroke-dasharray="212 39" transform="rotate(-60 50 50)"/><circle cx="50" cy="50" r="40" fill="none" stroke="#2DE3A3" stroke-width="8" stroke-linecap="round" stroke-dasharray="178 73.3" transform="rotate(-60 50 50)"/><polygon points="40.6,10.1 29.4,7.7 35.6,20.3" fill="#2DE3A3" stroke="#2DE3A3" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 3)"><path d="M50 24 C40 24 33 31.5 33 41 C33 53 50 70 50 70 C50 70 67 53 67 41 C67 31.5 60 24 50 24 Z" fill="#FF5A64"/><polygon points="45.5,34.5 45.5,47.5 56.5,41" fill="#0C1E2C" stroke="#0C1E2C" stroke-width="1.5" stroke-linejoin="round"/></g><circle cx="11.4" cy="39.6" r="9.5" fill="#0C1E2C" stroke="#2DE3A3" stroke-width="3.5"/><circle cx="11.4" cy="39.6" r="4.5" fill="#2DE3A3"/></svg><span class="ciT"><b>나는여기</b><small><i>Hello!</i> Here, I am</small></span></span>';/*/BRAND*/
 {
@@ -307,10 +399,10 @@ async function initMap(){
   render();
 }
 function watchPos(){
-  if(!navigator.geolocation){status('이 브라우저는 위치를 지원하지 않아요');return}
+  if(!navigator.geolocation){INTRO.fail();status('이 브라우저는 위치를 지원하지 않아요');return}
   let first=true;
-  navigator.geolocation.watchPosition(p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};if(mapApi)mapApi.me(pos,first);if(first)status(`현위치 정확도 ±${Math.round(pos.acc)}m · ${mapApi?mapApi.name:''}`);first=false},
-    e=>status(e.code===1?'위치 권한이 거부됐어요. 브라우저 설정에서 허용해 주세요.':'위치를 가져오지 못했어요 ('+e.message+')'),
+  navigator.geolocation.watchPosition(p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};if(first)INTRO.target(pos.lat,pos.lng,true);if(mapApi)mapApi.me(pos,first);if(first)status(`현위치 정확도 ±${Math.round(pos.acc)}m · ${mapApi?mapApi.name:''}`);first=false},
+    e=>(INTRO.fail(),status(e.code===1?'위치 권한이 거부됐어요. 브라우저 설정에서 허용해 주세요.':'위치를 가져오지 못했어요 ('+e.message+')')),
     {enableHighAccuracy:true,maximumAge:5000,timeout:20000});
 }
 async function loadClips(){try{clips=(await DB.all()).sort((a,b)=>a.createdAt-b.createdAt)}catch(e){clips=[];status('로컬 저장소를 열 수 없어요 (사생활 보호 모드?)')}render()}
@@ -864,10 +956,11 @@ async function showLanding(id,k){
   let d=null;try{const snap=await FB.F.getDoc(FB.F.doc(FB.db,'sends',id));d=snap.exists()?snap.data():null}catch(e){}
   const cta=`<a class="ctaBox" href="${esc(!NATIVE&&isAndroid?appIntent('',APP_URL):APP_URL)}">${LOGO}<div><strong>나도 보내 보기</strong>지금 있는 곳을 360° 영상으로 보내요</div><em>›</em></a>`;
   if(d&&d.expireAt&&d.expireAt<Date.now())d=null;
+  if(!d)INTRO.fail();
   if(!d){w.innerHTML=`<div class="brand">${LOGO}</div><h2>링크를 찾을 수 없어요</h2><p class="when">보관 기간이 지나 삭제됐거나, 보낸 사람이 링크를 지웠어요.</p>${cta}`;return}
   const hi=d.kind==='hi';let a=null,why='';if(hi){}else if(d.enc&&k){try{a=await decAcct(d,k)}catch(e){why='열쇠 불일치'}}else if(d.acc)a={bank:d.bank,acc:d.acc,holder:d.holder};else why=d.enc?(RAWKEY?'열쇠 형식 오류':'링크에 열쇠 없음'):'계좌 암호문 없음';
   const url=String(d.url||''),ok=okUrl(url);
-  const lat=+d.lat,lng=+d.lng,nick=String(d.nick||'').slice(0,20);
+  const lat=+d.lat,lng=+d.lng,nick=String(d.nick||'').slice(0,20);INTRO.target(lat,lng,false);
   const when=new Date(+d.createdAt).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
   const openApp=!NATIVE&&isAndroid?`<a class="openApp" href="intent://open${esc(location.search)}#Intent;scheme=hereiam;package=kr.hereiam.app;S.browser_fallback_url=${encodeURIComponent(location.href)};end">앱이 있으면 <b>앱으로 보기</b> ›</a>`:'';
   w.innerHTML=`<div class="brand">${LOGO}</div>${openApp}
@@ -1318,10 +1411,23 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&run&&run.r
 if(!window.isSecureContext)status('HTTPS 주소로 열어야 카메라·위치가 동작해요');
 const QS=new URLSearchParams(location.search),[sid,skeyIn]=String(QS.get('s')||'').split('.'),skey=skeyIn||QS.get('k');
 RAWKEY=skey||'';
+
+/* ---------- 인트로: 구름 타고 내 위치로 (앱 첫 화면·받은 링크) ---------- */
+const INTRO=(()=>{let fx=null,set=false;
+ function begin(mode){try{if(QS.has('nointro')||matchMedia('(prefers-reduced-motion: reduce)').matches||!$('#intro'))return;
+  const el=$('#intro');el.hidden=false;const sat=parseFloat(getComputedStyle($('#iskip')).top)||12;
+  fx=IntroFX.create($('#icv'),{wait:mode==='app'?'내 위치를 찾고 있어요…':'위치를 불러오는 중…',top:sat-12,onEnd:()=>el.classList.add('end'),onDone:()=>{el.remove();fx=null}});
+  $('#iskip').onclick=()=>fx&&fx.skip();fx.start()}catch(e){console.warn('intro',e);fx=null;const el=$('#intro');if(el)el.remove()}}
+ function fail(){if(fx&&!set){set=true;fx.ready(false)}}
+ async function target(lat,lng,zoomIn){if(!fx||set)return;if(!isFinite(lat)||!isFinite(lng))return fail();set=true;
+  let ok=false;const fin=()=>{if(!ok&&fx){ok=true;fx.ready(true)}};setTimeout(fin,2500);
+  try{const km=await loadKakaoMap();const m=new km.Map($('#imap'),{center:new km.LatLng(lat,lng),level:zoomIn?2:3,draggable:false,scrollwheel:false,disableDoubleClickZoom:true});km.event.addListener(m,'tilesloaded',fin)}
+  catch(e){try{if(window.L){const m=L.map('imap',{zoomControl:false,attributionControl:false,dragging:false,touchZoom:false,doubleClickZoom:false,scrollWheelZoom:false,boxZoom:false,keyboard:false}).setView([lat,lng],zoomIn?17:16);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(m).on('load',fin)}}catch(_){}}}
+ return{begin,target,fail}})();
 const rId=String(QS.get('r')||'');
 if(/^[a-z0-9]{10,40}$/.test(rId))showRouteLanding(rId);
-else if(sid&&/^[a-z0-9]{10,40}$/.test(sid))showLanding(sid,skey&&/^([0-9a-f]{32}|[A-Za-z0-9_-]{20,40})$/.test(skey)?skey:null);
-else{showGuide();initMap().catch(e=>status('지도 오류: '+e.message)).then(loadClips).then(()=>fbInit());watchPos();}
+else if(sid&&/^[a-z0-9]{10,40}$/.test(sid)){INTRO.begin('link');showLanding(sid,skey&&/^([0-9a-f]{32}|[A-Za-z0-9_-]{20,40})$/.test(skey)?skey:null)}
+else{let seen=null;try{seen=sessionStorage.getItem('intro');sessionStorage.setItem('intro','1')}catch(e){}if(!seen)INTRO.begin('app');showGuide();initMap().catch(e=>status('지도 오류: '+e.message)).then(loadClips).then(()=>fbInit());watchPos();}
 }
 </script>
 </body>
