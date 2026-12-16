@@ -906,7 +906,8 @@ const MAX_UP=40*1024*1024;
 async function register(c,vis,btn){
   if(c.size>MAX_UP){btn.textContent=`영상이 너무 커요 (${(c.size/1048576).toFixed(0)}MB, 최대 40MB). 한 바퀴 시간을 짧게 해서 다시 찍어 주세요.`;btn.disabled=true;return null}
   await loadConfig();if(FB.paused&&!isAdmin()){btn.textContent='지금은 새 영상 등재를 잠시 멈췄어요. 잠시 후 다시 시도해 주세요.';btn.disabled=true;return null}
-  const {S,F}=FB;const path=isPhoto(c)?`thumbs/${FB.uid}/p_${c.id}.jpg`:`videos/${FB.uid}/${c.id}.${extOf(c.mime)}`; // 사진은 이미지 저장 폴더(thumbs, 2MB 한도)에const id=FB.uid.slice(0,10)+'_'+c.id;
+  // 사진은 이미지 저장 폴더(thumbs, 2MB 한도)에 올림
+  const {S,F}=FB;const path=isPhoto(c)?`thumbs/${FB.uid}/p_${c.id}.jpg`:`videos/${FB.uid}/${c.id}.${extOf(c.mime)}`;const id=FB.uid.slice(0,10)+'_'+c.id;
   try{
     btn.disabled=true;const r=S.ref(FB.st,path);const task=S.uploadBytesResumable(r,c.blob,{contentType:c.mime.split(';')[0]});
     await new Promise((res,rej)=>task.on('state_changed',t=>{btn.textContent=`올리는 중 ${Math.round(t.bytesTransferred/t.totalBytes*100)}%`},rej,res));
