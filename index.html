@@ -866,9 +866,11 @@ function acctSheet(tab){
 // 텍스트 파일 내려받기 (앱에서는 공유 창으로 저장, 웹은 바로 내려받기)
 async function saveTxt(name,text,btn){
   const body='\ufeff'+text,P=NATIVE&&window.Capacitor&&Capacitor.isPluginAvailable&&Capacitor.isPluginAvailable('HereFiles')?Capacitor.Plugins.HereFiles:null;
-  const say=t=>{if(btn)btn.textContent=t};
+  // 안내는 잠깐 보여 주고 원래 글자로 돌아감. 안내 중에는 다시 눌러도 저장하지 않음
+  if(btn){if(btn.dataset.busy)return;btn.dataset.busy=1;btn.dataset.label=btn.dataset.label||btn.textContent}
+  const say=t=>{if(!btn)return;btn.textContent=t;setTimeout(()=>{btn.textContent=btn.dataset.label;delete btn.dataset.busy},2500)};
   if(P){try{const r=await P.save({name,mime:'text/plain',data:btoa(unescape(encodeURIComponent(body)))});say(r&&r.saved?'다운로드 폴더에 저장했어요':'저장할 곳을 골라 주세요');return}catch(e){say('저장 실패: '+(e.message||e));return}}
-  if(NATIVE)return txtSheet(name,text); // 예전 앱(파일 저장 기능 없음): 내용을 보여 주고 복사
+  if(NATIVE){if(btn)delete btn.dataset.busy;return txtSheet(name,text)} // 예전 앱(파일 저장 기능 없음): 내용을 보여 주고 복사
   const f=new File([body],name,{type:'text/plain'});
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);say('내려받았어요');
 }
