@@ -320,13 +320,13 @@ function create(cv,o={}){
    ctx.save();ctx.globalAlpha=.9;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(cx,cy,20*d,6.4*d,0,0,7);ctx.fill();ctx.restore();
    if(land){const k=seg(t,P+.66,P+1.2);ctx.save();ctx.globalAlpha=(1-k)*.85;ctx.strokeStyle=CORAL;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(cx,cy,18+k*80,(18+k*80)*.38,0,0,7);ctx.stroke();ctx.restore()}
    pin(ctx,cx,y,24,land?Math.sin(seg(t,P+.66,P+.95)*Math.PI)*.16:0);
-   const hs=back(seg(t,P+.95,P+1.2)),ha=1-seg(t,P+1.85,P+2.1);bubble(ctx,cx+14,cy-24*3.4,hs,ha);
+   const hs=back(seg(t,P+.75,P+1.05)),ha=1-seg(t,P+2.7,P+3.0);bubble(ctx,cx+16,cy-24*3.5,hs*1.25,ha);
   }
  }
  function frame(now){
   if(done)return;if(t0==null)t0=now;const t=ft!=null?ft:(now-t0)/1000;
-  if(R==null&&t>(o.maxWait||9))api.ready(false);
-  if(E==null&&R!=null)E=R+(pinOn?2.6:.9);
+  if(R==null&&t>(o.maxWait||15))api.ready(false);
+  if(E==null&&R!=null)E=R+(pinOn?3.5:.9);
   draw(t);
   if(E!=null&&t>=E){if(!api._ended){api._ended=1;o.onEnd&&o.onEnd()}if(t>=E+.45){done=true;o.onDone&&o.onDone();return}}
   if(ft==null)raf=requestAnimationFrame(frame)}
