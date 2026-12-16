@@ -15,6 +15,7 @@ import com.getcapacitor.BridgeWebViewClient;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(HereFilesPlugin.class); // 파일 저장(관리자 txt 내려받기)
         super.onCreate(savedInstanceState);
         // 카카오톡 공유(intent://, kakaolink://), 문자(sms:), 전화(tel:) 링크를 해당 앱으로 넘김
         bridge.setWebViewClient(new BridgeWebViewClient(bridge) {
