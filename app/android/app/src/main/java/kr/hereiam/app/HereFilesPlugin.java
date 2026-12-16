@@ -20,11 +20,117 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.util.HashMap;
+import java.util.Map;
 
 // 웹뷰는 파일 내려받기(blob)와 공유 기능이 없어서, 앱이 직접 휴대폰 '다운로드' 폴더에 저장함
 // 웹에서: Capacitor.Plugins.HereFiles.save({name, mime, data(base64)})
 @CapacitorPlugin(name = "HereFiles")
 public class HereFilesPlugin extends Plugin {
+
+    // 큰 파일(영상)은 조각으로 나눠 받음: open → append(여러 번) → close
+    private final Map<String, OutputStream> open = new HashMap<>();
+    private final Map<String, Uri> uris = new HashMap<>();
+    private final Map<String, File> files = new HashMap<>();
+    private final Map<String, String> mimes = new HashMap<>();
+
+    private Uri target(String kind) {
+        if ("video".equals(kind)) return MediaStore.Video.Media.EXTERNAL_CONTENT_URI;
+        if ("image".equals(kind)) return MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
+        return MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+    }
+
+    private String dir(String kind) {
+        if ("video".equals(kind)) return Environment.DIRECTORY_MOVIES + "/나는여기";
+        if ("image".equals(kind)) return Environment.DIRECTORY_PICTURES + "/나는여기";
+        return Environment.DIRECTORY_DOWNLOADS;
+    }
+
+    @PluginMethod
+    public void open(PluginCall call) {
+        String name = call.getString("name", "hereiam.bin");
+        String mime = call.getString("mime", "application/octet-stream");
+        String kind = call.getString("kind", "file");
+        String id = Long.toString(System.nanoTime());
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+                v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+                v.put(MediaStore.MediaColumns.RELATIVE_PATH, dir(kind));
+                v.put(MediaStore.MediaColumns.IS_PENDING, 1);
+                Uri uri = getContext().getContentResolver().insert(target(kind), v);
+                if (uri == null) throw new IOException("저장 위치를 만들 수 없어요");
+                OutputStream o = getContext().getContentResolver().openOutputStream(uri);
+                if (o == null) throw new IOException("파일을 열 수 없어요");
+                open.put(id, o);
+                uris.put(id, uri);
+            } else {
+                File f = new File(getContext().getCacheDir(), name);
+                open.put(id, new FileOutputStream(f));
+                files.put(id, f);
+            }
+            mimes.put(id, mime);
+            JSObject r = new JSObject();
+            r.put("id", id);
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject(e.getMessage() != null ? e.getMessage() : "open failed");
+        }
+    }
+
+    @PluginMethod
+    public void append(PluginCall call) {
+        OutputStream o = open.get(call.getString("id", ""));
+        String data = call.getString("data");
+        if (o == null || data == null) {
+            call.reject("not open");
+            return;
+        }
+        try {
+            o.write(Base64.decode(data, Base64.DEFAULT));
+            call.resolve();
+        } catch (Exception e) {
+            call.reject(e.getMessage() != null ? e.getMessage() : "write failed");
+        }
+    }
+
+    @PluginMethod
+    public void close(PluginCall call) {
+        String id = call.getString("id", "");
+        OutputStream o = open.remove(id);
+        Uri uri = uris.remove(id);
+        File f = files.remove(id);
+        String mime = mimes.remove(id);
+        try {
+            if (o != null) o.close();
+            JSObject r = new JSObject();
+            if (uri != null) {
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                getContext().getContentResolver().update(uri, v, null, null);
+                r.put("saved", true);
+            } else if (f != null) {
+                share(f, mime);
+                r.put("saved", false);
+                r.put("shared", true);
+            }
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject(e.getMessage() != null ? e.getMessage() : "close failed");
+        }
+    }
+
+    private void share(File f, String mime) {
+        Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", f);
+        Intent send = new Intent(Intent.ACTION_SEND);
+        send.setType(mime);
+        send.putExtra(Intent.EXTRA_STREAM, uri);
+        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        Intent chooser = Intent.createChooser(send, f.getName());
+        chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        getContext().startActivity(chooser);
+    }
 
     @PluginMethod
     public void save(PluginCall call) {

@@ -1194,7 +1194,16 @@ function play(c){
   if($('#rm'))$('#rm').onclick=async()=>{const b=$('#rm');if(!b.dataset.c){b.dataset.c=1;b.textContent='한 번 더 누르면 완전 삭제';return}
     b.disabled=true;try{if(srv)await delClip(srv);if(loc){await DB.del(loc.id);if(urls.has(loc.id)){URL.revokeObjectURL(urls.get(loc.id));urls.delete(loc.id)}}
       if(srv){FB.mine=FB.mine.filter(x=>x.id!==srv.id);FB.all=FB.all.filter(x=>x.id!==srv.id)}closeSheet();await loadClips()}catch(e){b.disabled=false;b.textContent='삭제 실패: '+(e.code||e.message)}};
-  if($('#dl'))$('#dl').onclick=async()=>{const f=new File([loc.blob],isPhoto(loc)?`hereiam_${loc.id}.jpg`:`${kindOf(loc)==='video'?'hereiam':'360'}_${loc.id}.${extOf(loc.mime)}`,{type:loc.mime});
+  if($('#dl'))$('#dl').onclick=async()=>{const b=$('#dl');if(b.dataset.busy)return;const lbl=b.innerHTML,done=t=>{b.textContent=t;setTimeout(()=>{b.innerHTML=lbl;delete b.dataset.busy},2500)};
+    const name=isPhoto(loc)?`hereiam_${loc.id}.jpg`:`${kindOf(loc)==='video'?'hereiam':'360'}_${loc.id}.${extOf(loc.mime)}`,type=loc.mime.split(';')[0];
+    const P=NATIVE&&window.Capacitor&&Capacitor.isPluginAvailable&&Capacitor.isPluginAvailable('HereFiles')?Capacitor.Plugins.HereFiles:null;
+    if(P){b.dataset.busy=1;
+      // 앱: 휴대폰 갤러리(영상은 Movies/나는여기, 사진은 Pictures/나는여기)에 조각으로 나눠 저장
+      if(!P.open){done('새 앱을 설치해 주세요');return}
+      try{const {id}=await P.open({name,mime:type,kind:isPhoto(loc)?'image':'video'});const CH=3<<20;
+        for(let o=0;o<loc.blob.size;o+=CH){b.textContent=`저장 중 ${Math.round(o/loc.blob.size*100)}%`;const buf=new Uint8Array(await loc.blob.slice(o,o+CH).arrayBuffer());let bin='';for(let k=0;k<buf.length;k+=32768)bin+=String.fromCharCode.apply(null,buf.subarray(k,k+32768));await P.append({id,data:btoa(bin)})}
+        const r=await P.close({id});done(r&&r.saved?'갤러리에 저장했어요':'저장할 곳을 골라 주세요')}catch(e){done('저장 실패: '+(e.message||e))}return}
+    const f=new File([loc.blob],name,{type:loc.mime});
     if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:kl});return}catch(e){if(e.name==='AbortError')return}}
     const a=document.createElement('a');a.href=blobUrl(loc);a.download=f.name;document.body.appendChild(a);a.click();a.remove()};
 }
