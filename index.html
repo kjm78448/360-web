@@ -163,7 +163,8 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 #hint{position:absolute;left:12px;right:12px;bottom:calc(var(--sab) + 120px);text-align:center;font-size:20px;font-weight:700;text-shadow:0 2px 6px #000;min-height:30px}
 #hint.warn{color:var(--warn)}#hint.bad{color:var(--bad)}#hint.ok{color:var(--acc)}
 .camBar{position:absolute;left:0;right:0;bottom:0;padding:12px 16px calc(var(--sab) + 18px);display:flex;gap:10px;align-items:center;justify-content:center;background:linear-gradient(#0000,#000a)}
-#recBtn{width:76px;height:76px;border-radius:50%;background:#fff;border:5px solid #ffffff80;padding:0}
+#recBtn{width:76px;height:76px;border-radius:50%;background:#fff;border:5px solid #ffffff80;padding:0;position:relative;overflow:visible}
+#fring{position:absolute;left:-17px;top:-17px;width:100px;height:100px;pointer-events:none;display:none}#cam.free #recBtn.vid.rec{border-color:transparent}#cam.free #recBtn.vid.rec #fring{display:block}
 #recBtn.rec{background:var(--bad)}
 #recBtn.vid{background:radial-gradient(circle,#ff3b47 0 52%,#fff 54%)}#recBtn.vid.rec{background:radial-gradient(circle,#ff3b47 0 30%,#fff 32%)}
 #cam.free .ringWrap,#cam.free .o360{display:none!important}#cam:not(.free) .oFree{display:none!important}
@@ -242,7 +243,7 @@ input[type=date],input[type=tel]{font-size:16px;width:100%;min-height:44px;borde
   <div id="fsw" class="oFree"><button type="button" data-f="video">영상</button><button type="button" data-f="photo">사진</button></div>
   <div class="camBar">
     <div class="side"><button class="ghost" id="closeCam">닫기</button></div>
-    <button id="recBtn" aria-label="촬영"></button>
+    <button id="recBtn" aria-label="촬영"><svg id="fring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#ffffff40" stroke-width="6"/><circle id="fprog" cx="50" cy="50" r="46" fill="none" stroke="#ff3b47" stroke-width="6" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="0 999"/></svg></button>
     <div class="side"><span id="tm" style="font-variant-numeric:tabular-nums">0.0초</span></div>
   </div>
 </div>
@@ -590,7 +591,8 @@ async function startFree(){
   hint('녹화 중 · 버튼을 다시 누르면 멈춰요','ok');
   setTimeout(()=>{if(run&&run.free){run.thumb=snapThumb();run.poster=snapPoster()}},300);
   cancelAnimationFrame(raf);
-  const tick=()=>{const r=run;if(!r||!r.recording)return;const el=(performance.now()-r.t0)/1000;$('#tm').textContent=`${Math.min(el,FREE_MAX).toFixed(1)} / ${FREE_MAX}초`;
+  $('#fprog').setAttribute('stroke-dasharray','0 999');
+  const tick=()=>{const r=run;if(!r||!r.recording)return;const el=(performance.now()-r.t0)/1000;$('#tm').textContent=`${Math.min(el,FREE_MAX).toFixed(1)} / ${FREE_MAX}초`;$('#fprog').setAttribute('stroke-dasharray',`${(Math.min(1,el/FREE_MAX)*289).toFixed(1)} 999`);
     if(el>=FREE_MAX){stopRec(true);return}raf=requestAnimationFrame(tick)};
   tick();
 }
