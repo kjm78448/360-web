@@ -1314,7 +1314,7 @@ function recSheet(tabs){
       :`${mine.length?'<button class="rbtn" id="rtBtn">경로 이어보기</button>':''}<button class="pri" id="cl">닫기</button>`;
     if(!on){$('#cl').onclick=closeSheet;if($('#rtBtn'))$('#rtBtn').onclick=routeSheet;SHEET_BACK=null;return}
     SHEET_BACK=()=>setMode(false);$('#selX').onclick=()=>setMode(false);
-    $('#selDel').onclick=async()=>{const b=$('#selDel');if(!sel.size)return;if(!b.dataset.c){b.dataset.c=1;b.textContent=`한 번 더 누르면 ${sel.size}개 완전 삭제`;return}
+    $('#selDel').onclick=async()=>{const b=$('#selDel');if(!sel.size)return;if(!b.dataset.c){b.dataset.c=1;b.style.lineHeight='1.2';b.innerHTML=`한 번 더 누르면<br>${sel.size}개 완전 삭제`;return}
       b.disabled=true;$('#selX').disabled=true;let fail=0,n=0;
       for(const k of sel){const c=byKey.get(k);if(!c)continue;b.textContent=`삭제 중… ${++n}/${sel.size}`;
         try{const srv=c.server?c:null,locs=srv?clips.filter(l=>l.remoteId===srv.id):[c];
