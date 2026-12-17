@@ -121,6 +121,13 @@ public class HereFilesPlugin extends Plugin {
         }
     }
 
+    // 앱 나가기: 웹 화면의 아웃트로(구름 위로 올라감)가 끝나면 호출
+    @PluginMethod
+    public void exitApp(PluginCall call) {
+        call.resolve();
+        getActivity().runOnUiThread(() -> getActivity().finish());
+    }
+
     private void share(File f, String mime) {
         Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", f);
         Intent send = new Intent(Intent.ACTION_SEND);
