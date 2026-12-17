@@ -1465,7 +1465,7 @@ async function updateCheck(tries=0){
   const store=/play\.google\.com|^market:/.test(updUrl());
   sheet(`<div class="upd${c.force?' force':''}"><img src="apple-touch-icon.png" alt=""><h2>새 버전이 나왔어요</h2>
   <p>더 편하고 안정적인 <b>나는여기</b>로 업데이트해 주세요.${c.force?'<br>이번 업데이트를 해야 계속 쓸 수 있어요.':''}</p>
-  <div class="uver"><span>지금 쓰는 버전<b>${a.build?'1.0.'+a.build:'예전 버전'}</b></span><span>새 버전<b>1.0.${c.minBuild} 이상</b></span></div>
+  <div class="uver"><span>현재 버전<b>(${a.build?'1.0.'+a.build:'예전 버전'})</b></span><span>새로운 버전<b>(1.0.${c.minBuild})</b></span></div>
   ${store?'':`<p class="meta">내려받기가 끝나면 알림창에서 파일을 눌러 설치해 주세요. 지금 앱 위에 덮어 설치돼서 기록은 그대로예요. 처음이면 '이 출처 허용'을 켜 달라는 화면이 나올 수 있어요.</p>`}
   <div class="row">${c.force?'':'<button class="sec" id="uLater">나중에</button>'}<button class="pri" id="uGo">${store?'Play 스토어에서 업데이트':'새 버전 내려받기'}</button></div></div>`);
   $('#uGo').onclick=openUpdate;
