@@ -119,6 +119,7 @@ body.leaving>*:not(#map):not(#outro){opacity:0;transition:opacity .3s;pointer-ev
 .abox{max-height:46vh;overflow:auto;border:1px solid #e3e9ee;border-radius:12px;padding:6px 8px;margin-top:6px;overscroll-behavior:contain}.atools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}.atools button{min-height:36px;padding:0 12px;font-size:13px;font-weight:700}.atools .grow{flex:1}.atools .seg2 button.on{background:#13202b;color:#fff}
 .list button.sel img{outline:3px solid #e62429;outline-offset:-3px;opacity:.7}.list button .ck{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#0006;display:none;place-items:center;color:transparent;font-weight:800;font-size:14px;box-shadow:0 1px 4px #0008}
 .selMode .list button .ck{display:grid}.list button.sel .ck{background:#e62429;color:#fff}.recList button{position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.recList img{pointer-events:none;-webkit-user-drag:none}
+.recList .gcap{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(9px,2.7vw,12px);letter-spacing:-.3px}
 .btabs{display:flex;gap:6px;margin:4px 0 10px}.btabs button{flex:1;background:#f1f5f8;color:#13202b;border-radius:10px;padding:9px 4px;font-size:14px;font-weight:700;min-height:0}.btabs button.on{background:#13202b;color:#fff}
 .faq details{background:#f1f5f8;border-radius:12px;margin:8px 0;padding:0 12px}.faq summary{padding:12px 0;font-weight:700;font-size:14px;color:#13202b;cursor:pointer}.faq details p{margin:0 0 12px;font-size:14px;line-height:1.55;color:#33434f;word-break:keep-all}
 .rbtn{background:#e62429!important;color:#fff!important;font-weight:800!important}
@@ -1300,8 +1301,11 @@ function bindSends(){
   document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{try{await FB.F.deleteDoc(FB.F.doc(FB.db,'sends',b.dataset.rm));LS.set('sends',JSON.stringify(mySends().filter(x=>x.id!==b.dataset.rm)));b.parentElement.remove()}catch(e){b.textContent='실패'}});
 }
 /* 갤러리 (예전 내정보 > 촬영기록): 아래 버튼은 고정, 목록만 스크롤. 길게 누르면 선택 모드 → 여러 개 한 번에 삭제 */
+// 갤러리 설명: 261217 21:25 회전영상 (한 줄)
+const GLBL={'360':'회전영상',video:'일반영상',photo:'사진'};
+const galDate=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return `${z(d.getFullYear()%100)}${z(d.getMonth()+1)}${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
 const recKey=c=>(c.server?'s:':'l:')+c.id;
-const recTile=c=>`<button data-k="${esc(recKey(c))}"><img alt="" src="${esc(safeThumb(c.thumb))}"><span class="ck">✓</span>${esc(new Date(c.createdAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}${kindOf(c)==='360'?'':' · '+KLBL[kindOf(c)]}<br><span class="vbadge v-${c.server?c.vis:'local'}">${c.server?VIS[c.vis]:'폰에만 있음'}</span></button>`;
+const recTile=c=>`<button data-k="${esc(recKey(c))}"><img alt="" src="${esc(safeThumb(c.thumb))}"><span class="ck">✓</span><span class="gcap">${esc(galDate(c.createdAt))} ${GLBL[kindOf(c)]}</span><span class="vbadge v-${c.server?c.vis:'local'}">${c.server?VIS[c.vis]:'폰에만 있음'}</span></button>`;
 function recSheet(tabs){
   const mine=[...FB.mine.filter(alive),...clips.filter(c=>!c.remoteId)].sort((a,b)=>b.createdAt-a.createdAt);
   const byKey=new Map(mine.map(c=>[recKey(c),c]));
@@ -1359,11 +1363,11 @@ function byDay(list){const days=new Map();[...list].sort((a,b)=>a.createdAt-b.cr
 function routeSheet(){
   if(!loggedIn())return needLogin('이어보기는 로그인하면 쓸 수 있어요.');
   const mine=myClips(),groups=byDay(mine);
-  sheet(`<h2>경로 이어보기</h2><p class="meta">촬영한 순서대로 지도 위 경로를 따라 영상을 이어서 보여 줘요. 만든 경로는 카카오톡으로 보내 자랑할 수 있어요 <span class="prem">PREMIUM · 출시 기념 무료</span></p>
+  sheet(`<h2>경로 이어보기</h2><p class="meta">촬영한 순서대로 지도 위 경로를 따라 영상을 이어서 보여 줘요. 만든 경로는 카카오톡으로 보내 자랑할 수 있어요</p>
   <div class="rlist"><div class="rgrid">
   <button class="pick" data-r="pick" ${mine.length>1?'':'disabled'}>직접 선택하여 보기<small>누른 순서대로 경로 만들기</small></button>
   <button data-r="days" ${groups.length?'':'disabled'}>하루 경로 이어보기<small>날짜별 ${groups.length}일</small></button>
-  <button class="mis" data-r="mission">경로 자랑하기<small>내가 만든 경로 그림 함께 보기·이벤트</small></button>
+  <button class="mis" data-r="mission">경로 자랑하기<small>내가 만든 경로그림 함께 보기</small></button>
   <button class="rbtn" data-r="box">경로 보관함 (${routeBox().length})<small style="color:#ffe1e3">만든 경로 다시 보기·보내기</small></button></div>
   ${mine.length?`<button class="demo" data-r="demo">가상 경로로 보기 (테스트)<small>내 영상을 서울 시내 가상 경로 ${ROUTE_DEMO_PATH.length}곳에 놓고 이어 봐요</small></button>`:'<p class="meta">아직 이어 볼 영상이 없어요.</p>'}</div>
   <div class="row"><button class="sec" id="cl">닫기</button></div>`);
