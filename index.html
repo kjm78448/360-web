@@ -371,14 +371,14 @@ function create(cv,o={}){
   start(){size();raf=requestAnimationFrame(frame)},
   stop(){done=true;cancelAnimationFrame(raf)},resize:size};
  return api}
-// 아웃트로(앱 나갈 때, 약 3.9초): 버튼이 사라지고 지도는 그대로 → 작은 구름이 있는 반투명 막이 천천히 덮임 → 흰색으로 바뀜
-// → 기울어진 "나는여기" 글자가 오른쪽에서 빠르게 들어와 가운데서 잠깐 멈췄다가 왼쪽으로 빠르게 빠져나감(움직일 때 조각이 떨어져 나옴) → 닫기
+// 아웃트로(앱 나갈 때, 약 4.6초): 버튼이 사라지고 지도는 그대로 → 작은 구름이 있는 반투명 막이 천천히 덮임 → 흰색으로 바뀜
+// → 기울어진 "나는여기" 글자가 위에서 툭 떨어져 출렁 → 코랄 위치영상 핀이 글자 뒤로 꽂힘 → 닫기
 function outro(cv,o={}){
- const ctx=cv.getContext('2d'),T=o.dur||3.9;let W=0,H=0,t0=null,done=false;
+ const ctx=cv.getContext('2d'),T=o.dur||4.6;let W=0,H=0,t0=null,done=false;
  const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth||360;H=cv.clientHeight||740;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
  const r=rng(9),SM=Array.from({length:16},(_,i)=>({x:r()*W*1.2-W*.1,y:(i+.5)/16*H+(r()-.5)*40,s:(.3+r()*.32)*W/360,v:(8+r()*16)*(r()<.5?-1:1),a:.45+r()*.4,dl:r()*.35}));
  // 글자 그림(한 번만): 목각 느낌의 각진 굵은 획을 직접 그려 기울임 + 코랄 붓질 밑줄 (글꼴 파일 없이 — 라이선스 걱정 없음)
- const FS=Math.round(Math.min(53,W*.128)),ADV=1.08,tw=Math.round(FS*ADV*4-FS*.08),TW=tw+FS,TH=Math.round(FS*1.75),tx=document.createElement('canvas'),tg=tx.getContext('2d');tx.width=TW*d;tx.height=TH*d;
+ const FS0=Math.min(53,W*.128),FS=Math.round(FS0*.7),ADV=1.08,tw=Math.round(FS*ADV*4-FS*.08),TW=tw+FS,TH=Math.round(FS*1.75),tx=document.createElement('canvas'),tg=tx.getContext('2d');tx.width=TW*d;tx.height=TH*d;
  const GL=[ // 글자별 획: [x,y,...] 꺾은선, e=[cx,cy,rx,ry] 타원 (글자 칸 1×1 기준)
   [[.08,.1,.08,.86,.56,.86],[.72,0,.72,1],[.72,.47,.95,.47]], // 나
   [[.12,0,.12,.3,.82,.3],[0,.53,.97,.53],[.12,.68,.12,.95,.88,.95]], // 는
@@ -387,20 +387,20 @@ function outro(cv,o={}){
  tg.setTransform(d,0,0,d,0,0);tg.transform(1,0,-.24,1,FS*.42,0);tg.strokeStyle='#0C1E2C';tg.lineWidth=FS*.17;tg.lineCap='butt';tg.lineJoin='miter';
  GL.forEach((g,ci)=>{const ox=FS*.2+ci*FS*ADV,oy=FS*.22;for(const st of g){tg.beginPath();if(st.e){const[x,y,rx,ry]=st.e;tg.ellipse(ox+x*FS,oy+y*FS,rx*FS,ry*FS,0,0,7)}else{for(let i=0;i<st.length;i+=2)(i?tg.lineTo:tg.moveTo).call(tg,ox+st[i]*FS,oy+st[i+1]*FS)}tg.stroke()}});
  tg.setTransform(d,0,0,d,0,0);tg.fillStyle='#FF5A64';tg.beginPath();const uy=FS*1.42;tg.moveTo(FS*.1,uy);tg.lineTo(FS*.3+tw,uy-FS*.05);tg.lineTo(FS*.3+tw+FS*.35,uy+FS*.02);tg.lineTo(FS*.15+tw*.3,uy+FS*.11);tg.closePath();tg.fill();
- const SL=12,sr=rng(31),SOFF=Array.from({length:SL},()=>sr()*2-1),P=[];let lt=null,lx=null;
- const IN0=2.35,IN1=2.65,OUT0=3.35,OUT1=3.62,xs=W+TW/2+30,xe=-TW/2-30,cx0=W/2;
- const posAt=t=>t<IN0?null:t<IN1?lerp(xs,cx0,eo(seg(t,IN0,IN1))):t<OUT0?cx0-Math.sin(seg(t,IN1,IN1+.25)*Math.PI)*FS*.06:t<OUT1?lerp(cx0,xe,Math.pow(seg(t,OUT0,OUT1),2.2)):xe;
- function text(t){const x=posAt(t);const dt=lt==null?0:Math.max(0,t-lt);const vx=lx==null||x==null||dt<=0?0:(x-lx)/dt;lt=t;lx=x;
-  // 조각: 움직이는 동안 글자 오른쪽(꼬리)에서 떨어져 나와 뒤로 처지며 흩어짐
-  const sp=Math.min(1,Math.abs(vx)/(W*3));if(x!=null&&sp>.05){const n=Math.random()<sp*.55?1:0;for(let i=0;i<n;i++){const q=Math.random();P.push({x:x+TW*(.05+.4*Math.random()),y:H/2+(Math.random()-.5)*FS*1.1,vx:vx*(.15+.25*q),vy:(Math.random()-.4)*60,s:1.5+Math.random()*FS*.06,rt:Math.random()*6,life:.35+Math.random()*.4,age:0,c:Math.random()<.18?'#FF5A64':'#0C1E2C'})}}
-  for(const p of P){p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;p.vx*=Math.pow(.15,dt);p.rt+=dt*8}
-  for(let i=P.length-1;i>=0;i--)if(P[i].age>P[i].life)P.splice(i,1);
-  for(const p of P){ctx.save();ctx.globalAlpha=(1-p.age/p.life)*.85;ctx.fillStyle=p.c;ctx.translate(p.x,p.y);ctx.rotate(p.rt);ctx.beginPath();ctx.moveTo(-p.s,-p.s*.4);ctx.lineTo(p.s*.9,-p.s*.15);ctx.lineTo(p.s*.1,p.s*.6);ctx.closePath();ctx.fill();ctx.restore()}
-  if(x==null||x<=xe+1)return;
-  const L=x-TW/2,Tp=H/2-TH*.62;
-  // 빠를 때: 잔상 + 가로 조각이 어긋남
-  if(sp>.05)for(let g=3;g>=1;g--){ctx.globalAlpha=.16*sp*(4-g)/3;ctx.drawImage(tx,L+g*FS*.35*sp*(vx<0?1:-1),Tp,TW,TH)}
-  ctx.globalAlpha=1;const sh=TH/SL;for(let i=0;i<SL;i++){const off=SOFF[i]*sp*FS*.35;ctx.drawImage(tx,0,i*sh*d,TW*d,sh*d+1,L+off,Tp+i*sh,TW,sh+.5)}
+ // 2.4초: 글자가 위에서 툭 떨어져 가운데 착지 → 젤리처럼 출렁 → 0.5초쯤 뒤 코랄 위치영상 핀이 위에서 글자 뒤로 꽂힘(글자도 한 번 더 살짝 출렁) → 잠깐 멈춤 → 닫기
+ const D0=2.4,D1=2.68,P0=3.2,P1=3.36,cx0=W/2,yc=H/2,PR=FS0*.6,tipY=yc+FS*.02;
+ const jig=(t,a,amp,w,k)=>t<a?0:amp*Math.exp(-(t-a)*k)*Math.sin((t-a)*w+Math.PI/2);
+ function text(t){if(t<D0)return;
+  // 핀(글자 뒤): 빠르게 내리꽂힘 + 꽂힐 때 눌렸다 튕김 + 속도선
+  if(t>=P0){const k=seg(t,P0,P1),y=lerp(-12,tipY,k*k),sq=t<P1?-.12*k:jig(t,P1,.2,34,9);
+   if(k<1){ctx.save();ctx.strokeStyle='rgba(255,90,100,.35)';ctx.lineWidth=3;ctx.lineCap='round';for(const ox of[-.55,0,.55]){ctx.beginPath();ctx.moveTo(cx0+ox*PR,y-PR*2.9-FS*1.2*k);ctx.lineTo(cx0+ox*PR,y-PR*3.1-FS*2.6*k);ctx.stroke()}ctx.restore()}
+   pin(ctx,cx0,y,PR,sq);
+   if(t>P1){const q=seg(t,P1,P1+.35);ctx.save();ctx.globalAlpha=1-q;ctx.strokeStyle=CORAL;ctx.lineWidth=3.5;ctx.lineCap='round';const hy=tipY-PR*1.75;
+    for(const a of[-2.5,-1.95,-1.2,-.64]){const r0=PR*(1.35+q*.5),r1=r0+PR*.45;ctx.beginPath();ctx.moveTo(cx0+Math.cos(a)*r0,hy+Math.sin(a)*r0);ctx.lineTo(cx0+Math.cos(a)*r1,hy+Math.sin(a)*r1);ctx.stroke()}ctx.restore()}}
+  // 글자: 떨어질 땐 살짝 늘어나고, 착지하면 아래를 기준으로 눌렸다 늘었다(점점 잦아듦)
+  const s=seg(t,D0,D1),dy=lerp(-(H/2+TH),0,s*s);
+  let sy=t<D1?1+.1*s:1-jig(t,D1,.4,20,4.6);sy-=jig(t,P1,.12,24,6);const sx=1+(1-sy)*.75,by=yc-TH*.62+TH*.85;
+  ctx.save();ctx.translate(cx0,by+dy);ctx.scale(sx,sy);ctx.drawImage(tx,-TW/2,-TH*.85,TW,TH);ctx.restore();
  }
  function draw(t){ctx.clearRect(0,0,W,H);
   // 1) 반투명 막 + 살짝 떠 있는 작은 구름 (0.3~1.8초) → 2) 막이 짙어지며 흰색 단색으로 바뀜 (1.8~2.4초)
