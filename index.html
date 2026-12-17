@@ -52,7 +52,7 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 #intro{position:fixed;inset:0;z-index:5000;background:radial-gradient(circle at 50% 50%,#B7DCF7,#8AC4F1 75%);transition:opacity .45s}#intro.end{opacity:0;pointer-events:none}#imap,#icv{position:absolute!important;inset:0;width:100%;height:100%}#imap{z-index:0;isolation:isolate}#icv{z-index:1}#iskip{position:absolute;top:calc(var(--sat) + 12px);right:12px;z-index:3;background:#0c1e2c73;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-size:13px;min-height:0}
 #outro{position:fixed;inset:0;z-index:6000}#outro canvas{width:100%;height:100%;display:block}
 body.leaving>*:not(#map):not(#outro){opacity:0;transition:opacity .3s;pointer-events:none}
-#outro .olg{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;gap:12px;transform:translate(-50%,-50%) scale(.85);opacity:0;animation:olg .6s 2s cubic-bezier(.2,.8,.3,1.2) forwards}
+#outro .olg{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;gap:12px;transform:translate(-50%,-50%) scale(.85);opacity:0;animation:olg .6s 2.15s cubic-bezier(.2,.8,.3,1.2) forwards}
 #outro .olg svg{width:104px;height:104px;padding:14px;background:#0C1E2C;border-radius:28px;box-shadow:0 8px 24px #0c1e2c33}
 #outro .olg b{font:800 26px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#0C1E2C;letter-spacing:-.5px}
 @keyframes olg{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
@@ -363,19 +363,16 @@ function create(cv,o={}){
   start(){size();raf=requestAnimationFrame(frame)},
   stop(){done=true;cancelAnimationFrame(raf)},resize:size};
  return api}
-// 아웃트로(앱 나갈 때, 약 3초): 버튼이 사라지고 지도는 그대로 → 작은 구름이 있는 반투명 막이 천천히 덮임 → 구름이 모여 덮이며 마지막에 가운데 로고 → 닫기
+// 아웃트로(앱 나갈 때, 약 3초): 버튼이 사라지고 지도는 그대로 → 작은 구름이 있는 반투명 막이 천천히 덮임 → 구름 바탕색 단색으로 완전히 덮임 → 가운데 로고 → 닫기
 // 캔버스는 막·구름만 그림(버튼 숨김과 로고는 playOutro가 CSS로)
 function outro(cv,o={}){
  const ctx=cv.getContext('2d'),T=o.dur||3;let W=0,H=0,L=null,t0=null,done=false;
  const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth||360;H=cv.clientHeight||740;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);L=bank(W,H);
  const r=rng(9),SM=Array.from({length:16},(_,i)=>({x:r()*W*1.2-W*.1,y:(i+.5)/16*H+(r()-.5)*40,s:(.3+r()*.32)*W/360,v:(8+r()*16)*(r()<.5?-1:1),a:.45+r()*.4,dl:r()*.35}));
- function draw(t){ctx.clearRect(0,0,W,H);const cx=W/2,cy=H/2,D=Math.max(W,H);
-  // 1) 반투명 막 + 살짝 떠 있는 작은 구름 (0.45~1.3초에 나타남)
-  const v=eio(seg(t,.3,1.7));if(v>0){ctx.fillStyle=`rgba(236,245,255,${.5*v})`;ctx.fillRect(0,0,W,H);
-   for(const c of SM){const k=eio(seg(t,.3+c.dl*1.6,1.4+c.dl*1.6));cloud(ctx,c.x+c.v*t,c.y,c.s,c.a*k)}}
-  // 2) 구름이 사방에서 모여 화면을 덮음 (1.25~2.0초)
-  const e=seg(t,1.55,2.45);if(e>0){const g=ctx.createRadialGradient(cx,cy,30,cx,cy,D*.7);g.addColorStop(0,'#FFFFFF');g.addColorStop(1,'#E4EEF8');ctx.save();ctx.globalAlpha=seg(t,1.9,2.45);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore();
-   for(const c of L){const ki=eo(seg(e,c.d*.5,.45+c.d*.5));if(ki<=0)continue;const dist=(1-ki)*D*.6;wcloud(ctx,c.x+Math.cos(c.a)*dist,c.y+Math.sin(c.a)*dist,c.s*lerp(.5,1.15,ki),ki,t,c.ph)}}
+ function draw(t){ctx.clearRect(0,0,W,H);
+  // 1) 반투명 막 + 살짝 떠 있는 작은 구름 (0.3~1.5초) → 2) 막이 짙어져 구름 바탕색 단색으로 완전히 덮임 (1.5~2.1초)
+  const v=eio(seg(t,.3,1.5)),f=eio(seg(t,1.5,2.1));if(v>0){ctx.fillStyle=`rgba(236,245,255,${.5*v+.5*f})`;ctx.fillRect(0,0,W,H);
+   for(const c of SM){const k=eio(seg(t,.3+c.dl*1.6,1.3+c.dl*1.6));cloud(ctx,c.x+c.v*t,c.y,c.s,c.a*k*(1-f))}}
  }
  function frame(now){if(done)return;if(t0==null)t0=now;const t=(now-t0)/1000;draw(Math.min(t,T));if(t>=T){done=true;o.onDone&&o.onDone();return}requestAnimationFrame(frame)}
  return{start(){requestAnimationFrame(frame)},at(t){draw(t)}};
