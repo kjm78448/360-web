@@ -1637,7 +1637,7 @@ async function boardSheet(tab){
   if(BTAB==='faq'){el.innerHTML=`<div class="faq">${FAQ.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div><div class="note" style="margin-top:12px">찾는 답이 없거나 더 궁금한 점이 있으면 ${CONTACT_EMAIL?`<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`:'Google Play 스토어 앱 페이지의 개발자 이메일'}로 문의해 주세요.</div>`}
 }
 $('#boardBtn').onclick=()=>boardSheet('guide');
-$('#acctBtn').onclick=()=>loggedIn()?acctSheet():needLogin();
+$('#acctBtn').onclick=()=>loggedIn()?acctSheet('rec'):needLogin();
 
 /* ---------- place search ---------- */
 function loadKakaoMap(){return kmapP||(kmapP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${kakaoKey()}&libraries=services&autoload=false`;
