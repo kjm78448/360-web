@@ -81,6 +81,17 @@ service cloud.firestore {
     }
 
     // 경로 이어보기 링크: 링크(문서 ID)를 아는 사람만 열람. 영상 주소·썸네일·위치를 복사해 둠
+    // 재미난 경로 자랑하기: 내 전체 경로 그림(이미지)을 올려 모두가 봄. 이미지는 Storage thumbs/{uid}/b_*.jpg
+    match /brags/{id} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid && !uploadsPaused()
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 20
+        && request.resource.data.title is string && request.resource.data.title.size() <= 40
+        && validUrl(request.resource.data.img)
+        && request.resource.data.path is string && request.resource.data.path.matches('thumbs/' + request.auth.uid + '/b_.*')
+        && request.resource.data.createdAt is number && request.resource.data.expireAt is number;
+      allow delete: if isOwner(resource.data.uid) || isAdmin();
+    }
     match /routes/{id} {
       allow get: if true;
       allow list: if isAdmin();
