@@ -51,12 +51,7 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 .btnA{display:block;text-align:center;text-decoration:none;padding:14px;border-radius:14px;flex:1}
 #intro{position:fixed;inset:0;z-index:5000;background:radial-gradient(circle at 50% 50%,#B7DCF7,#8AC4F1 75%);transition:opacity .45s}#intro.end{opacity:0;pointer-events:none}#imap,#icv{position:absolute!important;inset:0;width:100%;height:100%}#imap{z-index:0;isolation:isolate}#icv{z-index:1}#iskip{position:absolute;top:calc(var(--sat) + 12px);right:12px;z-index:3;background:#0c1e2c73;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-size:13px;min-height:0}
 #outro{position:fixed;inset:0;z-index:6000}#outro canvas{width:100%;height:100%;display:block}
-body.leaving{background:#8AC4F1}body.leaving>*:not(#map):not(#outro){opacity:0;transition:opacity .3s;pointer-events:none}
-body.leaving #map{transform:scale(.58);border-radius:30px;overflow:hidden;box-shadow:0 10px 40px #0c1e2c55;transition:transform 1.15s cubic-bezier(.45,0,.2,1),border-radius 1.15s,box-shadow 1.15s}
-#outro .olg{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;gap:12px;transform:translate(-50%,-50%) scale(.85);opacity:0;animation:olg .55s 1.45s cubic-bezier(.2,.8,.3,1.2) forwards}
-#outro .olg svg{width:104px;height:104px;padding:14px;background:#0C1E2C;border-radius:28px;box-shadow:0 8px 24px #0c1e2c33}
-#outro .olg b{font:800 26px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#0C1E2C;letter-spacing:-.5px}
-@keyframes olg{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+body.leaving>*:not(#map):not(#outro){opacity:0;transition:opacity .3s;pointer-events:none}
 #land{position:fixed;inset:0;z-index:2000;background:#f4f1ea;color:#13202b;overflow:auto;display:none}
 #land.on{display:block}
 .lw{max-width:520px;margin:0 auto;padding:calc(var(--sat) + 18px) 16px calc(var(--sab) + 28px)}
@@ -282,7 +277,9 @@ const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eo=x=>1-Math.pow(1-x,3);
 const back=x=>{const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
 const bounce=x=>{if(x<.6){const k=x/.6;return k*k}const k=(x-.6)/.4;return 1-Math.sin(k*Math.PI)*.12*(1-k)};
 const rng=s=>{s=(s*2654435761%2147483646)+1;const f=()=>(s=(s*16807)%2147483647)/2147483647;f();f();f();return f};
-let MAP=null;
+let MAP=null,MAPB=null;
+// 흐린 지도: 작게 줄였다가 다시 키워 부드럽게 흐리게(한 번만 만듦)
+function blurMap(){const sm=document.createElement('canvas');sm.width=sm.height=100;const g=sm.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(MAP,0,0,100,100);const c=document.createElement('canvas');c.width=c.height=400;const h=c.getContext('2d');h.imageSmoothingQuality='high';h.drawImage(sm,0,0,400,400);return c}
 function makeMap(){const S=1600,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),r=rng(3);
  g.fillStyle='#EEF0EA';g.fillRect(0,0,S,S);g.save();g.translate(S/2,S/2);g.rotate(-.21);g.translate(-S,-S);const st=64;
  for(let x=0;x<S*2;x+=st)for(let y=0;y<S*2;y+=st){const p=r();g.fillStyle=p<.12?'#CDEBC8':p<.55?'#E2E5DE':'#E8EAE3';g.fillRect(x+7,y+7,st-14,st-14)}
@@ -337,8 +334,10 @@ function create(cv,o={}){
    ctx.beginPath();ctx.roundRect(20,(o.top||0)+20,104,30,15);ctx.fill();ctx.fillStyle='#fff';ctx.font=`700 13px ${FONT}`;ctx.textBaseline='middle';ctx.fillText(`▼ ${alt.toLocaleString()} m`,34,(o.top||0)+36);ctx.restore();
   }else if(!covered){ // reveal: illustrated map blurs away into the real map behind
    if(o.under)o.under(ctx,W,H);
-   const k=seg(t,R+.2,R+1.0);if(k<1){const sc=lerp(.74,.8,k);ctx.save();ctx.globalAlpha=1-eio(k);try{ctx.filter=`blur(${(k*16).toFixed(1)}px)`}catch(e){}
-    ctx.translate(cx,cy);ctx.rotate(.02);ctx.scale(sc,sc);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)ctx.drawImage(MAP,-800+i*1600,-800+j*1600);ctx.restore();ctx.filter='none'}
+   // 흐림은 매 프레임 ctx.filter 대신 미리 만든 흐린 지도(MAPB)와 겹쳐 그림 — 안드로이드 웹뷰에서 filter 애니메이션이 깜박임·끊김을 냄
+   const k=seg(t,R+.2,R+1.0);if(k<1){const sc=lerp(.74,.8,k),a=1-eio(k),bk=eio(clamp(k*1.6));if(!MAPB)MAPB=blurMap();ctx.save();
+    ctx.translate(cx,cy);ctx.rotate(.02);ctx.scale(sc,sc);
+    for(const[img,al]of[[MAP,a*(1-bk)],[MAPB,a*bk]]){if(al<=.003)continue;ctx.globalAlpha=al;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)ctx.drawImage(img,-800+i*1600,-800+j*1600,1600,1600)}ctx.restore()}
   }
   drawCover(t);
   if(covered&&R==null&&t>COVER+.9&&o.wait){ctx.save();ctx.globalAlpha=seg(t,COVER+.9,COVER+1.3)*(.6+.4*Math.sin(t*3));ctx.fillStyle='#5d7a94';ctx.font=`600 14px ${FONT}`;ctx.textAlign='center';ctx.fillText(o.wait,cx,cy+60);ctx.restore()}
@@ -364,19 +363,42 @@ function create(cv,o={}){
   start(){size();raf=requestAnimationFrame(frame)},
   stop(){done=true;cancelAnimationFrame(raf)},resize:size};
  return api}
-// 아웃트로(앱 나갈 때, 약 2.4초): 지도가 줄어들며 멀어짐 → 작은 구름이 있는 반투명 막이 덮임 → 구름이 모여 덮이며 가운데 로고 → 닫기
-// 캔버스는 막·구름만 그림(지도 축소와 로고는 playOutro가 CSS로)
+// 아웃트로(앱 나갈 때, 약 3.9초): 버튼이 사라지고 지도는 그대로 → 작은 구름이 있는 반투명 막이 천천히 덮임 → 흰색으로 바뀜
+// → 기울어진 "나는여기" 글자가 오른쪽에서 빠르게 들어와 가운데서 잠깐 멈췄다가 왼쪽으로 빠르게 빠져나감(움직일 때 조각이 떨어져 나옴) → 닫기
 function outro(cv,o={}){
- const ctx=cv.getContext('2d'),T=o.dur||2.4;let W=0,H=0,L=null,t0=null,done=false;
- const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth||360;H=cv.clientHeight||740;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);L=bank(W,H);
+ const ctx=cv.getContext('2d'),T=o.dur||3.9;let W=0,H=0,t0=null,done=false;
+ const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth||360;H=cv.clientHeight||740;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
  const r=rng(9),SM=Array.from({length:16},(_,i)=>({x:r()*W*1.2-W*.1,y:(i+.5)/16*H+(r()-.5)*40,s:(.3+r()*.32)*W/360,v:(8+r()*16)*(r()<.5?-1:1),a:.45+r()*.4,dl:r()*.35}));
- function draw(t){ctx.clearRect(0,0,W,H);const cx=W/2,cy=H/2,D=Math.max(W,H);
-  // 1) 반투명 막 + 살짝 떠 있는 작은 구름 (0.45~1.3초에 나타남)
-  const v=eio(seg(t,.45,1.3));if(v>0){ctx.fillStyle=`rgba(236,245,255,${.5*v})`;ctx.fillRect(0,0,W,H);
-   for(const c of SM){const k=eio(seg(t,.45+c.dl,1.25+c.dl));cloud(ctx,c.x+c.v*t,c.y,c.s,c.a*k)}}
-  // 2) 구름이 사방에서 모여 화면을 덮음 (1.25~2.0초)
-  const e=seg(t,1.25,2.0);if(e>0){const g=ctx.createRadialGradient(cx,cy,30,cx,cy,D*.7);g.addColorStop(0,'#FFFFFF');g.addColorStop(1,'#E4EEF8');ctx.save();ctx.globalAlpha=seg(t,1.55,2.0);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore();
-   for(const c of L){const ki=eo(seg(e,c.d*.5,.45+c.d*.5));if(ki<=0)continue;const dist=(1-ki)*D*.6;wcloud(ctx,c.x+Math.cos(c.a)*dist,c.y+Math.sin(c.a)*dist,c.s*lerp(.5,1.15,ki),ki,t,c.ph)}}
+ // 글자 그림(한 번만): 목각 느낌의 각진 굵은 획을 직접 그려 기울임 + 코랄 붓질 밑줄 (글꼴 파일 없이 — 라이선스 걱정 없음)
+ const FS=Math.round(Math.min(53,W*.128)),ADV=1.08,tw=Math.round(FS*ADV*4-FS*.08),TW=tw+FS,TH=Math.round(FS*1.75),tx=document.createElement('canvas'),tg=tx.getContext('2d');tx.width=TW*d;tx.height=TH*d;
+ const GL=[ // 글자별 획: [x,y,...] 꺾은선, e=[cx,cy,rx,ry] 타원 (글자 칸 1×1 기준)
+  [[.08,.1,.08,.86,.56,.86],[.72,0,.72,1],[.72,.47,.95,.47]], // 나
+  [[.12,0,.12,.3,.82,.3],[0,.53,.97,.53],[.12,.68,.12,.95,.88,.95]], // 는
+  [{e:[.3,.52,.21,.31]},[.82,0,.82,1],[.56,.36,.82,.36],[.56,.67,.82,.67]], // 여
+  [[.02,.13,.52,.13,.4,.93],[.82,0,.82,1]]]; // 기
+ tg.setTransform(d,0,0,d,0,0);tg.transform(1,0,-.24,1,FS*.42,0);tg.strokeStyle='#0C1E2C';tg.lineWidth=FS*.17;tg.lineCap='butt';tg.lineJoin='miter';
+ GL.forEach((g,ci)=>{const ox=FS*.2+ci*FS*ADV,oy=FS*.22;for(const st of g){tg.beginPath();if(st.e){const[x,y,rx,ry]=st.e;tg.ellipse(ox+x*FS,oy+y*FS,rx*FS,ry*FS,0,0,7)}else{for(let i=0;i<st.length;i+=2)(i?tg.lineTo:tg.moveTo).call(tg,ox+st[i]*FS,oy+st[i+1]*FS)}tg.stroke()}});
+ tg.setTransform(d,0,0,d,0,0);tg.fillStyle='#FF5A64';tg.beginPath();const uy=FS*1.42;tg.moveTo(FS*.1,uy);tg.lineTo(FS*.3+tw,uy-FS*.05);tg.lineTo(FS*.3+tw+FS*.35,uy+FS*.02);tg.lineTo(FS*.15+tw*.3,uy+FS*.11);tg.closePath();tg.fill();
+ const SL=12,sr=rng(31),SOFF=Array.from({length:SL},()=>sr()*2-1),P=[];let lt=null,lx=null;
+ const IN0=2.35,IN1=2.65,OUT0=3.35,OUT1=3.62,xs=W+TW/2+30,xe=-TW/2-30,cx0=W/2;
+ const posAt=t=>t<IN0?null:t<IN1?lerp(xs,cx0,eo(seg(t,IN0,IN1))):t<OUT0?cx0-Math.sin(seg(t,IN1,IN1+.25)*Math.PI)*FS*.06:t<OUT1?lerp(cx0,xe,Math.pow(seg(t,OUT0,OUT1),2.2)):xe;
+ function text(t){const x=posAt(t);const dt=lt==null?0:Math.max(0,t-lt);const vx=lx==null||x==null||dt<=0?0:(x-lx)/dt;lt=t;lx=x;
+  // 조각: 움직이는 동안 글자 오른쪽(꼬리)에서 떨어져 나와 뒤로 처지며 흩어짐
+  const sp=Math.min(1,Math.abs(vx)/(W*3));if(x!=null&&sp>.05){const n=Math.random()<sp*.55?1:0;for(let i=0;i<n;i++){const q=Math.random();P.push({x:x+TW*(.05+.4*Math.random()),y:H/2+(Math.random()-.5)*FS*1.1,vx:vx*(.15+.25*q),vy:(Math.random()-.4)*60,s:1.5+Math.random()*FS*.06,rt:Math.random()*6,life:.35+Math.random()*.4,age:0,c:Math.random()<.18?'#FF5A64':'#0C1E2C'})}}
+  for(const p of P){p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;p.vx*=Math.pow(.15,dt);p.rt+=dt*8}
+  for(let i=P.length-1;i>=0;i--)if(P[i].age>P[i].life)P.splice(i,1);
+  for(const p of P){ctx.save();ctx.globalAlpha=(1-p.age/p.life)*.85;ctx.fillStyle=p.c;ctx.translate(p.x,p.y);ctx.rotate(p.rt);ctx.beginPath();ctx.moveTo(-p.s,-p.s*.4);ctx.lineTo(p.s*.9,-p.s*.15);ctx.lineTo(p.s*.1,p.s*.6);ctx.closePath();ctx.fill();ctx.restore()}
+  if(x==null||x<=xe+1)return;
+  const L=x-TW/2,Tp=H/2-TH*.62;
+  // 빠를 때: 잔상 + 가로 조각이 어긋남
+  if(sp>.05)for(let g=3;g>=1;g--){ctx.globalAlpha=.16*sp*(4-g)/3;ctx.drawImage(tx,L+g*FS*.35*sp*(vx<0?1:-1),Tp,TW,TH)}
+  ctx.globalAlpha=1;const sh=TH/SL;for(let i=0;i<SL;i++){const off=SOFF[i]*sp*FS*.35;ctx.drawImage(tx,0,i*sh*d,TW*d,sh*d+1,L+off,Tp+i*sh,TW,sh+.5)}
+ }
+ function draw(t){ctx.clearRect(0,0,W,H);
+  // 1) 반투명 막 + 살짝 떠 있는 작은 구름 (0.3~1.8초) → 2) 막이 짙어지며 흰색 단색으로 바뀜 (1.8~2.4초)
+  const v=eio(seg(t,.3,1.8)),f=eio(seg(t,1.8,2.4));if(v>0){ctx.fillStyle=`rgba(${Math.round(lerp(236,255,f))},${Math.round(lerp(245,255,f))},255,${.5*v+.5*f})`;ctx.fillRect(0,0,W,H);
+   for(const c of SM){const k=eio(seg(t,.3+c.dl*1.8,1.5+c.dl*1.8));cloud(ctx,c.x+c.v*t,c.y,c.s,c.a*k*(1-f))}}
+  text(t);
  }
  function frame(now){if(done)return;if(t0==null)t0=now;const t=(now-t0)/1000;draw(Math.min(t,T));if(t>=T){done=true;o.onDone&&o.onDone();return}requestAnimationFrame(frame)}
  return{start(){requestAnimationFrame(frame)},at(t){draw(t)}};
@@ -414,7 +436,6 @@ function leafletMap(){
     me(p,first){const ll=[p.lat,p.lng];if(!me)me=L.marker(ll,{icon:L.divIcon({html:'<div class="me"></div>',iconSize:[18,18],className:''})}).addTo(m);else me.setLatLng(ll);if(first)m.setView(ll,17)},
     clips(list){mk.forEach(x=>x.remove());mk.length=0;list.forEach(c=>{const x=L.marker([c.lat,c.lng],{icon:L.divIcon({html:pinEl(c).outerHTML,iconSize:[54,54],iconAnchor:[27,27],className:''})}).addTo(m);x.on('click',()=>pinTap(c));mk.push(x)})},
     go(c){m.setView([c.lat,c.lng],18)},
-    away(){m.flyTo(m.getCenter(),Math.max(3,m.getZoom()-4),{duration:1.1})},
     move(lat,lng){m.setView([lat,lng],m.getZoom())}};
 }
 function kakaoMap(km){
@@ -425,7 +446,6 @@ function kakaoMap(km){
     me(p,first){const ll=new km.LatLng(p.lat,p.lng);if(!me){const d=document.createElement('div');d.className='me';me=ov(p.lat,p.lng,d);me.setZIndex(1)}else me.setPosition(ll);if(first){m.setLevel(2);m.setCenter(ll)}},
     clips(list){mk.forEach(x=>x.setMap(null));mk.length=0;list.forEach(c=>{const el=pinEl(c);el.style.cursor='pointer';el.addEventListener('click',e=>{e.stopPropagation();pinTap(c)});const x=ov(c.lat,c.lng,el);x.setZIndex(2);mk.push(x)})},
     go(c){m.setLevel(1);m.setCenter(new km.LatLng(c.lat,c.lng))},
-    away(){m.setLevel(Math.min(14,m.getLevel()+4),{animate:{duration:1100}})},
     move(lat,lng){m.panTo(new km.LatLng(lat,lng))}};
 }
 function googleMap(key){
@@ -437,7 +457,6 @@ function googleMap(key){
         me(p,first){const ll={lat:p.lat,lng:p.lng};if(!me){const d=document.createElement('div');d.className='me';me=new AM({map:m,position:ll,content:d})}else me.position=ll;if(first){m.setCenter(ll);m.setZoom(17)}},
         clips(list){mk.forEach(x=>x.map=null);mk.length=0;list.forEach(c=>{const x=new AM({map:m,position:{lat:c.lat,lng:c.lng},content:pinEl(c)});x.addListener('click',()=>pinTap(c));mk.push(x)})},
         go(c){m.setCenter({lat:c.lat,lng:c.lng});m.setZoom(18)},
-        away(){m.setZoom(Math.max(3,m.getZoom()-4))},
         move(lat,lng){m.panTo({lat,lng})}});
     }catch(e){rej(e)}};
     window.gm_authFailure=()=>{status('Google 지도 키 인증 실패. 설정에서 키를 확인하세요.')};
@@ -1182,13 +1201,12 @@ const anyOpen=()=>isOn('#docOv')||isOn('#grp')||isOn('#sheetOv')||isOn('#cam')||
 function syncHist(){clearTimeout(H.t);H.t=setTimeout(()=>{
   if(anyOpen()&&!H.pushed){history.pushState({ov:1},'');H.pushed=true}
   else if(!anyOpen()&&H.pushed){H.pushed=false;H.skip=true;history.back()}},0)}
-// 앱 나가기: 첫 화면에서 뒤로가기 → 지도가 작아지며 멀어지고 구름이 덮인 뒤 로고가 뜨고 앱 닫기 (새 앱의 HereFiles.exitApp 이 있을 때만)
+// 앱 나가기: 첫 화면에서 뒤로가기 → 버튼이 사라지고 반투명 구름이 천천히 덮인 뒤 '나는여기' 글자가 지나가고 앱 닫기 (새 앱의 HereFiles.exitApp 이 있을 때만)
 let OUTRO=false;
 function playOutro(){
   const P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.HereFiles;if(!P||typeof P.exitApp!=='function')return false;
   if(OUTRO)return true;OUTRO=true;const ov=document.createElement('div');ov.id='outro';
-  ov.innerHTML=`<canvas></canvas><div class="olg">${LOGO.match(/<svg[\s\S]*?<\/svg>/)[0]}<b>${BRAND.ko}</b></div>`;document.body.appendChild(ov);
-  try{mapApi&&mapApi.away&&mapApi.away()}catch(_){}
+  ov.innerHTML='<canvas></canvas>';document.body.appendChild(ov);
   document.body.classList.add('leaving');
   IntroFX.outro(ov.firstChild,{onDone:()=>{P.exitApp().catch(()=>{}).finally(()=>setTimeout(()=>{ov.remove();document.body.classList.remove('leaving');OUTRO=false},800))}}).start();return true;
 }
