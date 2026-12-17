@@ -136,6 +136,7 @@ body.leaving>*:not(#map):not(#outro){opacity:0;transition:opacity .3s;pointer-ev
 #rShare{background:#fee500;color:#191919}
 #rShare,#rBrag{line-height:1.1}
 #rBrag{background:#12a37a;color:#fff}
+.bbox{display:inline-block;background:#fff;color:#e62429;font-weight:800;border-radius:3px;padding:1px 7px;line-height:1.25;margin-right:6px}
 #vmodal{position:fixed;inset:0;background:#000;z-index:3000;display:none;align-items:center;justify-content:center}
 #docOv{position:fixed;inset:0;z-index:3500;background:#fff;display:none;flex-direction:column}#docOv.on{display:flex}.docBar{display:flex;align-items:center;gap:8px;padding:calc(var(--sat) + 8px) 12px 8px 16px;background:#0C1E2C;color:#fff}.docBar b{flex:1;font-size:16px}.docBar button{background:#2DE3A3;color:#0C1E2C;font-weight:700}#docF{flex:1;width:100%;border:0}
 #vmodal.on{display:flex}#vmodal video{width:100%;height:100%;object-fit:contain}
@@ -1270,7 +1271,7 @@ function play(c){
    ${srv&&srv.expireAt?`<div class="meta">${esc(new Date(srv.expireAt).toLocaleDateString('ko-KR'))}에 자동 삭제돼요</div>`:''}
    ${own&&srv?`<h2 style="font-size:16px;margin-top:12px">공개 범위</h2>${visPicker(srv.vis)}<div class="toast" id="visMsg"></div>`:''}
    ${own&&!srv?`<div class="note">아직 이 폰에만 있는 ${kl}이에요. 등재하면 공개 범위를 고르고 링크도 보낼 수 있어요.</div><div class="row"><button class="pri" id="reg">등재하기</button></div>`:''}
-   ${own?`<div class="row"><button class="pri" id="hia" style="background:#e62429">${BRAND.ko} 링크 보내기</button></div>`:''}
+   ${own?`<div class="row"><button class="pri" id="hia" style="background:#e62429"><span class="bbox">${BRAND.ko}</span>링크 보내기</button></div>`:''}
    <div class="row">${loc&&loc.blob?'<button class="sec" id="dl" style="line-height:1.25">기기에<br>내보내기</button>':''}${own||isAdmin()?`<button class="del" id="rm">${own?'삭제':'관리자 삭제'}</button>`:''}<button class="pri" id="cl">닫기</button></div>`);
   $('#cl').onclick=closeSheet;
   if(srv)hookCount(srv.id);
