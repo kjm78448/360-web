@@ -370,7 +370,7 @@ function outro(cv,o={}){
  const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth||360;H=cv.clientHeight||740;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
  const r=rng(9),SM=Array.from({length:16},(_,i)=>({x:r()*W*1.2-W*.1,y:(i+.5)/16*H+(r()-.5)*40,s:(.3+r()*.32)*W/360,v:(8+r()*16)*(r()<.5?-1:1),a:.45+r()*.4,dl:r()*.35}));
  // 글자 그림(한 번만): 목각 느낌의 각진 굵은 획을 직접 그려 기울임 + 코랄 붓질 밑줄 (글꼴 파일 없이 — 라이선스 걱정 없음)
- const FS=Math.round(Math.min(66,W*.16)),ADV=1.08,tw=Math.round(FS*ADV*4-FS*.08),TW=tw+FS,TH=Math.round(FS*1.75),tx=document.createElement('canvas'),tg=tx.getContext('2d');tx.width=TW*d;tx.height=TH*d;
+ const FS=Math.round(Math.min(53,W*.128)),ADV=1.08,tw=Math.round(FS*ADV*4-FS*.08),TW=tw+FS,TH=Math.round(FS*1.75),tx=document.createElement('canvas'),tg=tx.getContext('2d');tx.width=TW*d;tx.height=TH*d;
  const GL=[ // 글자별 획: [x,y,...] 꺾은선, e=[cx,cy,rx,ry] 타원 (글자 칸 1×1 기준)
   [[.08,.1,.08,.86,.56,.86],[.72,0,.72,1],[.72,.47,.95,.47]], // 나
   [[.12,0,.12,.3,.82,.3],[0,.53,.97,.53],[.12,.68,.12,.95,.88,.95]], // 는
