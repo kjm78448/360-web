@@ -52,7 +52,7 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 #intro{position:fixed;inset:0;z-index:5000;background:radial-gradient(circle at 50% 50%,#B7DCF7,#8AC4F1 75%);transition:opacity .45s}#intro.end{opacity:0;pointer-events:none}#imap,#icv{position:absolute!important;inset:0;width:100%;height:100%}#imap{z-index:0;isolation:isolate}#icv{z-index:1}#iskip{position:absolute;top:calc(var(--sat) + 12px);right:12px;z-index:3;background:#0c1e2c73;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-size:13px;min-height:0}
 #outro{position:fixed;inset:0;z-index:6000}#outro canvas{width:100%;height:100%;display:block}
 body.leaving>*:not(#map):not(#outro){opacity:0;transition:opacity .3s;pointer-events:none}
-#outro .olg{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;gap:12px;transform:translate(-50%,-50%) scale(.85);opacity:0;animation:olg .6s 2.15s cubic-bezier(.2,.8,.3,1.2) forwards}
+#outro .olg{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;gap:12px;transform:translate(-50%,-50%) scale(.94);opacity:0;animation:olg 1.1s 1.8s ease-out forwards}
 #outro .olg svg{width:104px;height:104px;padding:14px;background:#0C1E2C;border-radius:28px;box-shadow:0 8px 24px #0c1e2c33}
 #outro .olg b{font:800 26px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#0C1E2C;letter-spacing:-.5px}
 @keyframes olg{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
@@ -363,16 +363,16 @@ function create(cv,o={}){
   start(){size();raf=requestAnimationFrame(frame)},
   stop(){done=true;cancelAnimationFrame(raf)},resize:size};
  return api}
-// 아웃트로(앱 나갈 때, 약 3초): 버튼이 사라지고 지도는 그대로 → 작은 구름이 있는 반투명 막이 천천히 덮임 → 구름 바탕색 단색으로 완전히 덮임 → 가운데 로고 → 닫기
+// 아웃트로(앱 나갈 때, 약 3.4초): 버튼이 사라지고 지도는 그대로 → 작은 구름이 있는 반투명 막이 천천히 덮임 → 흰색으로 바뀌며 동시에 가운데 로고가 천천히 나타남 → 닫기
 // 캔버스는 막·구름만 그림(버튼 숨김과 로고는 playOutro가 CSS로)
 function outro(cv,o={}){
- const ctx=cv.getContext('2d'),T=o.dur||3;let W=0,H=0,L=null,t0=null,done=false;
+ const ctx=cv.getContext('2d'),T=o.dur||3.4;let W=0,H=0,L=null,t0=null,done=false;
  const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth||360;H=cv.clientHeight||740;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);L=bank(W,H);
  const r=rng(9),SM=Array.from({length:16},(_,i)=>({x:r()*W*1.2-W*.1,y:(i+.5)/16*H+(r()-.5)*40,s:(.3+r()*.32)*W/360,v:(8+r()*16)*(r()<.5?-1:1),a:.45+r()*.4,dl:r()*.35}));
  function draw(t){ctx.clearRect(0,0,W,H);
-  // 1) 반투명 막 + 살짝 떠 있는 작은 구름 (0.3~1.5초) → 2) 막이 짙어져 구름 바탕색 단색으로 완전히 덮임 (1.5~2.1초)
-  const v=eio(seg(t,.3,1.5)),f=eio(seg(t,1.5,2.1));if(v>0){ctx.fillStyle=`rgba(236,245,255,${.5*v+.5*f})`;ctx.fillRect(0,0,W,H);
-   for(const c of SM){const k=eio(seg(t,.3+c.dl*1.6,1.3+c.dl*1.6));cloud(ctx,c.x+c.v*t,c.y,c.s,c.a*k*(1-f))}}
+  // 1) 반투명 막 + 살짝 떠 있는 작은 구름 (0.3~1.8초) → 2) 막이 짙어지며 흰색 단색으로 바뀜, 동시에 로고가 천천히 나타남 (1.8~2.8초)
+  const v=eio(seg(t,.3,1.8)),f=eio(seg(t,1.8,2.8));if(v>0){ctx.fillStyle=`rgba(${Math.round(lerp(236,255,f))},${Math.round(lerp(245,255,f))},255,${.5*v+.5*f})`;ctx.fillRect(0,0,W,H);
+   for(const c of SM){const k=eio(seg(t,.3+c.dl*1.8,1.5+c.dl*1.8));cloud(ctx,c.x+c.v*t,c.y,c.s,c.a*k*(1-f))}}
  }
  function frame(now){if(done)return;if(t0==null)t0=now;const t=(now-t0)/1000;draw(Math.min(t,T));if(t>=T){done=true;o.onDone&&o.onDone();return}requestAnimationFrame(frame)}
  return{start(){requestAnimationFrame(frame)},at(t){draw(t)}};
