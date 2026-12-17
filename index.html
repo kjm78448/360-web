@@ -378,7 +378,7 @@ function outro(cv,o={}){
  const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth||360;H=cv.clientHeight||740;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
  const r=rng(9),SM=Array.from({length:16},(_,i)=>({x:r()*W*1.2-W*.1,y:(i+.5)/16*H+(r()-.5)*40,s:(.3+r()*.32)*W/360,v:(8+r()*16)*(r()<.5?-1:1),a:.45+r()*.4,dl:r()*.35}));
  // 글자 그림(한 번만): 목각 느낌의 각진 굵은 획을 직접 그려 기울임 + 코랄 붓질 밑줄 (글꼴 파일 없이 — 라이선스 걱정 없음)
- const FS=Math.round(Math.min(53,W*.128)),ADV=1.08,tw=Math.round(FS*ADV*4-FS*.08),TW=tw+FS,TH=Math.round(FS*1.75),tx=document.createElement('canvas'),tg=tx.getContext('2d');tx.width=TW*d;tx.height=TH*d;
+ const FS0=Math.min(53,W*.128),FS=Math.round(FS0*.7),ADV=1.08,tw=Math.round(FS*ADV*4-FS*.08),TW=tw+FS,TH=Math.round(FS*1.75),tx=document.createElement('canvas'),tg=tx.getContext('2d');tx.width=TW*d;tx.height=TH*d;
  const GL=[ // 글자별 획: [x,y,...] 꺾은선, e=[cx,cy,rx,ry] 타원 (글자 칸 1×1 기준)
   [[.08,.1,.08,.86,.56,.86],[.72,0,.72,1],[.72,.47,.95,.47]], // 나
   [[.12,0,.12,.3,.82,.3],[0,.53,.97,.53],[.12,.68,.12,.95,.88,.95]], // 는
@@ -388,7 +388,7 @@ function outro(cv,o={}){
  GL.forEach((g,ci)=>{const ox=FS*.2+ci*FS*ADV,oy=FS*.22;for(const st of g){tg.beginPath();if(st.e){const[x,y,rx,ry]=st.e;tg.ellipse(ox+x*FS,oy+y*FS,rx*FS,ry*FS,0,0,7)}else{for(let i=0;i<st.length;i+=2)(i?tg.lineTo:tg.moveTo).call(tg,ox+st[i]*FS,oy+st[i+1]*FS)}tg.stroke()}});
  tg.setTransform(d,0,0,d,0,0);tg.fillStyle='#FF5A64';tg.beginPath();const uy=FS*1.42;tg.moveTo(FS*.1,uy);tg.lineTo(FS*.3+tw,uy-FS*.05);tg.lineTo(FS*.3+tw+FS*.35,uy+FS*.02);tg.lineTo(FS*.15+tw*.3,uy+FS*.11);tg.closePath();tg.fill();
  // 2.4초: 글자가 위에서 툭 떨어져 가운데 착지 → 젤리처럼 출렁 → 그 순간 코랄 위치영상 핀이 위에서 글자 뒤로 꽂힘(글자도 한 번 더 살짝 출렁) → 잠깐 멈춤 → 닫기
- const D0=2.4,D1=2.68,P0=2.7,P1=2.86,cx0=W/2,yc=H/2,PR=FS*.6,tipY=yc+FS*.02;
+ const D0=2.4,D1=2.68,P0=2.7,P1=2.86,cx0=W/2,yc=H/2,PR=FS0*.6,tipY=yc+FS*.02;
  const jig=(t,a,amp,w,k)=>t<a?0:amp*Math.exp(-(t-a)*k)*Math.sin((t-a)*w+Math.PI/2);
  function text(t){if(t<D0)return;
   // 핀(글자 뒤): 빠르게 내리꽂힘 + 꽂힐 때 눌렸다 튕김 + 속도선
@@ -399,7 +399,7 @@ function outro(cv,o={}){
     for(const a of[-2.5,-1.95,-1.2,-.64]){const r0=PR*(1.35+q*.5),r1=r0+PR*.45;ctx.beginPath();ctx.moveTo(cx0+Math.cos(a)*r0,hy+Math.sin(a)*r0);ctx.lineTo(cx0+Math.cos(a)*r1,hy+Math.sin(a)*r1);ctx.stroke()}ctx.restore()}}
   // 글자: 떨어질 땐 살짝 늘어나고, 착지하면 아래를 기준으로 눌렸다 늘었다(점점 잦아듦)
   const s=seg(t,D0,D1),dy=lerp(-(H/2+TH),0,s*s);
-  let sy=t<D1?1+.1*s:1-jig(t,D1,.26,23,6.5);sy-=jig(t,P1,.07,28,8);const sx=1+(1-sy)*.75,by=yc-TH*.62+TH*.85;
+  let sy=t<D1?1+.1*s:1-jig(t,D1,.4,20,4.6);sy-=jig(t,P1,.12,24,6);const sx=1+(1-sy)*.75,by=yc-TH*.62+TH*.85;
   ctx.save();ctx.translate(cx0,by+dy);ctx.scale(sx,sy);ctx.drawImage(tx,-TW/2,-TH*.85,TW,TH);ctx.restore();
  }
  function draw(t){ctx.clearRect(0,0,W,H);
