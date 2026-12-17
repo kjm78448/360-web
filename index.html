@@ -99,8 +99,8 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 .rlist button small{display:block;color:#5a6a76;font-size:12px;margin-top:2px}
 .rlist button.demo{background:#fff4dc}
 .bxrow{display:flex;gap:6px;align-items:stretch}.bxrow button:first-child{flex:1}
-.rlist .bxrow .bxs,.rlist .bxrow .bxd{width:auto;flex:0 0 auto;text-align:center;font-weight:700;padding:10px}
-.rlist .bxrow .bxs{background:#fee500;color:#191919}.rlist .bxrow .bxd{background:#fde8e8;color:#b3261e}
+.rlist .bxrow .bxb,.rlist .bxrow .bxs,.rlist .bxrow .bxd{width:auto;flex:0 0 auto;text-align:center;font-weight:700;padding:10px}
+.rlist .bxrow .bxb{background:#12a37a;color:#fff}.rlist .bxrow .bxs{background:#fee500;color:#191919}.rlist .bxrow .bxd{background:#fde8e8;color:#b3261e}
 .rlist button:disabled{opacity:.45}
 .rlist button.pick{background:#13202b;color:#fff;font-weight:700}.rlist button.pick small{color:#c9d3da}
 .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.rlist .rgrid button{margin-top:0;height:100%}
@@ -126,6 +126,7 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 .list button .pwrap{position:relative;display:block}
 #route .rtitle{position:absolute;left:10px;top:calc(var(--sat) + 12px);z-index:5;background:#0c1e2ce6;color:#fff;font-size:13px;font-weight:700;border-radius:10px;padding:5px 10px;max-width:70%}
 #rShare{background:#fee500;color:#191919}
+#rBrag{background:#12a37a;color:#fff}
 #vmodal{position:fixed;inset:0;background:#000;z-index:3000;display:none;align-items:center;justify-content:center}
 #docOv{position:fixed;inset:0;z-index:3500;background:#fff;display:none;flex-direction:column}#docOv.on{display:flex}.docBar{display:flex;align-items:center;gap:8px;padding:calc(var(--sat) + 8px) 12px 8px 16px;background:#0C1E2C;color:#fff}.docBar b{flex:1;font-size:16px}.docBar button{background:#2DE3A3;color:#0C1E2C;font-weight:700}#docF{flex:1;width:100%;border:0}
 #vmodal.on{display:flex}#vmodal video{width:100%;height:100%;object-fit:contain}
@@ -259,7 +260,7 @@ input[type=date],input[type=tel]{font-size:16px;width:100%;min-height:44px;borde
 <div id="land"><div class="lw" id="lw"></div></div>
 <div id="route"><div id="rmap"></div><span class="rdemo" id="rDemo" hidden>가상 경로 (테스트)</span><span class="rtitle" id="rTitle" hidden></span><button id="rClose">닫기</button>
  <div class="rbot"><div id="rwrap"><div class="rtrack" id="rtrack"></div></div>
-  <div class="rbar"><button class="sec" id="rPrev" aria-label="이전 영상">◀</button><div class="ri" id="rInfo"></div><button class="sec" id="rNext" aria-label="다음 영상">▶</button><button id="rShare">카톡<br>보내기</button></div></div></div>
+  <div class="rbar"><button class="sec" id="rPrev" aria-label="이전 영상">◀</button><div class="ri" id="rInfo"></div><button class="sec" id="rNext" aria-label="다음 영상">▶</button><button id="rBrag">자랑<br>하기</button><button id="rShare">카톡<br>보내기</button></div></div></div>
 <div id="vmodal"><button id="vClose">닫기</button><video id="vv" controls playsinline></video><img id="vi" alt="" hidden></div>
 <!-- player / list / settings -->
 <div id="docOv" role="dialog" aria-modal="true" aria-labelledby="docT"><div class="docBar"><b id="docT">개인정보처리방침</b><button id="docClose">닫기</button></div></div>
@@ -941,7 +942,7 @@ function adminSheet(tabs){
   <div class="row"><button class="sec" id="sweepNow">기한 지난 영상 지금 정리</button></div>
   <h2 style="font-size:17px;margin-top:16px">비용 안전장치</h2><p class="meta">예산 알림 메일이 오면 여기서 새 영상 등재를 멈출 수 있어요. 이미 올라간 영상 보기와 링크 보내기는 그대로 돼요. 영상 1개는 최대 40MB까지만 올라가요.</p>
   <div class="row"><button class="${FB.paused?'pri':'del'}" id="pauseUp">${FB.paused?'새 영상 등재 다시 열기 (지금 멈춤 상태)':'새 영상 등재 일시중지'}</button></div>
-  <h2 style="font-size:17px;margin-top:16px">공지사항</h2><p class="meta">게시 기간 동안만 보이고, 회원이 로그인하면 팝업으로 떠요. 기간이 끝나면 자동으로 내려가요. 공지·이벤트 모두 '공지 > 공지사항' 탭에 함께 나오고, '이벤트'는 재미난 경로 자랑하기 화면에도 나와요.</p>
+  <h2 style="font-size:17px;margin-top:16px">공지사항</h2><p class="meta">게시 기간 동안만 보이고, 회원이 로그인하면 팝업으로 떠요. 기간이 끝나면 자동으로 내려가요. 공지·이벤트 모두 '공지 > 공지사항' 탭에 함께 나오고, '이벤트'는 경로 자랑하기 화면에도 나와요.</p>
   <div id="nAdm"><p class="meta">불러오는 중…</p></div>
   <label class="field">종류<select id="nKind"><option value="notice">공지</option><option value="event">이벤트</option></select></label>
   <label class="field">제목<input type="text" id="nTitle" maxlength="60"></label>
@@ -1320,7 +1321,7 @@ function routeSheet(){
   <div class="rlist"><div class="rgrid">
   <button class="pick" data-r="pick" ${mine.length>1?'':'disabled'}>직접 선택하여 보기<small>누른 순서대로 경로 만들기</small></button>
   <button data-r="days" ${groups.length?'':'disabled'}>하루 경로 이어보기<small>날짜별 ${groups.length}일</small></button>
-  <button class="mis" data-r="mission">재미난 경로 자랑하기<small>별·하트 경로 그림 올리기·이벤트</small></button>
+  <button class="mis" data-r="mission">경로 자랑하기<small>내가 만든 경로 그림 함께 보기·이벤트</small></button>
   <button class="rbtn" data-r="box">경로 보관함 (${routeBox().length})<small style="color:#ffe1e3">만든 경로 다시 보기·보내기</small></button></div>
   ${mine.length?`<button class="demo" data-r="demo">가상 경로로 보기 (테스트)<small>내 영상을 서울 시내 가상 경로 ${ROUTE_DEMO_PATH.length}곳에 놓고 이어 봐요</small></button>`:'<p class="meta">아직 이어 볼 영상이 없어요.</p>'}</div>
   <div class="row"><button class="sec" id="cl">닫기</button></div>`);
@@ -1344,22 +1345,22 @@ const SHAPES={
 };
 function shapeSvg(k,big){const p=SHAPES[k].pts,d=p.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ');
   return `<svg viewBox="0 0 100 100"><polygon points="${d}" fill="#2DE3A322" stroke="#12a37a" stroke-width="${big?1.6:3}" stroke-linejoin="round"/>${big?p.map((q,i)=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3.4" fill="${i?'#0C1E2C':'#FF5A64'}"/><text x="${q[0].toFixed(1)}" y="${(q[1]+1.4).toFixed(1)}" font-size="3.6" font-weight="700" text-anchor="middle" fill="#fff">${i+1}</text>`).join(''):''}</svg>`}
-/* 재미난 경로 자랑하기: 내 전체 경로 그림을 올려 모두가 함께 봄 (Firestore brags, 이미지는 Storage thumbs/{uid}/b_*.jpg) */
+/* 경로 자랑하기: 직접 만든 경로 그림을 올려 모두가 함께 봄 (Firestore brags, 이미지는 Storage thumbs/{uid}/b_*.jpg) */
 let BRAGS=null;
 async function loadBrags(force){if(BRAGS&&!force)return BRAGS;const {F}=FB;
   try{const q=await F.getDocs(F.query(F.collection(FB.db,'brags'),F.orderBy('createdAt','desc'),F.limit(60)));const now=Date.now();
     BRAGS=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>okUrl(x.img)&&(!x.expireAt||x.expireAt>now))}catch(e){console.warn('brags',e);BRAGS=BRAGS||[]}return BRAGS}
 async function bragSheet(){
-  sheet(`<div class="tabSheet full"><h2>재미난 경로 자랑하기</h2><div class="tbody">
-  <p class="meta">별, 하트, 토끼처럼 재미난 모양으로 걸으며 찍은 <b>내 전체 경로 그림</b>을 올려 자랑해 보세요. 올린 그림은 모두가 볼 수 있고 ${retentionText()} 뒤 자동으로 지워져요.</p>
-  <div class="row"><button class="pri" id="bNew" style="background:#12a37a">내 경로 그림 올리기</button></div>
+  sheet(`<div class="tabSheet full"><h2>경로 자랑하기</h2><div class="tbody">
+  <p class="meta"><b>직접 선택하여 보기</b>로 경로를 만든 뒤, 경로 화면이나 경로 보관함의 <b>자랑하기</b> 버튼을 누르면 경로 그림이 여기에 올라가요. 올린 그림은 모두가 볼 수 있고 ${retentionText()} 뒤 자동으로 지워져요.</p>
+  <div class="row"><button class="pri" id="bNew" style="background:#12a37a">내 경로 자랑하러 가기</button></div>
   <h2 style="font-size:17px;margin-top:16px">모두의 경로 자랑</h2><div id="bgList" class="bgl"><p class="meta">불러오는 중…</p></div>
   <h2 style="font-size:17px;margin-top:16px">모양 아이디어</h2><p class="meta">모양을 누르면 찍을 지점 순서를 알려 드려요.</p>
   <div class="shp mini">${Object.keys(SHAPES).map(k=>`<button data-shape="${k}">${shapeSvg(k)}${SHAPES[k].name}</button>`).join('')}</div>
   <h2 style="font-size:17px;margin-top:16px">이벤트</h2><div id="evList"><p class="meta">불러오는 중…</p></div></div>
   <div class="tfoot row"><button class="sec" id="mBack">뒤로</button></div></div>`);
   $('#mBack').onclick=SHEET_BACK=routeSheet;
-  $('#bNew').onclick=()=>ready()?bragNewSheet():needLogin('경로 그림을 올리려면 로그인해 주세요.');
+  $('#bNew').onclick=()=>routeBox().length?boxSheet():pickSheet(myClips());
   document.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>shapeSheet(b.dataset.shape));
   const [l,ev]=await Promise.all([loadBrags(true),loadNotices()]);
   const el=$('#bgList');if(el){el.innerHTML=l.length?l.map((x,i)=>`<button data-bg="${i}"><img alt="" src="${esc(x.img)}" loading="lazy"><b>${esc(x.title)}</b><small>${esc(x.nick)} · ${esc(new Date(x.createdAt).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}))}</small></button>`).join(''):'<p class="meta">아직 올라온 경로 그림이 없어요. 첫 번째로 자랑해 보세요!</p>';
@@ -1374,7 +1375,7 @@ function bragView(x){
   if($('#bDel'))$('#bDel').onclick=async()=>{const b=$('#bDel');if(!b.dataset.c){b.dataset.c=1;b.textContent='한 번 더 누르면 삭제';return}b.disabled=true;
     try{await FB.S.deleteObject(FB.S.ref(FB.st,x.path)).catch(e=>{if(e.code!=='storage/object-not-found')throw e});await FB.F.deleteDoc(FB.F.doc(FB.db,'brags',x.id));BRAGS=null;bragSheet()}catch(e){b.disabled=false;b.textContent='삭제 실패: '+(e.code||e.message)}};
 }
-// 경로 그림 만들기: 날짜별 내 경로를 한 장의 그림으로 (지도 없이 선과 점만, 위가 북쪽)
+// 경로 그림 만들기: 내 경로를 한 장의 그림으로 (지도 없이 선과 점만, 위가 북쪽)
 function routeImage(l,title){
   const S=1080,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');
   g.fillStyle='#F4F1EA';g.fillRect(0,0,S,S);g.strokeStyle='#e6e1d6';g.lineWidth=2;for(let k=60;k<S;k+=60){g.beginPath();g.moveTo(k,0);g.lineTo(k,S);g.moveTo(0,k);g.lineTo(S,k);g.stroke()}
@@ -1391,32 +1392,30 @@ function routeImage(l,title){
   return c;
 }
 const canvasJpeg=(c,q=.85)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
-async function fileToCanvas(f){const u=URL.createObjectURL(f);try{const im=new Image();im.src=u;await im.decode();const m=1280,k=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c}finally{URL.revokeObjectURL(u)}}
-function bragNewSheet(){
-  const groups=byDay(myClips()).filter(([,l])=>l.length>=2);let cv=null;
-  sheet(`<div class="tabSheet full"><h2>내 경로 그림 올리기</h2><div class="tbody">
-  <p class="meta">날짜를 고르면 그날 찍은 위치를 이어 그림을 만들어 드려요. 경로 이어보기 화면을 캡처한 이미지나 직접 만든 그림을 올려도 돼요.</p>
-  <div class="rlist">${groups.map(([k,l],i)=>`<button data-gd="${i}">${esc(k)}<small>${l.length}곳 · ${kmStr(routeLen(l))}</small></button>`).join('')||'<p class="meta">하루에 2곳 이상 찍은 날이 아직 없어요.</p>'}</div>
-  <div class="row"><label class="sec btnA" style="cursor:pointer">갤러리에서 이미지 고르기<input type="file" id="bFile" accept="image/*" hidden></label></div>
-  <div id="bPrev" hidden><img class="ph" id="bImg" alt=""><label class="field">제목<input type="text" id="bTitle" maxlength="40" placeholder="예: 우리 동네 하트 경로"></label></div></div>
-  <div class="tfoot row"><button class="sec" id="bBack">뒤로</button><button class="pri" id="bGo" disabled>올리기</button></div></div>`);
-  $('#bBack').onclick=SHEET_BACK=bragSheet;
-  const show=(c,t)=>{cv=c;$('#bImg').src=c.toDataURL('image/jpeg',.8);$('#bPrev').hidden=false;if(t&&!$('#bTitle').value)$('#bTitle').value=t;$('#bGo').disabled=false;$('#bPrev').scrollIntoView({behavior:'smooth'})};
-  document.querySelectorAll('[data-gd]').forEach(b=>b.onclick=()=>{const [k,l]=groups[+b.dataset.gd];show(routeImage(l,k+' 경로'),k+' 경로')});
-  $('#bFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{show(await fileToCanvas(f),'')}catch(_){status('이미지를 열 수 없어요')}};
-  $('#bGo').onclick=async()=>{const b=$('#bGo'),title=$('#bTitle').value.trim();if(!cv)return;if(!title){b.textContent='제목을 써 주세요';$('#bTitle').focus();return}
+// 자랑하기: 직접 만든 경로(경로 화면·경로 보관함)를 그림으로 만들어 '경로 자랑하기'에 올림
+function bragPost(l,title,back){
+  if(!ready())return needLogin('경로를 자랑하려면 로그인해 주세요.');
+  if(l.length<2)return status('2곳 이상 이어진 경로만 자랑할 수 있어요');
+  const cv=routeImage(l,title||'내 경로');
+  sheet(`<h2>경로 자랑하기</h2><img class="ph" alt="" src="${cv.toDataURL('image/jpeg',.8)}">
+  <label class="field">제목<input type="text" id="bTitle" maxlength="40" value="${esc(title||'')}" placeholder="예: 우리 동네 하트 경로"></label>
+  <p class="meta">올리면 '경로 자랑하기'에서 모두가 볼 수 있어요. 그림에는 지도·주소 없이 선과 점만 그려져요.</p>
+  <div class="row"><button class="sec" id="bBack">취소</button><button class="pri" id="bGo" style="background:#12a37a">자랑하기</button></div>`);
+  if(back)SHEET_BACK=back;
+  $('#bBack').onclick=()=>back?back():closeSheet();
+  $('#bGo').onclick=async()=>{const b=$('#bGo'),t=$('#bTitle').value.trim();if(!t){b.textContent='제목을 써 주세요';$('#bTitle').focus();return}
     b.disabled=true;b.textContent='올리는 중…';
     try{await loadConfig();if(FB.paused&&!isAdmin())throw new Error('지금은 새 등재를 잠시 멈췄어요');
-      let blob=await canvasJpeg(cv,.85);if(blob.size>1.9*1048576)blob=await canvasJpeg(cv,.6);
+      const c=t===(title||'내 경로')?cv:routeImage(l,t);let blob=await canvasJpeg(c,.85);if(blob.size>1.9*1048576)blob=await canvasJpeg(c,.6);
       const id=FB.uid.slice(0,10)+'_'+Date.now().toString(36),path=`thumbs/${FB.uid}/b_${id}.jpg`,{S,F}=FB,r=S.ref(FB.st,path);
       await S.uploadBytes(r,blob,{contentType:'image/jpeg'});const img=await S.getDownloadURL(r),now=Date.now();
-      await F.setDoc(F.doc(FB.db,'brags',id),{uid:FB.uid,nick:FB.profile.nick,title,img,path,createdAt:now,expireAt:expireFrom(now)});
-      BRAGS=null;bragSheet();status('경로 그림을 올렸어요')}catch(e){b.disabled=false;b.textContent='실패: '+(e.code||e.message)}};
+      await F.setDoc(F.doc(FB.db,'brags',id),{uid:FB.uid,nick:FB.profile.nick,title:t,img,path,createdAt:now,expireAt:expireFrom(now)});
+      BRAGS=null;closeSheet();status("'경로 자랑하기'에 올렸어요")}catch(e){b.disabled=false;b.textContent='실패: '+(e.code||e.message)}};
 }
 function shapeSheet(k){
   const s=SHAPES[k];
   sheet(`<h2>${s.name} 그리기</h2><div style="max-width:300px;margin:0 auto">${shapeSvg(k,true)}</div>
-  <p class="meta">빨간 1번 지점부터 번호 순서대로 걸으며 각 지점에서 360° 영상을 찍어 주세요(${s.pts.length}곳). 다 찍었으면 '직접 선택하여 보기'에서 찍은 순서대로 고르면 지도 위에 ${s.name} 경로가 그려지고, 경로 보관함에서 카카오톡으로 자랑할 수 있어요.</p>
+  <p class="meta">빨간 1번 지점부터 번호 순서대로 걸으며 각 지점에서 360° 영상을 찍어 주세요(${s.pts.length}곳). 다 찍었으면 '직접 선택하여 보기'에서 찍은 순서대로 고르면 지도 위에 ${s.name} 경로가 그려지고, 경로 화면이나 경로 보관함의 자랑하기 버튼으로 '경로 자랑하기'에 올릴 수 있어요.</p>
   <p class="meta">미션 완료 확인과 보상은 준비 중이에요.</p>
   <div class="row"><button class="sec" id="sBack">뒤로</button><button class="pick" id="sPick" style="background:#13202b;color:#fff;font-weight:700">직접 선택하여 보기</button></div>`);
   $('#sBack').onclick=SHEET_BACK=bragSheet;
@@ -1466,7 +1465,7 @@ function pickSheet(mine,sel=[]){
   $('#pBack').onclick=SHEET_BACK=()=>{PICKNAME='';routeSheet()};
   $('#pGo').onclick=()=>{if(sel.length<2)return;const l=sel.map(id=>mine.find(c=>c.id===id)).filter(Boolean);const title=(PICKNAME.trim()||'내가 고른 경로').slice(0,40);PICKNAME='';
     const box=routeBox();box.unshift({id:Date.now().toString(36),title,createdAt:Date.now(),items:l.map(c=>({cid:c.id,lat:+c.lat,lng:+c.lng}))});saveBox(box);
-    closeSheet();openRoute(l,false,{title});status(`'${title}'을(를) 경로 보관함에 저장했어요`)};
+    closeSheet();openRoute(l,false,{title,brag:true});status(`'${title}'을(를) 경로 보관함에 저장했어요`)};
 }
 /* 경로 보관함: 직접 만든 경로를 이 폰에 저장 (영상 번호와 위치만, 영상 자체는 내 촬영에 있음) */
 const routeBox=()=>{try{return JSON.parse(LS.get('routeBox')||'[]')}catch(e){return[]}};
@@ -1475,13 +1474,14 @@ function findMine(cid){const s=FB.mine.find(x=>x.id===cid&&alive(x));if(s)return
 function boxList(r){return r.items.map(it=>{const c=findMine(it.cid);return c&&routeSrc(c)?Object.assign({},c,{lat:it.lat,lng:it.lng}):null}).filter(Boolean)}
 function boxSheet(){
   const box=routeBox();
-  sheet(`<h2>경로 보관함 (${box.length})</h2><p class="meta">직접 만든 경로가 이 폰에 저장돼요. 다시 보거나 카카오톡으로 보낼 수 있어요. 영상이 보관 기간이 지나 지워지면 그 영상은 경로에서 빠져요.</p>
-  <div class="rlist">${box.length?box.map((r,i)=>{const l=boxList(r),gone=r.items.length-l.length;return `<div class="bxrow"><button data-o="${i}" ${l.length?'':'disabled'}>${esc(r.title)}<small>${esc(new Date(r.createdAt).toLocaleDateString('ko-KR'))} · 영상 ${l.length}개${gone?` (지워진 영상 ${gone}개)`:''} · ${esc(kmStr(routeLen(l)))}</small></button><button class="bxs" data-s="${i}" ${l.length>1?'':'disabled'}>보내기</button><button class="bxd" data-d="${i}">삭제</button></div>`}).join(''):'<p class="meta">아직 저장된 경로가 없어요. "직접 선택하기"로 만들면 여기에 쌓여요.</p>'}</div>
+  sheet(`<h2>경로 보관함 (${box.length})</h2><p class="meta">직접 만든 경로가 이 폰에 저장돼요. 다시 보거나 카카오톡으로 보내고, 자랑하기로 모두에게 보여 줄 수 있어요. 영상이 보관 기간이 지나 지워지면 그 영상은 경로에서 빠져요.</p>
+  <div class="rlist">${box.length?box.map((r,i)=>{const l=boxList(r),gone=r.items.length-l.length;return `<div class="bxrow"><button data-o="${i}" ${l.length?'':'disabled'}>${esc(r.title)}<small>${esc(new Date(r.createdAt).toLocaleDateString('ko-KR'))} · 영상 ${l.length}개${gone?` (지워진 영상 ${gone}개)`:''} · ${esc(kmStr(routeLen(l)))}</small></button><button class="bxb" data-b="${i}" ${l.length>1?'':'disabled'}>자랑</button><button class="bxs" data-s="${i}" ${l.length>1?'':'disabled'}>보내기</button><button class="bxd" data-d="${i}">삭제</button></div>`}).join(''):'<p class="meta">아직 저장된 경로가 없어요. "직접 선택하기"로 만들면 여기에 쌓여요.</p>'}</div>
   <div class="row"><button class="sec" id="bBack">뒤로</button></div>`);
   $('#bBack').onclick=SHEET_BACK=routeSheet;
-  const open=(i,share)=>{const r=routeBox()[i];if(!r)return;const l=boxList(r);if(!l.length)return;closeSheet();openRoute(l,false,{title:r.title}).then(()=>{if(share)routeShareSheet()})};
+  const open=(i,share)=>{const r=routeBox()[i];if(!r)return;const l=boxList(r);if(!l.length)return;closeSheet();openRoute(l,false,{title:r.title,brag:true}).then(()=>{if(share)routeShareSheet()})};
   document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>open(+b.dataset.o,false));
   document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>open(+b.dataset.s,true));
+  document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const r=routeBox()[+b.dataset.b];if(r)bragPost(boxList(r),r.title,boxSheet)});
   document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='한 번 더';return}const x=routeBox();x.splice(+b.dataset.d,1);saveBox(x);boxSheet()});
 }
 let RT=null;
@@ -1507,7 +1507,7 @@ async function routeMap(list){
 async function openRoute(list,demo,opt={}){
   if(!list.length)return;
   RT={list,i:-1,demo,anim:0,map:null,opt};
-  $('#rDemo').hidden=true;$('#rTitle').hidden=!(opt.label||opt.title);$('#rTitle').textContent=opt.label||opt.title||'';$('#rShare').hidden=!!opt.shared;$('#route').classList.add('on');syncHist();
+  $('#rDemo').hidden=true;$('#rTitle').hidden=!(opt.label||opt.title);$('#rTitle').textContent=opt.label||opt.title||'';$('#rShare').hidden=!!opt.shared;$('#rBrag').hidden=!opt.brag;$('#route').classList.add('on');syncHist();
   $('#rtrack').innerHTML=list.map((c,i)=>`<div class="rcard" data-i="${i}"><img alt="" src="${esc(safeThumb(c.thumb))}"><span class="rn">${i+1}</span><span class="rp"></span><span class="rpz">▶</span></div>`).join('');
   $('#rtrack').querySelectorAll('.rcard').forEach(el=>el.onclick=()=>{const k=+el.dataset.i;if(k!==RT.i)return routeGo(k,k!==RT.i+1);const v=$('#rv');if(!v||v.tagName!=='VIDEO')return;if(v.paused)v.play().catch(()=>{});else v.pause()});
   RT.map=await routeMap(list);if(!RT)return;RT.map.relayout();
@@ -1586,6 +1586,7 @@ async function makeRouteSend(ok,title,btn){
   }catch(e){btn.disabled=false;btn.textContent='실패: '+(e.code||e.message)}
 }
 $('#rShare').onclick=routeShareSheet;
+$('#rBrag').onclick=()=>{if(!RT)return;$('#sheetOv').style.zIndex=2700;bragPost(RT.list,RT.opt&&RT.opt.title)};
 async function showRouteLanding(id){
   $('#land').classList.add('on');const w=$('#lw');w.innerHTML=`<div class="brand">${LOGO}</div><p class="when" style="margin-top:30px">불러오는 중…</p>`;
   await fbInit({landing:true});
