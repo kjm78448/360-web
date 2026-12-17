@@ -38,6 +38,7 @@ button{font:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;c
 #grp.on{display:flex}#grp .gh{display:flex;align-items:center;justify-content:space-between;padding:10px 10px 6px 12px;font-size:14px}
 #grp .gh button{background:none;color:#13202b;font-size:18px;padding:2px 6px;min-height:0}
 #grp .gl{overflow:auto;padding:0 6px 8px}#grp .gl button{display:flex;gap:8px;align-items:center;width:100%;background:#f1f4f6;color:#13202b;border-radius:12px;padding:6px;margin:4px 0;text-align:left;min-height:0}
+#grp .gmore{flex:none;background:none;color:#FF5A64;font-size:14px;font-weight:700;padding:4px 0 10px;min-height:0;text-decoration:underline;text-underline-offset:3px}#grp .gmore small{color:#8a97a1;font-weight:400;text-decoration:none;margin-left:2px}#grp.all{width:min(260px,calc(100vw - 16px));max-height:calc(100vh - var(--sat) - var(--sab) - 280px)}#grp.all .gl{overscroll-behavior:contain}#grp .gsen{height:1px}
 #grp .gl img{width:48px;height:48px;border-radius:10px;object-fit:cover;background:#333;flex:none}#grp .gl span{display:grid;font-size:12px;color:#4a5a66;line-height:1.3}#grp .gl b{font-size:14px;color:#13202b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px}
 .pinNick{position:absolute;top:57px;left:50%;transform:translateX(-50%);background:#fff;color:#13202b;font-size:11px;font-weight:700;padding:1px 6px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 4px #0006;max-width:110px;overflow:hidden;text-overflow:ellipsis}
 .field{display:grid;gap:4px;margin:8px 0;font-size:13px;color:#4a5a66}.field select,.field input,.field textarea{width:100%;font-size:16px;color:#13202b}
@@ -725,14 +726,30 @@ function groups(list){
   return out.map(g=>({...g[0],group:g}));
 }
 function pinTap(c){if(c.group&&c.group.length>1)openGroup(c.group);else play(c)}
+// 같은 장소 영상: 최근 4개만 먼저, "더보기"를 누르면 최신순 전체 목록(스크롤할 때 20개씩 이어 그림)
+const GRP_FIRST=4,GRP_PAGE=20;
+function grpRow(c,i){return `<button data-i="${i}"><img alt="" loading="lazy" decoding="async" src="${esc(safeThumb(c.thumb))}"><span><b>${esc(c.local||c.own?(FB.profile&&FB.profile.nick||'나'):c.nick||'익명')}</b>${esc(new Date(c.createdAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></button>`}
 function openGroup(list){
-  const w=$('#grp');
-  w.innerHTML=`<div class="gh"><b>이 위치 영상 ${list.length}개</b><button id="gX" aria-label="닫기">✕</button></div><div class="gl">${list.map((c,i)=>`<button data-i="${i}"><img alt="" src="${esc(safeThumb(c.thumb))}"><span><b>${esc(c.local||c.own?(FB.profile&&FB.profile.nick||'나'):c.nick||'익명')}</b>${esc(new Date(c.createdAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></button>`).join('')}</div>`;
+  list=[...list].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const w=$('#grp');w.classList.remove('all');
+  if(w._io){w._io.disconnect();w._io=null}
+  const more=list.length>GRP_FIRST;
+  w.innerHTML=`<div class="gh"><b>이 위치 영상 ${list.length}개</b><button id="gX" aria-label="닫기">✕</button></div><div class="gl">${list.slice(0,GRP_FIRST).map(grpRow).join('')}</div>${more?`<button class="gmore" id="gMore">더보기 <small>+${list.length-GRP_FIRST}</small></button>`:''}`;
   w.classList.add('on');syncHist();
   $('#gX').onclick=closeGroup;
-  w.querySelectorAll('.gl button').forEach(b=>b.onclick=()=>{const c=list[+b.dataset.i];closeGroup();play(c)});
+  const gl=w.querySelector('.gl');
+  gl.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const c=list[+b.dataset.i];closeGroup();play(c)};
+  if(more)$('#gMore').onclick=()=>{
+    w.classList.add('all');$('#gMore').remove();
+    w.querySelector('.gh b').textContent=`이 위치 영상 ${list.length}개 · 최신순`;
+    let n=GRP_FIRST;const sen=document.createElement('div');sen.className='gsen';gl.append(sen);
+    const page=()=>{if(n>=list.length){sen.remove();if(w._io){w._io.disconnect();w._io=null}return}
+      sen.insertAdjacentHTML('beforebegin',list.slice(n,n+GRP_PAGE).map((c,k)=>grpRow(c,n+k)).join(''));n+=GRP_PAGE;if(n>=list.length)page()};
+    page();
+    if(n<list.length){if('IntersectionObserver' in window){w._io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))page()},{root:gl,rootMargin:'200px'});w._io.observe(sen)}else gl.onscroll=()=>{if(gl.scrollTop+gl.clientHeight>gl.scrollHeight-200)page()}}
+  };
 }
-function closeGroup(){$('#grp').classList.remove('on');syncHist()}
+function closeGroup(){const w=$('#grp');w.classList.remove('on','all');if(w._io){w._io.disconnect();w._io=null}syncHist()}
 function render(){if(mapApi)mapApi.clips(groups(pins()));$('#legend').style.display='flex';updTop()}
 async function fbInit(opt={}){
   const cfg=parseCfg(LS.get('fbCfg'))||DEFAULT_FB;
