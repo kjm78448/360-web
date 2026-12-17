@@ -107,6 +107,7 @@ body.leaving>*:not(#map):not(#outro){opacity:0;transition:opacity .3s;pointer-ev
 .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.rlist .rgrid button{margin-top:0;height:100%}
 .rlist button.mis{background:#12a37a;color:#fff;font-weight:700}.rlist button.mis small{color:#d6f5ea}
 .list .dhd{grid-column:1/-1;font-weight:800;font-size:14px;color:#13202b;margin-top:6px;padding-bottom:2px;border-bottom:1px solid #e3e9ee}
+.upd{text-align:center;padding:6px 2px 2px}.upd img{width:72px;height:72px;border-radius:18px;box-shadow:0 4px 14px #0002}.upd h2{margin:12px 0 6px}.upd>p{font-size:15px;line-height:1.55;color:#13202b;word-break:keep-all;margin:6px 0}.upd .meta{text-align:left}.uver{display:flex;gap:8px;margin:12px 0}.uver span{flex:1;background:#f1f5f8;border-radius:12px;padding:10px 6px;font-size:12px;color:#5a6a76}.uver span+span{background:#fff1ee;color:#c2452e}.uver b{display:block;font-size:17px;color:#13202b;margin-top:2px}.uver span+span b{color:#e8553a}
 .ntc{background:#f1f5f8;border-radius:12px;padding:12px;margin:8px 0}.ntc b{display:block;font-size:15px;color:#13202b}.ntc small{color:#5a6a76;font-size:12px}.ntc p{margin:6px 0 0;font-size:14px;color:#13202b;line-height:1.5;word-break:keep-all}
 .nk{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;margin-bottom:4px;background:#13202b;color:#fff}.nk-event{background:#12a37a}
 .shp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.shp.mini{grid-template-columns:repeat(4,1fr)}.shp.mini button{font-size:12px;padding:6px}.bgl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bgl button{display:grid;gap:2px;padding:0 0 8px;min-height:0;background:#f1f5f8;border-radius:12px;overflow:hidden;text-align:left;color:#13202b}.bgl img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#dde3e8}.bgl b{font-size:13px;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bgl small{font-size:11px;color:#5a6a76;padding:0 8px}.shp button{background:#f1f5f8;border-radius:12px;padding:8px;font-size:14px;font-weight:700;color:#13202b}.shp svg{display:block;width:100%;height:auto}
@@ -197,7 +198,7 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px
 .row button{flex:1}
 .pri{background:#13202b;color:#fff}.sec{background:#e9eef2;color:#13202b}.del{background:#ffe3e6;color:#b00020}
 .meta{font-size:13px;color:#4a5a66;margin:6px 0}
-input[type=text]{font-size:16px;width:100%;min-height:44px;border:1px solid #c9d3da;border-radius:12px;padding:0 12px}
+input[type=text],input[type=number]{font-size:16px;width:100%;min-height:44px;border:1px solid #c9d3da;border-radius:12px;padding:0 12px}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .list button{padding:0;min-height:0;background:none;text-align:left;font-size:12px;color:#4a5a66}
 .list img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;background:#ccd}
@@ -742,7 +743,7 @@ async function fbInit(opt={}){
     Object.assign(FB,{U,F,S,auth,db:F.getFirestore(app,cfg.firestoreDb||'(default)'),st:S.getStorage(app)});
     try{await U.setPersistence(auth,LS.get('autoLogin')==='0'?U.browserSessionPersistence:U.browserLocalPersistence)}catch(e){}
     if(opt.landing){await auth.authStateReady();if(!auth.currentUser)await U.signInAnonymously(auth).catch(()=>{});FB.uid=auth.currentUser&&auth.currentUser.uid;return}
-    await loadConfig();
+    await loadConfig();updateCheck();
     F.onSnapshot(F.query(F.collection(FB.db,'clips'),F.where('vis','==','public'),F.limit(500)),snap=>{FB.pub=snap.docs.map(normDoc);render()},e=>status('공개 영상을 읽지 못했어요: '+(e.code||e.message)));
     U.getRedirectResult(auth).catch(()=>{});
     U.onAuthStateChanged(auth,onUser);
@@ -764,7 +765,7 @@ async function onUser(u){
   }else status('둘러보는 중 · 촬영하려면 로그인하세요');
   render();
 }
-async function loadConfig(){try{const s=await FB.F.getDoc(FB.F.doc(FB.db,'config','app'));if(s.exists()){const x=s.data();FB.paused=x.uploadsPaused===true;if((x.unit==='day'||x.unit==='month')&&x.n>0)FB.cfg=(x.unit==='month'&&x.n>1)||(x.unit==='day'&&x.n>30)?{unit:'month',n:1}:{unit:x.unit,n:+x.n}}}catch(e){}}
+async function loadConfig(){try{const s=await FB.F.getDoc(FB.F.doc(FB.db,'config','app'));if(s.exists()){const x=s.data();FB.paused=x.uploadsPaused===true;FB.upd={minBuild:+x.minBuild||0,url:typeof x.updateUrl==='string'?x.updateUrl:'',force:x.forceUpdate===true};if((x.unit==='day'||x.unit==='month')&&x.n>0)FB.cfg=(x.unit==='month'&&x.n>1)||(x.unit==='day'&&x.n>30)?{unit:'month',n:1}:{unit:x.unit,n:+x.n}}}catch(e){}}
 function expireFrom(t){const d=new Date(t);if(FB.cfg.unit==='month')d.setMonth(d.getMonth()+FB.cfg.n);else d.setDate(d.getDate()+FB.cfg.n);return d.getTime()}
 const retentionText=()=>FB.cfg.unit==='month'?`${FB.cfg.n}개월`:`${FB.cfg.n}일`;
 const dstr=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -960,6 +961,8 @@ function adminSheet(tabs){
   <div class="row"><button class="sec" id="sweepNow">기한 지난 영상 지금 정리</button></div>
   <h2 style="font-size:17px;margin-top:16px">비용 안전장치</h2><p class="meta">예산 알림 메일이 오면 여기서 새 영상 등재를 멈출 수 있어요. 이미 올라간 영상 보기와 링크 보내기는 그대로 돼요. 영상 1개는 최대 40MB까지만 올라가요.</p>
   <div class="row"><button class="${FB.paused?'pri':'del'}" id="pauseUp">${FB.paused?'새 영상 등재 다시 열기 (지금 멈춤 상태)':'새 영상 등재 일시중지'}</button></div>
+  <h2 style="font-size:17px;margin-top:16px">앱 업데이트 안내</h2><p class="meta">안드로이드 앱의 빌드 번호가 아래 숫자보다 낮으면 앱을 열 때 '새 버전이 나왔어요' 창이 떠요. 이 기능이 없는 예전 앱은 빌드 0으로 봐서 항상 안내돼요. 웹 브라우저에는 안 떠요.</p>
+  <div id="uAdm"><p class="meta">불러오는 중…</p></div>
   <h2 style="font-size:17px;margin-top:16px">공지사항</h2><p class="meta">게시 기간 동안만 보이고, 회원이 로그인하면 팝업으로 떠요. 기간이 끝나면 자동으로 내려가요. 공지·이벤트 모두 '공지 > 공지사항' 탭에 함께 나오고, '이벤트'는 경로 자랑하기 화면에도 나와요.</p>
   <div id="nAdm"><p class="meta">불러오는 중…</p></div>
   <label class="field">종류<select id="nKind"><option value="notice">공지</option><option value="event">이벤트</option></select></label>
@@ -980,7 +983,7 @@ function adminSheet(tabs){
   $('#cl').onclick=closeSheet;document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>acctSheet(b.dataset.at));
   $('#retSave').onclick=async()=>{const [u,n]=$('#ret').value.split(':');try{await FB.F.setDoc(FB.F.doc(FB.db,'config','app'),{unit:u,n:+n,updatedAt:Date.now()},{merge:true});FB.cfg={unit:u,n:+n};$('#retSave').textContent='저장됨'}catch(e){$('#retSave').textContent='실패: '+(e.code||e.message)}};
   $('#pauseUp').onclick=async()=>{const b=$('#pauseUp'),v=!FB.paused;b.disabled=true;try{await FB.F.setDoc(FB.F.doc(FB.db,'config','app'),{uploadsPaused:v,updatedAt:Date.now()},{merge:true});FB.paused=v;b.className=v?'pri':'del';b.textContent=v?'새 영상 등재 다시 열기 (지금 멈춤 상태)':'새 영상 등재 일시중지'}catch(e){b.textContent='실패: '+(e.code||e.message)}b.disabled=false};
-  noticeAdmin();
+  noticeAdmin();updateAdmin();
   $('#nSave').onclick=async()=>{const b=$('#nSave'),t=$('#nTitle').value.trim(),body=$('#nBody').value.trim(),st=$('#nStart').value,en=$('#nEnd').value;
     if(!t||!body){b.textContent='제목과 내용을 써 주세요';return}if(!st||!en||en<st){b.textContent='게시 기간을 확인해 주세요';return}
     b.disabled=true;try{const old=(await loadNotices(true)).filter(n=>dEnd(n.end)>Date.now()-90*864e5);
@@ -1224,7 +1227,7 @@ addEventListener('popstate',()=>{
   else $('#results').style.display='none';
   syncHist();
 });
-$('#scrim').onclick=closeSheet;
+$('#scrim').onclick=()=>{if(!$('#sheet .upd.force'))closeSheet()};
 function openDoc(url,title){$('#docT').textContent=title||'안내';const o=$('#docF');if(o)o.remove();const f=document.createElement('iframe');f.id='docF';f.title=title||'문서 보기';f.src=url;$('#docOv').appendChild(f);$('#docOv').classList.add('on');syncHist()}
 function closeDoc(){$('#docOv').classList.remove('on');const f=$('#docF');if(f)f.remove();syncHist()}
 $('#docClose').onclick=()=>{if(H.pushed)history.back();else closeDoc()};
@@ -1439,6 +1442,50 @@ function shapeSheet(k){
   <div class="row"><button class="sec" id="sBack">뒤로</button><button class="pick" id="sPick" style="background:#13202b;color:#fff;font-weight:700">직접 선택하여 보기</button></div>`);
   $('#sBack').onclick=SHEET_BACK=bragSheet;
   $('#sPick').onclick=()=>{const m=myClips();if(m.length<2){status('영상을 2개 이상 찍으면 고를 수 있어요');return}pickSheet(m)};
+}
+/* 앱 업데이트 안내: 앱(네이티브)의 빌드 번호가 config/app.minBuild 보다 낮으면 새 버전 안내.
+   빌드 번호는 HereFiles.appInfo() 로 읽음. 이 기능이 없는 예전 앱은 0 으로 봄 → 무조건 안내 대상 */
+const STORE_URL='https://play.google.com/store/apps/details?id=kr.hereiam.app';
+let APPINFO=null;
+async function appInfo(){if(APPINFO)return APPINFO;if(!NATIVE)return APPINFO={native:false,build:0,version:''};
+  const P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.HereFiles;
+  if(!P||typeof P.appInfo!=='function')return APPINFO={native:true,build:0,version:'예전 버전'};
+  try{const r=await P.appInfo();return APPINFO={native:true,build:+r.build||0,version:r.version||''}}catch(e){return APPINFO={native:true,build:0,version:''}}}
+const updUrl=()=>(FB.upd&&FB.upd.url)||APK_URL;
+// 앱 안의 웹뷰는 apk 를 직접 못 받아서, 휴대폰 기본 브라우저(또는 Play 스토어)로 넘김
+function openUpdate(){const u=updUrl();
+  if(!NATIVE){location.href=u;return}
+  const m=u.match(/^https:\/\/play\.google\.com\/store\/apps\/details\?id=([\w.]+)/);
+  location.href=m?'market://details?id='+m[1]:'intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(u)+';end'}
+async function updateCheck(tries=0){
+  const c=FB.upd;if(!NATIVE||!c||!c.minBuild)return;
+  const a=await appInfo();if(a.build>=c.minBuild)return;
+  if(!c.force&&+(LS.get('updLater')||0)>Date.now())return;
+  if($('#intro')||anyOpen()){if(tries<60)setTimeout(()=>updateCheck(tries+1),1500);return}
+  const store=/play\.google\.com|^market:/.test(updUrl());
+  sheet(`<div class="upd${c.force?' force':''}"><img src="apple-touch-icon.png" alt=""><h2>새 버전이 나왔어요</h2>
+  <p>더 편하고 안정적인 <b>나는여기</b>로 업데이트해 주세요.${c.force?'<br>이번 업데이트를 해야 계속 쓸 수 있어요.':''}</p>
+  <div class="uver"><span>현재 버전<b>(${a.build?'1.0.'+a.build:'예전 버전'})</b></span><span>새로운 버전<b>(1.0.${c.minBuild})</b></span></div>
+  ${store?'':`<p class="meta">내려받기가 끝나면 알림창에서 파일을 눌러 설치해 주세요. 지금 앱 위에 덮어 설치돼서 기록은 그대로예요. 처음이면 '이 출처 허용'을 켜 달라는 화면이 나올 수 있어요.</p>`}
+  <div class="row">${c.force?'':'<button class="sec" id="uLater">나중에</button>'}<button class="pri" id="uGo">${store?'Play 스토어에서 업데이트':'새 버전 내려받기'}</button></div></div>`);
+  $('#uGo').onclick=openUpdate;
+  if(c.force){SHEET_BACK=()=>{};}else $('#uLater').onclick=()=>{LS.set('updLater',String(Date.now()+864e5));closeSheet()};
+}
+async function updateAdmin(){
+  const el=$('#uAdm');if(!el)return;const a=await appInfo(),c=FB.upd||{minBuild:0,url:'',force:false};
+  el.innerHTML=`<p class="meta">이 기기: ${a.native?'앱 '+(a.build?'1.0.'+a.build+' (빌드 '+a.build+')':a.version||'버전 모름'):'웹 브라우저'} · 최신 시험판: <span id="uLatest">확인 중…</span></p>
+  <label class="field">최소 빌드 번호 (이보다 낮은 앱에 안내, 0이면 안내 안 함)<input type="number" id="uMin" min="0" value="${c.minBuild||0}"></label>
+  <label class="field">내려받기 주소 (비우면 시험판 APK, 스토어 출시 후엔 스토어 주소)<input type="text" id="uUrl" autocomplete="off" placeholder="${APK_URL}" value="${esc(c.url||'')}"></label>
+  <div class="row"><button class="sec" id="uStore">스토어 주소 넣기</button><button class="sec" id="uLatestSet" disabled>최신 빌드로 맞추기</button></div>
+  <label class="chk"><input type="checkbox" id="uForce" ${c.force?'checked':''}> 강제 업데이트 ('나중에' 버튼 숨김)</label>
+  <div class="row"><button class="pri" id="uSave">업데이트 안내 저장</button></div>`;
+  $('#uStore').onclick=()=>{$('#uUrl').value=STORE_URL};
+  $('#uSave').onclick=async()=>{const b=$('#uSave'),v={minBuild:Math.max(0,parseInt($('#uMin').value)||0),updateUrl:$('#uUrl').value.trim(),forceUpdate:$('#uForce').checked};
+    if(v.updateUrl&&!/^https:\/\//.test(v.updateUrl)){b.textContent='주소는 https:// 로 시작해야 해요';return}
+    b.disabled=true;try{await FB.F.setDoc(FB.F.doc(FB.db,'config','app'),{...v,updatedAt:Date.now()},{merge:true});FB.upd={minBuild:v.minBuild,url:v.updateUrl,force:v.forceUpdate};b.textContent='저장됨'}catch(e){b.textContent='실패: '+(e.code||e.message)}b.disabled=false};
+  try{const r=await fetch('https://api.github.com/repos/kjm78448/360-web/releases/tags/android-test');const j=await r.json();const n=+((j.body||'').match(/빌드 번호 (\d+)/)||[])[1];
+    if($('#uLatest'))$('#uLatest').textContent=n?'1.0.'+n+' (빌드 '+n+')':'알 수 없음';
+    if(n&&$('#uLatestSet')){$('#uLatestSet').disabled=false;$('#uLatestSet').onclick=()=>{$('#uMin').value=n}}}catch(e){if($('#uLatest'))$('#uLatest').textContent='알 수 없음'}
 }
 /* 공지사항: config/notices 문서의 items 배열 (관리자만 쓰기, 누구나 읽기) */
 const NOTICE_KIND={notice:'공지',event:'이벤트'};

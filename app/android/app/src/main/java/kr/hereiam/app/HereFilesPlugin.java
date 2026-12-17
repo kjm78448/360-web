@@ -121,6 +121,21 @@ public class HereFilesPlugin extends Plugin {
         }
     }
 
+    // 앱 버전: 웹이 읽어서 새 버전 안내 여부를 정함 (build = versionCode = Actions 빌드 번호)
+    @PluginMethod
+    public void appInfo(PluginCall call) {
+        try {
+            android.content.pm.PackageInfo pi = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
+            JSObject r = new JSObject();
+            r.put("build", Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode);
+            r.put("version", pi.versionName);
+            r.put("id", getContext().getPackageName());
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject(e.getMessage() != null ? e.getMessage() : "appInfo failed");
+        }
+    }
+
     // 앱 나가기: 웹 화면의 아웃트로(구름 위로 올라감)가 끝나면 호출
     @PluginMethod
     public void exitApp(PluginCall call) {
