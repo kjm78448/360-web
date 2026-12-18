@@ -1026,28 +1026,54 @@ const visVal=()=>{const r=document.querySelector('input[name=vis]:checked');retu
 function registerSheet(c,then,defVis){
   if(!ready())return needLogin('찍은 영상은 이 폰에 임시로 저장돼 있어요. 로그인하면 지도에 등재할 수 있어요.');
   const kl=KLBL[kindOf(c)];
-  sheet(`<h2>${kl} 등재</h2>${mediaHtml(c,blobUrl(c),'controls playsinline autoplay muted')}
+  sheet(`<h2>${kl} 등재</h2><div id="rMedia">${mediaHtml(c,blobUrl(c),'controls playsinline autoplay muted')}</div>
   <p class="meta">공개 범위를 골라 주세요. 나중에 '갤러리'에서 바꿀 수 있어요. 등재한 ${kl}은 ${retentionText()} 뒤 자동으로 완전히 삭제돼요.</p>
   ${visPicker(defVis||'public')}
+  <label class="vopt" style="margin-top:8px"><input type="checkbox" id="rBlur" ${LS.get('blurFaces')==='1'?'checked':''}><span><b>얼굴 흐리게 처리</b><small>다른 사람 얼굴이 찍혔다면 켜 주세요. 이 폰 안에서 얼굴을 찾아 흐리게 만든 ${kl}만 올리고, 폰에 있는 원본은 그대로 둬요. 작거나 옆모습인 얼굴은 놓칠 수 있으니 결과를 꼭 확인해 주세요.</small></span></label>
+  <p id="rBlurMsg" class="meta" hidden></p>
   <p style="font-size:12px;opacity:.5;margin:6px 2px 0">이 ${kl} ${(c.size/1048576).toFixed(1)}MB${isPhoto(c)?'':' · 영상 1개는 최대 40MB까지 올릴 수 있어요'}</p>
   <div class="row"><button class="sec" id="rLater">폰에만 두기</button><button class="pri" id="rGo">등재하기</button></div>`);
+  let alt=null,busy=false;const go=$('#rGo'),msg=$('#rBlurMsg'),box=$('#rMedia');
+  const showOrig=()=>{box.innerHTML=mediaHtml(c,blobUrl(c),'controls playsinline autoplay muted');msg.hidden=true;go.textContent='등재하기'};
+  $('#rBlur').onchange=e=>{LS.set('blurFaces',e.target.checked?'1':'0');if(busy)return;if(alt&&alt.url)URL.revokeObjectURL(alt.url);alt=null;showOrig()};
   $('#rLater').onclick=()=>{closeSheet();render()};
-  $('#rGo').onclick=async()=>{const s=await register(c,visVal(),$('#rGo'));if(s){if(then)then(s);else{mapApi&&mapApi.go(s);play(s)}}};
+  go.onclick=async()=>{
+    if(busy)return;
+    if($('#rBlur').checked&&!alt){
+      busy=true;go.disabled=true;msg.hidden=false;msg.textContent='얼굴 찾기 도구를 불러오는 중… (처음 한 번만 약 15MB)';
+      try{const r=await blurFaces(c,(p,cv,step)=>{if(cv&&box.firstChild!==cv){box.innerHTML='';cv.className='ph';cv.style.cssText='width:100%;max-height:46vh;object-fit:contain;background:#000;border-radius:14px';box.appendChild(cv)}
+          go.textContent=isPhoto(c)?`얼굴 찾는 중 ${Math.round(p*100)}%`:(step==='find'?`얼굴 찾는 중 ${Math.round(p*100)}%`:`흐리게 만드는 중 ${Math.round(p*100)}%`);msg.textContent=isPhoto(c)?'사진에서 얼굴을 찾고 있어요.':`영상을 두 번 재생하며 처리해요. ${kl} 길이의 약 2배 걸려요.`});
+        if(!document.body.contains(go))return;
+        if(!r.faces){showOrig();msg.hidden=false;msg.textContent='찾은 얼굴이 없어요. 원본 그대로 등재할게요.';alt={none:true}}
+        else{alt=r;alt.url=URL.createObjectURL(r.blob);box.innerHTML=mediaHtml(c,alt.url,'controls playsinline autoplay muted loop');msg.hidden=false;msg.textContent=`얼굴 ${r.faces}곳을 흐리게 했어요. 위에서 확인하고, 괜찮으면 등재해 주세요. (폰의 원본은 그대로예요)`;go.textContent='이대로 등재하기'}
+      }catch(e){console.warn(e);showOrig();msg.hidden=false;msg.textContent='얼굴 흐리게 처리를 못 했어요: '+(e.message||e)+' · 체크를 끄면 원본으로 등재할 수 있어요.'}
+      busy=false;go.disabled=false;return;
+    }
+    const s=await register(c,visVal(),go,alt&&!alt.none?alt:null);if(s){if(then)then(s);else{mapApi&&mapApi.go(s);play(s)}}};
+}
+// 얼굴 흐리게: faceblur.js(같은 사이트)를 처음 쓸 때만 불러옴
+let FACEBLUR=null;
+async function blurFaces(c,onProg){
+  if(!FACEBLUR)FACEBLUR=import(new URL('faceblur.js?v=1',location.href).href).catch(e=>{FACEBLUR=null;throw e});
+  const F=await FACEBLUR;
+  return isPhoto(c)?F.blurPhoto(c.blob,onProg):F.blurVideo(c.blob,mime()||c.mime,onProg);
 }
 // 비용 안전장치: 영상 1개 최대 크기(20초 360° 촬영 약 13MB 기준 여유), 관리자 '새 업로드 일시중지'
 const MAX_UP=40*1024*1024;
-async function register(c,vis,btn){
-  if(c.size>MAX_UP){btn.textContent=`영상이 너무 커요 (${(c.size/1048576).toFixed(0)}MB, 최대 40MB). 한 바퀴 시간을 짧게 해서 다시 찍어 주세요.`;btn.disabled=true;return null}
+async function register(c,vis,btn,alt){
+  // alt: 얼굴을 흐리게 만든 사본(있으면 이걸 올림, 폰의 원본은 그대로)
+  const u=alt||c;
+  if(u.size>MAX_UP){btn.textContent=`영상이 너무 커요 (${(u.size/1048576).toFixed(0)}MB, 최대 40MB). 한 바퀴 시간을 짧게 해서 다시 찍어 주세요.`;btn.disabled=true;return null}
   await loadConfig();if(FB.paused&&!isAdmin()){btn.textContent='지금은 새 영상 등재를 잠시 멈췄어요. 잠시 후 다시 시도해 주세요.';btn.disabled=true;return null}
   // 사진은 이미지 저장 폴더(thumbs, 2MB 한도)에 올림
-  const {S,F}=FB;const path=isPhoto(c)?`thumbs/${FB.uid}/p_${c.id}.jpg`:`videos/${FB.uid}/${c.id}.${extOf(c.mime)}`;const id=FB.uid.slice(0,10)+'_'+c.id;
+  const {S,F}=FB;const path=isPhoto(c)?`thumbs/${FB.uid}/p_${c.id}.jpg`:`videos/${FB.uid}/${c.id}.${extOf(u.mime)}`;const id=FB.uid.slice(0,10)+'_'+c.id;
   try{
-    btn.disabled=true;const r=S.ref(FB.st,path);const task=S.uploadBytesResumable(r,c.blob,{contentType:c.mime.split(';')[0]});
+    btn.disabled=true;const r=S.ref(FB.st,path);const task=S.uploadBytesResumable(r,u.blob,{contentType:u.mime.split(';')[0]});
     await new Promise((res,rej)=>task.on('state_changed',t=>{btn.textContent=`올리는 중 ${Math.round(t.bytesTransferred/t.totalBytes*100)}%`},rej,res));
     const url=await S.getDownloadURL(r);const now=Date.now(),expireAt=expireFrom(now);
-    const d={uid:FB.uid,nick:FB.profile.nick,vis,lat:c.lat,lng:c.lng,createdAt:c.createdAt,expireAt,sharedAt:now,plays:0,viewers:0,kind:kindOf(c),durationMs:c.durationMs,degrees:c.degrees,mime:c.mime,size:c.size,thumb:safeThumb(c.thumb),path,url};
+    const d={uid:FB.uid,nick:FB.profile.nick,vis,lat:c.lat,lng:c.lng,createdAt:c.createdAt,expireAt,sharedAt:now,plays:0,viewers:0,kind:kindOf(c),durationMs:c.durationMs,degrees:c.degrees,mime:u.mime,size:u.size,thumb:safeThumb(u.thumb),path,url};
     await F.setDoc(F.doc(FB.db,'clips',id),d);
-    c.remoteId=id;c.expireAt=expireAt;await DB.put(c);await loadClips();
+    c.remoteId=id;c.expireAt=expireAt;if(alt)c.blurred=true;await DB.put(c);await loadClips();
     const s={id,server:true,...d};if(!FB.mine.some(x=>x.id===id))FB.mine.push(s);render();return s;
   }catch(e){btn.disabled=false;btn.textContent='실패: '+(e.code||e.message);return null}
 }
