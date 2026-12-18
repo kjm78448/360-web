@@ -1054,7 +1054,7 @@ function registerSheet(c,then,defVis){
 // 얼굴 흐리게: faceblur.js(같은 사이트)를 처음 쓸 때만 불러옴
 let FACEBLUR=null;
 async function blurFaces(c,onProg){
-  if(!FACEBLUR)FACEBLUR=import(new URL('faceblur.js?v=1',location.href).href).catch(e=>{FACEBLUR=null;throw e});
+  if(!FACEBLUR)FACEBLUR=import(new URL('faceblur.js?v=2',location.href).href).catch(e=>{FACEBLUR=null;throw e});
   const F=await FACEBLUR;
   return isPhoto(c)?F.blurPhoto(c.blob,onProg):F.blurVideo(c.blob,mime()||c.mime,onProg);
 }
