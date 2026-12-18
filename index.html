@@ -154,7 +154,8 @@ body.leaving>*:not(#map):not(#outro){opacity:0;transition:opacity .3s;pointer-ev
 .acct button{width:100%;margin-top:12px;background:#2ee6a6;color:#04231a;font-weight:800;font-size:17px;min-height:54px}
 .warn{font-size:12px;color:#6b7680;margin-top:12px;line-height:1.5}
 .cta{display:block;text-align:center;margin-top:18px;color:#0b1d2a;font-weight:700}
-.stats{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.stats span{background:#eef3f6;border-radius:10px;padding:4px 10px;font-size:13px;color:#13202b}.stats b{font-variant-numeric:tabular-nums}
+.likes{display:flex;align-items:center;gap:10px;margin:8px 0 0}.like{border:1.5px solid #FF5A64;background:#fff;color:#FF5A64;border-radius:999px;min-height:32px;padding:3px 14px;font-size:14px;font-weight:700;line-height:1.2}.like b{font-variant-numeric:tabular-nums;margin-left:2px}.like.on{background:#FF5A64;color:#fff}.like.mine{display:inline-flex;align-items:center;gap:4px}.like:disabled{opacity:.7}.lkHint{font-size:12px;color:#6b7a86}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 8px}.stats span{background:#eef3f6;border-radius:10px;padding:4px 10px;font-size:13px;color:#13202b}.stats b{font-variant-numeric:tabular-nums}
 .ib{background:#ffffffe8;color:#13202b;width:76px;height:44px;min-height:0;padding:0 6px;font-size:14px;font-weight:600;white-space:nowrap;flex:none;box-shadow:0 2px 8px #0004}
 .bottom{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(var(--sab) + 16px);z-index:500;display:flex;flex-direction:column;gap:8px;align-items:center}
 #status{font-size:13px;background:#0b1d2acc;padding:4px 10px;border-radius:10px;max-width:100%;text-align:center}
@@ -715,7 +716,7 @@ const alive=c=>!c.expireAt||c.expireAt>Date.now();
 const VIS={public:'모두에게 공개',link:'링크 받은 사람만',private:'나만 보기'};
 const VIS_DESC={public:'지도에 썸네일이 보이고 누구나 볼 수 있어요',link:'지도에는 안 보이고, 링크를 받은 사람만 볼 수 있어요',private:'나만 볼 수 있어요'};
 const extOf=m=>String(m).includes('mp4')?'mp4':'webm';
-function normDoc(d){const x=d.data();return{id:d.id,server:true,uid:x.uid,nick:String(x.nick||'익명').slice(0,20),vis:VIS[x.vis]?x.vis:'public',kind:['360','video','photo'].includes(x.kind)?x.kind:'',lat:+x.lat,lng:+x.lng,createdAt:+x.createdAt,expireAt:+x.expireAt||0,durationMs:+x.durationMs||0,degrees:x.degrees==null?null:+x.degrees,mime:String(x.mime||''),size:+x.size||0,thumb:x.thumb,url:String(x.url||''),path:String(x.path||''),sharedAt:+x.sharedAt||+x.createdAt,plays:+x.plays||0,viewers:+x.viewers||0}}
+function normDoc(d){const x=d.data();return{id:d.id,server:true,uid:x.uid,nick:String(x.nick||'익명').slice(0,20),vis:VIS[x.vis]?x.vis:'public',kind:['360','video','photo'].includes(x.kind)?x.kind:'',lat:+x.lat,lng:+x.lng,createdAt:+x.createdAt,expireAt:+x.expireAt||0,durationMs:+x.durationMs||0,degrees:x.degrees==null?null:+x.degrees,mime:String(x.mime||''),size:+x.size||0,thumb:x.thumb,url:String(x.url||''),path:String(x.path||''),sharedAt:+x.sharedAt||+x.createdAt,plays:+x.plays||0,viewers:+x.viewers||0,likes:Math.max(0,+x.likes||0)}}
 function pins(){
   const m=new Map();
   for(const c of FB.pub)if(alive(c)&&okUrl(c.url))m.set(c.id,{...c,other:c.uid!==FB.uid});
@@ -971,7 +972,7 @@ function adminLists(){
     el.innerHTML=`<div class="atools"><span class="seg2"><button class="sec ${ADM.vsort==='date'?'on':''}" data-vs="date">날짜별</button> <button class="sec ${ADM.vsort==='user'?'on':''}" data-vs="user">회원별</button></span><span class="grow"></span><button class="sec" id="vTxt">txt 내려받기</button></div><div class="abox"><div class="list">${items||'<p class="meta">영상이 없어요.</p>'}</div></div>`;
     el.querySelectorAll('[data-vs]').forEach(b=>b.onclick=()=>{ADM.vsort=b.dataset.vs;$('#vids').onclick&&($('#vlist').hidden=true,$('#vids').click())});
     el.querySelectorAll('[data-aid]').forEach(b=>b.onclick=()=>{const x=FB.all.find(y=>y.id===b.dataset.aid);if(x){mapApi&&mapApi.go(x);play(x);SHEET_BACK=()=>acctSheet('admin')}});
-    $('#vTxt').onclick=e=>saveTxt(`hereiam_videos_${ymd(new Date())}.txt`,tsv([['번호','촬영일시','닉네임','종류','공개범위','길이(초)','크기(MB)','재생수','본 사람','위도','경도','자동삭제일','회원번호','영상ID'],...l.map((x,i)=>[i+1,dtStr(x.createdAt),x.nick,KLBL[kindOf(x)]||'',VIS[x.vis],kindOf(x)==='photo'?'':(x.durationMs/1000).toFixed(1),(x.size/1048576).toFixed(1),x.plays,x.viewers,(+x.lat).toFixed(5),(+x.lng).toFixed(5),x.expireAt?new Date(x.expireAt).toLocaleDateString('ko-KR'):'',x.uid,x.id])]),e.target);
+    $('#vTxt').onclick=e=>saveTxt(`hereiam_videos_${ymd(new Date())}.txt`,tsv([['번호','촬영일시','닉네임','종류','공개범위','길이(초)','크기(MB)','재생수','본 사람','추천','위도','경도','자동삭제일','회원번호','영상ID'],...l.map((x,i)=>[i+1,dtStr(x.createdAt),x.nick,KLBL[kindOf(x)]||'',VIS[x.vis],kindOf(x)==='photo'?'':(x.durationMs/1000).toFixed(1),(x.size/1048576).toFixed(1),x.plays,x.viewers,x.likes||0,(+x.lat).toFixed(5),(+x.lng).toFixed(5),x.expireAt?new Date(x.expireAt).toLocaleDateString('ko-KR'):'',x.uid,x.id])]),e.target);
   });
 }
 function adminSheet(tabs){
@@ -1193,6 +1194,22 @@ async function countPlay(id){
       if(!v.exists())t.set(vr,{at:Date.now()});t.update(ref,{plays:p,viewers:n});return{p,n}});
     if(res&&$('#sp')){$('#sp').textContent=res.p;$('#sv').textContent=res.n}}catch(e){console.warn('count',e)}
 }
+/* ---------- 추천 (모두에게 공개된 영상만, 다른 사람만, 한 사람당 1번·다시 누르면 취소) ---------- */
+function likeHtml(r,own){const n=r.likes||0;
+  if(own)return `<div class="likes"><span class="like mine">👍 추천 <b id="lkN">${n}</b></span><span class="lkHint">내 영상은 다른 사람만 추천할 수 있어요</span></div>`;
+  return `<div class="likes"><button class="like" id="lkB" aria-pressed="false">👍 <span id="lkT">추천하기</span> <b id="lkN">${n}</b></button></div>`}
+async function hookLike(srv){
+  const b=$('#lkB');if(!b||!FB.F)return;const {F}=FB;const ref=F.doc(FB.db,'clips',srv.id);let on=false,busy=false;
+  const show=n=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);$('#lkT').textContent=on?'추천했어요':'추천하기';if(n!=null)$('#lkN').textContent=srv.likes=Math.max(0,n)};
+  if(loggedIn())try{on=(await F.getDoc(F.doc(FB.db,'clips',srv.id,'likes',FB.uid))).exists();show()}catch(e){}
+  b.onclick=async()=>{if(busy)return;if(!ready())return needLogin('추천은 로그인하면 할 수 있어요.');busy=true;b.disabled=true;
+    const me=FB.uid,lr=F.doc(FB.db,'clips',srv.id,'likes',me);
+    try{const res=await F.runTransaction(FB.db,async t=>{const d=await t.get(ref);if(!d.exists())return null;const l=await t.get(lr);const n=+d.data().likes||0;
+        if(l.exists()){t.delete(lr);t.update(ref,{likes:n-1});return{on:false,n:n-1}}
+        t.set(lr,{uid:me,owner:srv.uid,at:Date.now()});t.update(ref,{likes:n+1});return{on:true,n:n+1}});
+      if(res){on=res.on;show(res.n)}}catch(e){console.warn('like',e);$('#lkT').textContent='잠시 후 다시 눌러 주세요';setTimeout(()=>show(),1800)}
+    busy=false;b.disabled=false};
+}
 function hookCount(id){if(!id)return;if($('#sheet img.ph'))return countPlay(id);const v=$('#sheet video');if(!v)return;v.addEventListener('playing',()=>countPlay(id),{once:true})}
 
 /* ---------- 사용 안내 팝업 ---------- */
@@ -1266,6 +1283,7 @@ function play(c){
   const src=loc&&loc.blob?blobUrl(loc):srv&&okUrl(srv.url)?srv.url:'';
   const kl=KLBL[kindOf(srv||c)];
   sheet(`<h2>${own?'내 '+kl:esc(srv.nick)+'님의 '+kl}</h2>${mediaHtml(srv||c,src,'controls playsinline autoplay')}
+   ${srv&&srv.vis==='public'?likeHtml(srv,own):''}
    ${srv?statsHtml(srv):''}
    <div class="meta">${srv&&!own?'올린 사람 <b>'+esc(srv.nick)+'</b> · ':''}${esc(fmt(srv||c))}</div>
    ${srv&&srv.expireAt?`<div class="meta">${esc(new Date(srv.expireAt).toLocaleDateString('ko-KR'))}에 자동 삭제돼요</div>`:''}
@@ -1275,6 +1293,7 @@ function play(c){
    <div class="row">${loc&&loc.blob?'<button class="sec" id="dl" style="line-height:1.25">기기에<br>내보내기</button>':''}${own||isAdmin()?`<button class="del" id="rm">${own?'삭제':'관리자 삭제'}</button>`:''}<button class="pri" id="cl">닫기</button></div>`);
   $('#cl').onclick=closeSheet;
   if(srv)hookCount(srv.id);
+  if(srv&&srv.vis==='public'&&!own)hookLike(srv);
   if(own&&srv)document.querySelectorAll('input[name=vis]').forEach(r=>r.onchange=async()=>{try{await FB.F.updateDoc(FB.F.doc(FB.db,'clips',srv.id),{vis:r.value});srv.vis=r.value;$('#visMsg').textContent=`'${VIS[r.value]}'(으)로 바꿨어요`;render()}catch(e){$('#visMsg').textContent='변경 실패: '+(e.code||e.message)}});
   if($('#reg'))$('#reg').onclick=()=>registerSheet(c);
   if($('#hia'))$('#hia').onclick=()=>{if(!ready())return needLogin();if(srv)sendForm(srv);else registerSheet(c,s=>sendForm(s),'link')};
