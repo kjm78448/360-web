@@ -52,21 +52,40 @@ function merge(list) {
   return out;
 }
 
-// 얼굴 자리를 흐리게(작게 줄였다 키우기 두 번 → 알아볼 수 없게). 타원 모양, 머리카락까지 넉넉히.
 const small = document.createElement('canvas'), sctx = small.getContext('2d');
-const mid = document.createElement('canvas'), mctx = mid.getContext('2d');
+// 블러 세기: r = 얼굴 너비 대비 흐림 반경(클수록 강하게), sx·sy = 얼굴 상자 대비 가리는 타원 크기
+export const LEVEL = { r: 0.09, sx: 1.6, sy: 1.85 };
+const FILTER_OK = (() => { try { const c = document.createElement('canvas').getContext('2d'); c.filter = 'blur(2px)'; return c.filter === 'blur(2px)'; } catch (e) { return false; } })();
+const patch = document.createElement('canvas'), pctx = patch.getContext('2d');
+// 얼굴 자리를 부드럽게 흐리게(가장자리는 자연스럽게 번지도록). 타원 모양, 머리카락까지 조금.
 function blurBox(ctx, b, W, H) {
-  const cx = b.x + b.w / 2, cy = b.y + b.h * 0.45, w = b.w * 1.7, h = b.h * 2.0;
-  const x = Math.max(0, cx - w / 2), y = Math.max(0, cy - h / 2), x2 = Math.min(W, cx + w / 2), y2 = Math.min(H, cy + h / 2);
+  const cx = b.x + b.w / 2, cy = b.y + b.h * 0.45, w = b.w * LEVEL.sx, h = b.h * LEVEL.sy;
+  const x = Math.max(0, Math.floor(cx - w / 2)), y = Math.max(0, Math.floor(cy - h / 2)), x2 = Math.min(W, Math.ceil(cx + w / 2)), y2 = Math.min(H, Math.ceil(cy + h / 2));
   const bw = x2 - x, bh = y2 - y; if (bw < 2 || bh < 2) return;
-  mid.width = Math.max(2, Math.round(bw / 4)); mid.height = Math.max(2, Math.round(bh / 4));
-  small.width = 6; small.height = Math.max(4, Math.round(6 * bh / bw));
-  mctx.imageSmoothingEnabled = sctx.imageSmoothingEnabled = true;
-  mctx.drawImage(ctx.canvas, x, y, bw, bh, 0, 0, mid.width, mid.height);
-  sctx.drawImage(mid, 0, 0, small.width, small.height);
-  mctx.drawImage(small, 0, 0, mid.width, mid.height);
-  ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy, w / 2, h / 2, 0, 0, Math.PI * 2); ctx.clip();
-  ctx.imageSmoothingEnabled = true; ctx.drawImage(mid, 0, 0, mid.width, mid.height, x, y, bw, bh); ctx.restore();
+  const r = Math.max(2, b.w * LEVEL.r);
+  patch.width = bw; patch.height = bh;
+  pctx.save();
+  if (FILTER_OK) {
+    // 주변을 조금 더 가져와 흐려야 가장자리가 비지 않음
+    const p = Math.ceil(r * 2), sx0 = Math.max(0, x - p), sy0 = Math.max(0, y - p), sx1 = Math.min(W, x2 + p), sy1 = Math.min(H, y2 + p);
+    pctx.filter = `blur(${r.toFixed(1)}px)`;
+    pctx.drawImage(ctx.canvas, sx0, sy0, sx1 - sx0, sy1 - sy0, sx0 - x, sy0 - y, sx1 - sx0, sy1 - sy0);
+    pctx.filter = 'none';
+  } else {
+    // filter 미지원 브라우저: 작게 줄였다 키우기
+    const n = Math.max(4, Math.round(bw / (r * 1.6)));
+    small.width = n; small.height = Math.max(3, Math.round(n * bh / bw));
+    sctx.imageSmoothingEnabled = pctx.imageSmoothingEnabled = true;
+    sctx.drawImage(ctx.canvas, x, y, bw, bh, 0, 0, small.width, small.height);
+    pctx.drawImage(small, 0, 0, small.width, small.height, 0, 0, bw, bh);
+  }
+  // 타원 마스크(안쪽 80%는 완전히, 바깥은 서서히)
+  pctx.globalCompositeOperation = 'destination-in';
+  pctx.translate(cx - x, cy - y); pctx.scale(w / 2, h / 2);
+  const g = pctx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, '#000'); g.addColorStop(0.8, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  pctx.fillStyle = g; pctx.fillRect(-1, -1, 2, 2);
+  pctx.restore();
+  ctx.drawImage(patch, x, y);
 }
 function thumbOf(cv) {
   const s = Math.min(cv.width, cv.height), t = document.createElement('canvas'); t.width = t.height = 200;
