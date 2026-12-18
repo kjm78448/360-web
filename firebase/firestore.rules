@@ -53,8 +53,33 @@ service cloud.firestore {
             || (request.resource.data.viewers == resource.data.get('viewers', 0) + 1
                 && !exists(/databases/$(database)/documents/clips/$(id)/viewers/$(request.auth.uid))
                 && existsAfter(/databases/$(database)/documents/clips/$(id)/viewers/$(request.auth.uid)))
+          ))
+        // 추천: 모두에게 공개된 영상, 올린 사람이 아닌 회원만. likes 는 추천 문서를 만들 때 +1, 지울 때 -1
+        || (signedIn() && !isOwner(resource.data.uid)
+          && resource.data.vis == 'public'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+          && (
+            (request.resource.data.likes == resource.data.get('likes', 0) + 1
+              && !exists(/databases/$(database)/documents/clips/$(id)/likes/$(request.auth.uid))
+              && existsAfter(/databases/$(database)/documents/clips/$(id)/likes/$(request.auth.uid)))
+            || (request.resource.data.likes == resource.data.get('likes', 0) - 1
+              && exists(/databases/$(database)/documents/clips/$(id)/likes/$(request.auth.uid))
+              && !existsAfter(/databases/$(database)/documents/clips/$(id)/likes/$(request.auth.uid)))
           ));
       allow delete: if isOwner(resource.data.uid) || isAdmin();
+
+      // 추천한 사람 기록 (나중에 보상 근거 데이터). 본인 것만 만들고 지울 수 있고, 영상의 likes 와 함께 바뀔 때만 허용
+      match /likes/{lid} {
+        allow get: if request.auth != null && request.auth.uid == lid;
+        allow list: if isAdmin() || isOwner(get(/databases/$(database)/documents/clips/$(id)).data.uid);
+        allow create: if signedIn() && request.auth.uid == lid
+          && request.resource.data.uid == lid
+          && getAfter(/databases/$(database)/documents/clips/$(id)).data.get('likes', 0)
+             == get(/databases/$(database)/documents/clips/$(id)).data.get('likes', 0) + 1;
+        allow delete: if signedIn() && request.auth.uid == lid
+          && getAfter(/databases/$(database)/documents/clips/$(id)).data.get('likes', 0)
+             == get(/databases/$(database)/documents/clips/$(id)).data.get('likes', 0) - 1;
+      }
 
       match /viewers/{vid} {
         allow read: if true;
