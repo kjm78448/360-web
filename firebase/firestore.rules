@@ -40,8 +40,12 @@ service cloud.firestore {
         && request.resource.data.thumb is string && request.resource.data.thumb.size() < 200000
         && validUrl(request.resource.data.url);
       allow update: if
+        // 관리자: 신고 처리로 공개 범위만 변경(숨김)
+        (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vis'])
+          && request.resource.data.vis in ['public', 'link', 'private'])
         // 본인: 공개 범위만 변경
-        (isOwner(resource.data.uid)
+        || (isOwner(resource.data.uid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vis'])
           && request.resource.data.vis in ['public', 'link', 'private'])
         // 재생 통계: plays 는 정확히 +1, viewers 는 처음 보는 사람일 때만 +1
@@ -85,6 +89,28 @@ service cloud.firestore {
         allow read: if true;
         allow create: if request.auth != null && request.auth.uid == vid;
       }
+    }
+
+    // 신고: 모두에게 공개된 남의 영상을 회원이 1번만(문서 ID = 영상ID_회원UID). 내용은 운영자만 보고 처리
+    match /reports/{id} {
+      allow get: if isAdmin() || (request.auth != null && id.matches('.+_' + request.auth.uid));
+      allow list, delete: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'handledAt'])
+        && request.resource.data.status in ['open', 'hidden', 'deleted', 'ok'];
+      allow create: if signedIn()
+        && id == request.resource.data.clip + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['clip', 'owner', 'nick', 'uid', 'reason', 'memo', 'at', 'status'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.reason in ['child', 'sexual', 'violence', 'privacy', 'other']
+        && request.resource.data.memo is string && request.resource.data.memo.size() <= 200
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 20
+        && request.resource.data.at is number
+        && request.resource.data.status == 'open'
+        && exists(/databases/$(database)/documents/clips/$(request.resource.data.clip))
+        && get(/databases/$(database)/documents/clips/$(request.resource.data.clip)).data.vis == 'public'
+        && get(/databases/$(database)/documents/clips/$(request.resource.data.clip)).data.uid == request.resource.data.owner
+        && request.resource.data.owner != request.auth.uid;
     }
 
     // Here, I am 링크: 링크(문서 ID)를 아는 사람만 열람. 계좌는 암호문(enc)으로만 저장
