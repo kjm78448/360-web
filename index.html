@@ -921,7 +921,7 @@ function acctSheet(tab){
   sheet(`<div class="tabSheet full"><h2>내정보</h2>${tabs}<div class="tbody"><div class="note"><b>${esc(p.nick)}</b> · ${esc(p.name)}<br>${esc(FB.user.email||'')} · ${esc((FB.user.phoneNumber||'').replace(/^\+82/,'0'))}<br>${esc(p.birth)} · ${esc(p.gender)} · ${esc(p.addr)} · ${esc(p.job)}</div>
   <div class="row"><button class="sec" id="aEdit">정보 수정</button></div>
   <label class="chk"><input type="checkbox" id="aAuto" ${LS.get('autoLogin')!=='0'?'checked':''}> 이 기기에서 자동 로그인</label>
-  <div class="row" style="margin-top:16px"><button class="sec" id="aOut">로그아웃</button><button class="del" id="aDel">회원 탈퇴</button></div><p class="meta"><a href="${WEB_URL}privacy.html" data-pdoc>개인정보처리방침</a> · <a href="${WEB_URL}delete-account.html" target="_blank" rel="noopener">계정 삭제 안내</a></p></div>
+  <div class="row" style="margin-top:16px"><button class="sec" id="aOut">로그아웃</button><button class="del" id="aDel">회원 탈퇴</button></div><p class="meta"><a href="${WEB_URL}privacy.html" data-pdoc>개인정보처리방침</a> · <a href="${WEB_URL}delete-account.html" target="_blank" rel="noopener">계정 삭제 안내</a> · <a href="${WEB_URL}child-safety.html" data-pdoc="아동 안전 표준">아동 안전 표준</a></p></div>
   <div class="tfoot row"><button class="pri" id="cl">닫기</button></div></div>`);
   $('#cl').onclick=closeSheet;$('#aEdit').onclick=()=>{signupSheet();SHEET_BACK=()=>acctSheet('info')};
   document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>acctSheet(b.dataset.at));
@@ -1298,7 +1298,7 @@ $('#scrim').onclick=()=>{if(!$('#sheet .upd.force'))closeSheet()};
 function openDoc(url,title){$('#docT').textContent=title||'안내';const o=$('#docF');if(o)o.remove();const f=document.createElement('iframe');f.id='docF';f.title=title||'문서 보기';f.src=url;$('#docOv').appendChild(f);$('#docOv').classList.add('on');syncHist()}
 function closeDoc(){$('#docOv').classList.remove('on');const f=$('#docF');if(f)f.remove();syncHist()}
 $('#docClose').onclick=()=>{if(H.pushed)history.back();else closeDoc()};
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-pdoc]');if(!a)return;e.preventDefault();openDoc(a.href,'개인정보처리방침')});
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-pdoc]');if(!a)return;e.preventDefault();openDoc(a.href,a.dataset.pdoc||'개인정보처리방침')});
 function fmt(c){const k=kindOf(c);return `${dstr(c.createdAt)} · ${k==='photo'?'사진':`${(c.durationMs/1000).toFixed(1)}초 · ${k==='video'?'일반 영상':c.degrees!=null?c.degrees+'°':'시간 가이드'}`} · ${(c.size/1048576).toFixed(1)}MB`}
 
 /* ---------- 재생 화면 ---------- */
