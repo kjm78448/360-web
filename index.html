@@ -155,6 +155,12 @@ body.leaving>*:not(#map):not(#outro){opacity:0;transition:opacity .3s;pointer-ev
 .warn{font-size:12px;color:#6b7680;margin-top:12px;line-height:1.5}
 .cta{display:block;text-align:center;margin-top:18px;color:#0b1d2a;font-weight:700}
 .likes{display:flex;align-items:center;gap:10px;margin:8px 0 0}.like{border:1.5px solid #FF5A64;background:#fff;color:#FF5A64;border-radius:999px;min-height:32px;padding:3px 14px;font-size:14px;font-weight:700;line-height:1.2}.like b{font-variant-numeric:tabular-nums;margin-left:2px}.like.on{background:#FF5A64;color:#fff}.like.mine{display:inline-flex;align-items:center;gap:4px}.like:disabled{opacity:.7}.lkHint{font-size:12px;color:#6b7a86}
+.rpt{margin-left:auto;background:none;border:0;color:#8a97a1;font-size:13px;font-weight:400;min-height:32px;padding:3px 4px;text-decoration:underline;text-underline-offset:3px}
+.ropt{display:flex;gap:10px;align-items:center;border:1.5px solid #e1e7ec;border-radius:12px;padding:9px 12px;margin:6px 0;font-size:15px;cursor:pointer}.ropt input{accent-color:#FF5A64;width:18px;height:18px;margin:0;flex:none}.ropt:has(input:checked){border-color:#FF5A64;background:#fff4f5}.ropt small{display:block;color:#6b7a86;font-size:12px;font-weight:400}
+#rpMemo{width:100%;box-sizing:border-box;min-height:0;height:64px;resize:none}
+#grp .gl .gr{display:flex;align-items:center;background:#f1f4f6;border-radius:12px;margin:4px 0}#grp .gl .gr>button{margin:0;background:none;flex:1;min-width:0}#grp .gl .gr>button.gx{flex:none;width:auto;color:#8a97a1;font-size:12px;padding:6px 8px;text-decoration:underline;text-underline-offset:2px}
+.rp{border:1px solid #e1e7ec;border-radius:12px;padding:8px 10px;margin:6px 0;font-size:13px}.rp .t{display:flex;gap:8px;align-items:center}.rp img{width:44px;height:44px;border-radius:8px;background:#444;object-fit:cover;flex:none}.rp .row button{min-height:34px;font-size:13px;padding:4px 10px;flex:1;white-space:nowrap}
+.rtag{display:inline-block;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700;background:#ffe3e6;color:#b00020}.rtag.c{background:#b00020;color:#fff}
 .stats{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 8px}.stats span{background:#eef3f6;border-radius:10px;padding:4px 10px;font-size:13px;color:#13202b}.stats b{font-variant-numeric:tabular-nums}
 .ib{background:#ffffffe8;color:#13202b;width:76px;height:44px;min-height:0;padding:0 6px;font-size:14px;font-weight:600;white-space:nowrap;flex:none;box-shadow:0 2px 8px #0004}
 .bottom{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(var(--sab) + 16px);z-index:500;display:flex;flex-direction:column;gap:8px;align-items:center}
@@ -736,7 +742,7 @@ function groups(list){
 function pinTap(c){if(c.group&&c.group.length>1)openGroup(c.group);else play(c)}
 // 같은 장소 영상: 최근 4개만 먼저, "더보기"를 누르면 최신순 전체 목록(스크롤할 때 20개씩 이어 그림)
 const GRP_FIRST=4,GRP_PAGE=20;
-function grpRow(c,i){return `<button data-i="${i}"><img alt="" loading="lazy" decoding="async" src="${esc(safeThumb(c.thumb))}"><span><b>${esc(c.local||c.own?(FB.profile&&FB.profile.nick||'나'):c.nick||'익명')}</b>${esc(new Date(c.createdAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></button>`}
+function grpRow(c,i){const r=canReport(c);return `${r?'<div class="gr">':''}<button data-i="${i}"><img alt="" loading="lazy" decoding="async" src="${esc(safeThumb(c.thumb))}"><span><b>${esc(c.local||c.own?(FB.profile&&FB.profile.nick||'나'):c.nick||'익명')}</b>${esc(new Date(c.createdAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></button>${r?`<button class="gx" data-r="${i}">신고</button></div>`:''}`}
 function openGroup(list){
   list=[...list].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   const w=$('#grp');w.classList.remove('all');
@@ -746,7 +752,7 @@ function openGroup(list){
   w.classList.add('on');syncHist();
   $('#gX').onclick=closeGroup;
   const gl=w.querySelector('.gl');
-  gl.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const c=list[+b.dataset.i];closeGroup();play(c)};
+  gl.onclick=e=>{const r=e.target.closest('button[data-r]');if(r){const c=list[+r.dataset.r];closeGroup();return reportSheet(c)}const b=e.target.closest('button[data-i]');if(!b)return;const c=list[+b.dataset.i];closeGroup();play(c)};
   if(more)$('#gMore').onclick=()=>{
     w.classList.add('all');$('#gMore').remove();
     w.querySelector('.gh b').textContent=`이 위치 영상 ${list.length}개 · 최신순`;
@@ -975,13 +981,40 @@ function adminLists(){
     $('#vTxt').onclick=e=>saveTxt(`hereiam_videos_${ymd(new Date())}.txt`,tsv([['번호','촬영일시','닉네임','종류','공개범위','길이(초)','크기(MB)','재생수','본 사람','추천','위도','경도','자동삭제일','회원번호','영상ID'],...l.map((x,i)=>[i+1,dtStr(x.createdAt),x.nick,KLBL[kindOf(x)]||'',VIS[x.vis],kindOf(x)==='photo'?'':(x.durationMs/1000).toFixed(1),(x.size/1048576).toFixed(1),x.plays,x.viewers,x.likes||0,(+x.lat).toFixed(5),(+x.lng).toFixed(5),x.expireAt?new Date(x.expireAt).toLocaleDateString('ko-KR'):'',x.uid,x.id])]),e.target);
   });
 }
+/* 신고 목록: 영상별로 묶고, 처리 대기 먼저 · 아동 안전 먼저 · 최근 먼저. 처리하면 그 영상의 신고 모두에 결과(status) 기록 */
+const RST={hidden:'숨김',deleted:'삭제',ok:'정상'};
+async function reportAdmin(){
+  const el=$('#rAdm');if(!el)return;const {F}=FB;let docs;
+  try{docs=(await F.getDocs(F.query(F.collection(FB.db,'reports'),F.limit(500)))).docs.map(d=>({id:d.id,...d.data()}))}catch(e){el.innerHTML=`<p class="meta">불러오기 실패: ${esc(e.code||e.message)} (Firestore 규칙 재게시가 필요할 수 있어요)</p>`;return}
+  const g={};for(const r of docs){const k=r.clip;(g[k]=g[k]||{clip:k,nick:r.nick,owner:r.owner,list:[]}).list.push(r)}
+  const gs=Object.values(g).map(x=>{x.list.sort((a,b)=>(b.at||0)-(a.at||0));x.open=x.list.filter(r=>r.status==='open');x.child=x.list.some(r=>r.reason==='child');x.last=x.list[0].at||0;
+    x.reason=x.child?'child':x.list[0].reason;x.c=FB.all.find(c=>c.id===x.clip);return x});
+  const wait=gs.filter(x=>x.open.length).sort((a,b)=>(b.child-a.child)||(b.last-a.last)),done=gs.filter(x=>!x.open.length).sort((a,b)=>b.last-a.last);
+  $('#rCnt').textContent=wait.length?`처리 대기 ${wait.length}`:'';
+  const card=x=>{const memos=x.list.map(r=>r.memo).filter(Boolean),st=!x.open.length?RST[x.list[0].status]||'':'';
+    return `<div class="rp" data-rc="${esc(x.clip)}"><div class="t"><img alt="" src="${esc(safeThumb(x.c&&x.c.thumb))}"><div><span class="rtag ${x.reason==='child'?'c':''}">${esc((RPT[x.reason]||RPT.other)[0])}</span> <b>${esc(x.nick||'')}</b>님 영상 · 신고 ${x.list.length}건${st?` · <b>${esc(st)}</b> 처리`:''}${x.c?'':' · <span style="color:#8a97a1">영상 없음</span>'}
+      <div class="meta" style="margin:2px 0">${esc(dtStr(x.last))} · ${memos.length?memos.slice(0,3).map(m=>'"'+esc(m)+'"').join(' '):'메모 없음'}</div></div></div>
+      ${x.open.length?`<div class="row"><button class="sec" data-ra="view" ${x.c?'':'disabled'}>보기</button><button class="sec" data-ra="hidden" ${x.c&&x.c.vis==='public'?'':'disabled'}>숨김</button><button class="del" data-ra="deleted" ${x.c?'':'disabled'}>삭제</button><button class="sec" data-ra="ok">${x.c?'정상':'처리 완료'}</button></div><div class="toast"></div>`:''}</div>`};
+  el.innerHTML=(wait.length?wait.map(card).join(''):'<p class="meta">처리할 신고가 없어요.</p>')
+    +(done.length?`<details style="margin-top:6px"><summary class="meta">처리 완료 ${done.length}</summary>${done.map(card).join('')}</details>`:'')
+    +'<p class="meta">숨김=비공개로 바꿈(올린 사람만 봄), 삭제=영상 완전 삭제. 아동 안전 신고가 사실이면 삭제 뒤 경찰청(ecrm.police.go.kr)과 NCMEC(report.cybertip.org)에 신고하고, 해당 회원은 회원 목록에서 확인해 정지해 주세요.</p>';
+  el.querySelectorAll('[data-ra]').forEach(b=>b.onclick=async()=>{const x=g[b.closest('[data-rc]').dataset.rc],a=b.dataset.ra,t=b.closest('.rp').querySelector('.toast');
+    if(a==='view'){mapApi&&mapApi.go(x.c);play(x.c);SHEET_BACK=()=>acctSheet('admin');return}
+    if(a==='deleted'&&!b.dataset.c){b.dataset.c=1;b.textContent='한 번 더';return}
+    b.disabled=true;try{
+      if(a==='hidden'){await F.updateDoc(F.doc(FB.db,'clips',x.clip),{vis:'private'});x.c.vis='private';render()}
+      if(a==='deleted'){await delClip(x.c);FB.all=FB.all.filter(c=>c.id!==x.clip)}
+      const now=Date.now();for(const r of x.open)await F.updateDoc(F.doc(FB.db,'reports',r.id),{status:a,handledAt:now});
+      reportAdmin()}catch(e){b.disabled=false;t.textContent='실패: '+(e.code||e.message)}});
+}
 function adminSheet(tabs){
   if(!isAdmin())return;
   if(typeof tabs!=='string')return acctSheet('admin');
   ADM.users=null;
   const c=FB.cfg,opts=[['day',1],['day',3],['day',7],['day',14],['month',1]];
   sheet(`<div class="tabSheet full"><h2>내정보</h2>${tabs}<div class="tbody">
-  <h2 style="font-size:17px">영상 자동 삭제 기한</h2><p class="meta">이 기간이 지나면 영상, 위치, 보낸 링크가 서버에서 완전히 삭제돼요. 최대 1개월까지 고를 수 있어요. 바꾼 기한은 새로 올리는 영상부터 적용돼요.</p>
+  <h2 style="font-size:17px">신고 목록 <small id="rCnt" style="color:#b00020"></small></h2><div id="rAdm"><p class="meta">불러오는 중…</p></div>
+  <h2 style="font-size:17px;margin-top:16px">영상 자동 삭제 기한</h2><p class="meta">이 기간이 지나면 영상, 위치, 보낸 링크가 서버에서 완전히 삭제돼요. 최대 1개월까지 고를 수 있어요. 바꾼 기한은 새로 올리는 영상부터 적용돼요.</p>
   <div class="row"><select id="ret" style="flex:2">${opts.map(([u,n])=>`<option value="${u}:${n}" ${u===c.unit&&n===c.n?'selected':''}>${n}${u==='day'?'일':'개월'}</option>`).join('')}</select><button class="pri" id="retSave">저장</button></div>
   <div class="row"><button class="sec" id="sweepNow">기한 지난 영상 지금 정리</button></div>
   <h2 style="font-size:17px;margin-top:16px">비용 안전장치</h2><p class="meta">예산 알림 메일이 오면 여기서 새 영상 등재를 멈출 수 있어요. 이미 올라간 영상 보기와 링크 보내기는 그대로 돼요. 영상 1개는 최대 40MB까지만 올라가요.</p>
@@ -1008,7 +1041,7 @@ function adminSheet(tabs){
   $('#cl').onclick=closeSheet;document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>acctSheet(b.dataset.at));
   $('#retSave').onclick=async()=>{const [u,n]=$('#ret').value.split(':');try{await FB.F.setDoc(FB.F.doc(FB.db,'config','app'),{unit:u,n:+n,updatedAt:Date.now()},{merge:true});FB.cfg={unit:u,n:+n};$('#retSave').textContent='저장됨'}catch(e){$('#retSave').textContent='실패: '+(e.code||e.message)}};
   $('#pauseUp').onclick=async()=>{const b=$('#pauseUp'),v=!FB.paused;b.disabled=true;try{await FB.F.setDoc(FB.F.doc(FB.db,'config','app'),{uploadsPaused:v,updatedAt:Date.now()},{merge:true});FB.paused=v;b.className=v?'pri':'del';b.textContent=v?'새 영상 등재 다시 열기 (지금 멈춤 상태)':'새 영상 등재 일시중지'}catch(e){b.textContent='실패: '+(e.code||e.message)}b.disabled=false};
-  noticeAdmin();updateAdmin();
+  noticeAdmin();updateAdmin();reportAdmin();
   $('#nSave').onclick=async()=>{const b=$('#nSave'),t=$('#nTitle').value.trim(),body=$('#nBody').value.trim(),st=$('#nStart').value,en=$('#nEnd').value;
     if(!t||!body){b.textContent='제목과 내용을 써 주세요';return}if(!st||!en||en<st){b.textContent='게시 기간을 확인해 주세요';return}
     b.disabled=true;try{const old=(await loadNotices(true)).filter(n=>dEnd(n.end)>Date.now()-90*864e5);
@@ -1223,7 +1256,7 @@ async function countPlay(id){
 /* ---------- 추천 (모두에게 공개된 영상만, 다른 사람만, 한 사람당 1번·다시 누르면 취소) ---------- */
 function likeHtml(r,own){const n=r.likes||0;
   if(own)return `<div class="likes"><span class="like mine">👍 추천 <b id="lkN">${n}</b></span><span class="lkHint">내 영상은 다른 사람만 추천할 수 있어요</span></div>`;
-  return `<div class="likes"><button class="like" id="lkB" aria-pressed="false">👍 <span id="lkT">추천하기</span> <b id="lkN">${n}</b></button></div>`}
+  return `<div class="likes"><button class="like" id="lkB" aria-pressed="false">👍 <span id="lkT">추천하기</span> <b id="lkN">${n}</b></button><button class="rpt" id="rpB">🚩 신고</button></div>`}
 async function hookLike(srv){
   const b=$('#lkB');if(!b||!FB.F)return;const {F}=FB;const ref=F.doc(FB.db,'clips',srv.id);let on=false,busy=false;
   const show=n=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);$('#lkT').textContent=on?'추천했어요':'추천하기';if(n!=null)$('#lkN').textContent=srv.likes=Math.max(0,n)};
@@ -1235,6 +1268,30 @@ async function hookLike(srv){
         t.set(lr,{uid:me,owner:srv.uid,at:Date.now()});t.update(ref,{likes:n+1});return{on:true,n:n+1}});
       if(res){on=res.on;show(res.n)}}catch(e){console.warn('like',e);$('#lkT').textContent='잠시 후 다시 눌러 주세요';setTimeout(()=>show(),1800)}
     busy=false;b.disabled=false};
+}
+/* ---------- 신고 (모두에게 공개된 남의 영상, 회원 1인 1번) — 아동 안전 표준(child-safety.html) ---------- */
+const RPT={child:['아동 안전','아동을 성적으로 묘사·착취하는 내용'],sexual:['성적인 콘텐츠'],violence:['폭력·위험한 내용'],privacy:['개인정보 노출'],other:['기타']};
+const canReport=c=>!!(c&&c.server&&c.vis==='public'&&c.uid!==FB.uid);
+function reportSheet(c,back){
+  if(!ready())return needLogin('신고는 로그인하면 할 수 있어요.');
+  if(!canReport(c))return;
+  const ret=back||closeSheet;
+  sheet(`<h2>이 영상 신고하기</h2><p class="meta" style="margin-top:-4px">어떤 문제가 있나요?</p>
+   ${Object.keys(RPT).map((k,i)=>`<label class="ropt"><input type="radio" name="rpR" value="${k}" ${i?'':'checked'}><span><b>${RPT[k][0]}</b>${RPT[k][1]?`<small>${RPT[k][1]}</small>`:''}</span></label>`).join('')}
+   <textarea id="rpMemo" maxlength="200" placeholder="자세한 내용 (선택, 200자)"></textarea>
+   <div class="note" style="margin-top:8px">신고는 운영자만 봐요. 아동 안전 신고는 가장 먼저 확인하고, 확인되면 영상 삭제·계정 정지 후 관계 기관에 알려요. <a href="${WEB_URL}child-safety.html" data-pdoc="아동 안전 표준">아동 안전 표준</a></div>
+   <div class="toast" id="rpMsg"></div>
+   <div class="row"><button class="sec" id="rpX" style="flex:1">취소</button><button class="pri" id="rpOk" style="flex:1;background:#e62429">신고하기</button></div>`);
+  SHEET_BACK=back||null;
+  $('#rpX').onclick=ret;
+  $('#rpOk').onclick=async()=>{const b=$('#rpOk'),msg=t=>$('#rpMsg').textContent=t;if(b.dataset.done)return ret();
+    const {F}=FB,me=FB.uid,ref=F.doc(FB.db,'reports',c.id+'_'+me);b.disabled=true;
+    try{if((await F.getDoc(ref)).exists()){msg('이미 신고한 영상이에요. 확인 중이에요.')}
+      else{await F.setDoc(ref,{clip:c.id,owner:c.uid,nick:String(c.nick||'').slice(0,20),uid:me,reason:document.querySelector('input[name=rpR]:checked').value,memo:$('#rpMemo').value.trim().slice(0,200),at:Date.now(),status:'open'});
+        msg('신고가 접수됐어요. 빠르게 확인할게요.')}
+      b.dataset.done=1;b.textContent='확인';b.style.background='';$('#rpX').remove()}
+    catch(e){msg('신고하지 못했어요: '+(e.code||e.message))}
+    b.disabled=false};
 }
 function hookCount(id){if(!id)return;if($('#sheet img.ph'))return countPlay(id);const v=$('#sheet video');if(!v)return;v.addEventListener('playing',()=>countPlay(id),{once:true})}
 
@@ -1319,7 +1376,7 @@ function play(c){
    <div class="row">${loc&&loc.blob?'<button class="sec" id="dl" style="line-height:1.25">기기에<br>내보내기</button>':''}${own||isAdmin()?`<button class="del" id="rm">${own?'삭제':'관리자 삭제'}</button>`:''}<button class="pri" id="cl">닫기</button></div>`);
   $('#cl').onclick=closeSheet;
   if(srv)hookCount(srv.id);
-  if(srv&&srv.vis==='public'&&!own)hookLike(srv);
+  if(srv&&srv.vis==='public'&&!own){hookLike(srv);$('#rpB').onclick=()=>reportSheet(srv,()=>play(srv))}
   if(own&&srv)document.querySelectorAll('input[name=vis]').forEach(r=>r.onchange=async()=>{try{await FB.F.updateDoc(FB.F.doc(FB.db,'clips',srv.id),{vis:r.value});srv.vis=r.value;$('#visMsg').textContent=`'${VIS[r.value]}'(으)로 바꿨어요`;render()}catch(e){$('#visMsg').textContent='변경 실패: '+(e.code||e.message)}});
   if($('#reg'))$('#reg').onclick=()=>registerSheet(c);
   if($('#hia'))$('#hia').onclick=()=>{if(!ready())return needLogin();if(srv)sendForm(srv);else registerSheet(c,s=>sendForm(s),'link')};
