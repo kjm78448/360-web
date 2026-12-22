@@ -1869,14 +1869,15 @@ $('#q').addEventListener('input',()=>{if(!$('#q').value)$('#results').style.disp
 $('#meBtn').onclick=()=>{$('#results').style.display='none';if(pos&&mapApi)mapApi.move(pos.lat,pos.lng);else status('현위치를 아직 못 찾았어요')};
 
 /* ---------- wire ---------- */
-function appSheet(){
-  if(isIOS){sheet(`<h2>아이폰 앱은 준비 중이에요</h2><p class="meta">곧 앱으로 촬영할 수 있게 할게요. 그때까지는 웹에서 촬영할 수 있어요.</p><div class="row"><button class="sec" id="cl">닫기</button><button class="pri" id="webRec">웹에서 촬영하기</button></div>`);
-    $('#cl').onclick=closeSheet;$('#webRec').onclick=()=>{closeSheet();ready()?openCapture('360'):needLogin('360° 촬영을 하려면 먼저 로그인해 주세요.')};return}
-  sheet(`<h2>360° 촬영은 앱에서 해요</h2><p class="meta">${BRAND.ko} 앱을 설치하면 1배율 렌즈와 회전 센서를 정확하게 써서 더 고르게 찍을 수 있어요. 받은 링크 보기는 지금처럼 웹에서도 돼요.</p>
-  ${isAndroid?`<div class="row"><a class="pri btnA" href="${esc(appIntent('',APK_URL))}">앱으로 촬영하기</a></div><p class="meta">앱이 있으면 바로 열리고, 없으면 설치 파일을 내려받아요. 내려받은 파일을 눌러 설치해 주세요("출처를 알 수 없는 앱"은 허용).</p>`:`<p class="meta">안드로이드 휴대폰에서 이 페이지를 열어 앱을 설치해 주세요.</p>`}
-  <div class="row"><button class="sec" id="cl">닫기</button></div>`);$('#cl').onclick=closeSheet;
+const start360=()=>ready()?openCapture('360'):needLogin('360° 촬영을 하려면 먼저 로그인해 주세요.');
+// 웹에서 처음 촬영할 때 한 번만 보이는 안내 (앱은 스토어 출시 준비 중 → 설치 없이 웹에서 바로 촬영)
+function webRecSheet(){
+  sheet(`<h2>${isIOS?'아이폰 앱은 준비 중이에요':'앱은 Play 스토어 출시 준비 중이에요'}</h2><p class="meta">앱을 설치하지 않아도 지금 웹에서 바로 촬영할 수 있어요. 카메라와 위치 권한을 물으면 '허용'을 눌러 주세요.${isIOS||isAndroid?'':' 360° 촬영은 휴대폰에서 열어야 제대로 찍을 수 있어요.'}</p>
+  <div class="row"><button class="sec" id="cl">닫기</button><button class="pri" id="webRec">웹에서 촬영하기</button></div>
+  ${isAndroid?`<a class="openApp" href="${esc(appIntent('',APP_URL))}">이미 앱이 있으면 <b>앱으로 촬영</b> ›</a>`:''}`);
+  $('#cl').onclick=closeSheet;$('#webRec').onclick=()=>{LS.set('webRecOk','1');closeSheet();start360()};
 }
-$('#startBtn').onclick=()=>!NATIVE?appSheet():ready()?openCapture('360'):needLogin('360° 촬영을 하려면 먼저 로그인해 주세요.');
+$('#startBtn').onclick=()=>NATIVE||LS.get('webRecOk')?start360():webRecSheet();
 $('#freeBtn').onclick=()=>ready()?openCapture('free'):needLogin('촬영을 하려면 먼저 로그인해 주세요.');
 document.querySelectorAll('#fsw button').forEach(b=>b.onclick=()=>{if(!run)setFree(b.dataset.f)});
 $('#closeCam').onclick=closeCapture;
