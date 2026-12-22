@@ -1872,9 +1872,9 @@ $('#meBtn').onclick=()=>{$('#results').style.display='none';if(pos&&mapApi)mapAp
 const start360=()=>ready()?openCapture('360'):needLogin('360° 촬영을 하려면 먼저 로그인해 주세요.');
 // 웹에서 처음 촬영할 때 한 번만 보이는 안내 (앱은 스토어 출시 준비 중 → 설치 없이 웹에서 바로 촬영)
 function webRecSheet(){
-  sheet(`<h2>${isIOS?'아이폰 앱은 준비 중이에요':'앱은 Play 스토어 출시 준비 중이에요'}</h2><p class="meta">앱을 설치하지 않아도 지금 웹에서 바로 촬영할 수 있어요. 카메라와 위치 권한을 물으면 '허용'을 눌러 주세요.${isIOS||isAndroid?'':' 360° 촬영은 휴대폰에서 열어야 제대로 찍을 수 있어요.'}</p>
-  <div class="row"><button class="sec" id="cl">닫기</button><button class="pri" id="webRec">웹에서 촬영하기</button></div>
-  ${isAndroid?`<a class="openApp" href="${esc(appIntent('',APP_URL))}">이미 앱이 있으면 <b>앱으로 촬영</b> ›</a>`:''}`);
+  sheet(`<h2>${isIOS?'아이폰 앱은 준비 중이에요':'앱은 출시 준비 중이에요'}</h2><p class="meta">${isIOS?'':'곧 Play 스토어에서 받을 수 있어요. '}앱을 설치하지 않아도 지금 웹에서 바로 촬영할 수 있어요. 카메라와 위치 권한을 물으면 '허용'을 눌러 주세요.${isIOS||isAndroid?'':' 360° 촬영은 휴대폰에서 열어야 제대로 찍을 수 있어요.'}</p>
+  <div class="row"><button class="sec" id="cl">닫기</button><button class="pri" id="webRec">바로 촬영하기</button></div>
+  ${isAndroid?`<p class="meta" style="text-align:center;margin:14px 0 0"><a href="${esc(appIntent('',APP_URL))}">이미 앱이 있으면 앱으로 촬영 ›</a></p>`:''}`);
   $('#cl').onclick=closeSheet;$('#webRec').onclick=()=>{LS.set('webRecOk','1');closeSheet();start360()};
 }
 $('#startBtn').onclick=()=>NATIVE||LS.get('webRecOk')?start360():webRecSheet();
